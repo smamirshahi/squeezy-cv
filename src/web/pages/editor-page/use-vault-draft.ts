@@ -1,4 +1,4 @@
-import { Dispatch, useEffect, useReducer, useRef } from "react";
+import { Dispatch, useEffect, useMemo, useReducer, useRef } from "react";
 import { UnknownAction } from "@reduxjs/toolkit";
 import { setVault, vaultReducer, VaultState } from "@store/vault/vault-slice";
 import { useUnappliedDraft } from "@hooks/navigation";
@@ -40,11 +40,17 @@ export function useVaultDraft(
   }, [source]);
 
   // Leaving through a link or Back asks first while the draft differs from the store
-  useUnappliedDraft(draft !== source);
+  // By content, so an edit typed back to the saved text is not an edit
+  const isDirty = useMemo(
+    () => draft !== source && JSON.stringify(draft) !== JSON.stringify(source),
+    [draft, source]
+  );
+  useUnappliedDraft(isDirty);
 
   useEditorPage({
     onApplyChanges: () => apply(draft),
     onDiscardChanges: () => draftDispatch(setVault(source)),
+    isDirty,
   });
 
   return {

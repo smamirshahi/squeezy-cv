@@ -32,6 +32,7 @@ export function EditorMetaData(): JSX.Element {
     onDiscardChanges: () => {
       setNewMetaData(metaData);
     },
+    isDirty: JSON.stringify(newMetaData) !== JSON.stringify(metaData),
   });
 
   return (

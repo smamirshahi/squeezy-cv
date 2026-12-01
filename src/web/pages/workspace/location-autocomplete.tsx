@@ -17,7 +17,7 @@ function loadCities(): Promise<City[]> {
 }
 
 interface LocationAutocompleteProps {
-  label: string;
+  label: ReactNode;
   placeholder?: string;
   value: string;
   onChange: (value: string) => void;

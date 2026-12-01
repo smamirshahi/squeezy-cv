@@ -9,6 +9,13 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 ## [Unreleased]
 
+## [0.23.1] - 2026-12-01
+
+### Fixed
+
+- Location fields (#595): every Location field now suggests "City, Country" while you type. This adds the vault "Other" sections and the Location on the job details page; before, only Main Info, Experience and Education had it.
+- Apply and Discard (#595) are now off while there is nothing to apply, and go off again after Apply or Discard, in Professional summary, Main Info and Job data (as in the vault item editor).
+
 ## [0.23.0] - 2026-11-27
 
 ### Added
@@ -712,7 +719,8 @@ refer to GitHub issues.
 - Chat: streaming replies (#136) and compound requests (#135) are open.
 - Gemini and Groq have not been tried against the real services (#134).
 
-[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.23.0...HEAD
+[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.23.1...HEAD
+[0.23.1]: https://github.com/smamirshahi/squeezy-cv/compare/v0.23.0...v0.23.1
 [0.23.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.22.1...v0.23.0
 [0.22.1]: https://github.com/smamirshahi/squeezy-cv/compare/v0.22.0...v0.22.1
 [0.22.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.21.6...v0.22.0

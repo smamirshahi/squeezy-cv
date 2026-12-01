@@ -67,6 +67,9 @@ interface AppState {
 
   shouldApplyChanges: boolean;
   shouldDiscardChanges: boolean;
+
+  /** Whether the open editor page has edits that Apply would save (Apply and Discard are off otherwise) */
+  isEditorDirty: boolean;
 }
 
 export const initialState: AppState = {
@@ -102,6 +105,7 @@ export const initialState: AppState = {
   hidePicks: null,
   shouldApplyChanges: false,
   shouldDiscardChanges: false,
+  isEditorDirty: false,
 };
 
 export const ZOOM_MIN = 0.4;
@@ -169,6 +173,10 @@ const appSlice = createSlice({
       state.shouldDiscardChanges = action.payload;
     },
 
+    setIsEditorDirty(state, action: PayloadAction<boolean>) {
+      state.isEditorDirty = action.payload;
+    },
+
     resetAppState: () => initialState,
   },
   selectors: {
@@ -192,6 +200,7 @@ export const {
 
   setShouldApplyChanges,
   setShouldDiscardChanges,
+  setIsEditorDirty,
 } = appSlice.actions;
 
 export const appReducer = appSlice.reducer;
