@@ -165,6 +165,10 @@ describe("the Vault tutorial says that everything saves by itself", () => {
     expect(screen.getByText(/no Save or Apply button/)).toBeTruthy();
     expect(screen.getByText("Saved")).toBeTruthy();
     expect(screen.getByText("Ctrl/Cmd+S")).toBeTruthy();
+    expect(screen.getByText("Not saved - retry")).toBeTruthy();
+    expect(
+      screen.getByText(/closing the tab saves what you just typed/)
+    ).toBeTruthy();
   });
 
   it("is also in the overview's Vault step", () => {
