@@ -111,6 +111,9 @@ export class ApiError extends Error {
   }
 }
 
+/** Browsers refuse a `keepalive` request with a body over 64 KB; stay safely below it */
+const KEEPALIVE_MAX_CHARS = 60_000;
+
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
 async function request(
@@ -121,14 +124,18 @@ async function request(
   expects: "json" | "blob" = "json"
 ): Promise<unknown> {
   let response: Response;
+  const text = body === undefined ? undefined : JSON.stringify(body);
   try {
     response = await fetchImpl(url, {
       method,
-      ...(body === undefined
+      ...(text === undefined
         ? {}
         : {
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body),
+            body: text,
+            // A save that is sent while the page is being left still gets there; browsers allow
+            // this only for small bodies
+            keepalive: method === "PUT" && text.length < KEEPALIVE_MAX_CHARS,
           }),
     });
   } catch {

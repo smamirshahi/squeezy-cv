@@ -1,4 +1,5 @@
 import { Box, Button, Chip } from "@components/ui";
+import { usePendingEdits } from "@hooks/use-debounced-flush";
 import { useHasUnsavedChanges, useSaveActions } from "@hooks/use-persistence";
 import { useAppSelector } from "@store/store-helper";
 
@@ -7,7 +8,10 @@ export function SaveStatus(): JSX.Element {
   const { status, message, isSaving, saveError } = useAppSelector(
     (s) => s.persistence
   );
-  const hasUnsavedChanges = useHasUnsavedChanges();
+  // Text typed in an editor that has not reached the CV yet is unsaved too
+  const hasStoreChanges = useHasUnsavedChanges();
+  const hasPendingEdits = usePendingEdits();
+  const hasUnsavedChanges = hasStoreChanges || hasPendingEdits;
   const { save, retry } = useSaveActions();
 
   let label = "Saved";
@@ -22,7 +26,7 @@ export function SaveStatus(): JSX.Element {
     label = "Cannot read saved data";
     color = "error";
   } else if (saveError) {
-    label = "Save failed";
+    label = "Not saved - retry";
     color = "error";
   } else if (isSaving) {
     label = "Saving…";
@@ -45,6 +49,8 @@ export function SaveStatus(): JSX.Element {
         size="small"
         color={color}
         label={label}
+        // A failed save: the chip itself tries again
+        onClick={saveError && status === "ready" ? save : undefined}
         sx={{ maxWidth: { xs: 132, md: "none" } }}
         title={saveError || message}
       />
@@ -54,7 +60,7 @@ export function SaveStatus(): JSX.Element {
         </Button>
       )}
       {/* Only there when there is something to save, so the saved state takes no room */}
-      {status === "ready" && (hasUnsavedChanges || isSaving) && (
+      {status === "ready" && !saveError && (hasUnsavedChanges || isSaving) && (
         <Button
           color="neutral"
           size="small"

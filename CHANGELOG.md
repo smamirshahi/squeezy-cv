@@ -9,6 +9,13 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 ## [Unreleased]
 
+## [0.25.1] - 2026-12-01
+
+### Fixed
+
+- Closing the tab (or leaving the page) right after typing no longer loses the last edits (#604): the typed text goes into the vault and a save starts at once when the page is hidden or closed (this also works on an iPad, where the browser shows no warning), the "leave site?" warning now also counts text that is still waiting in an editor, and Ctrl/Cmd+S saves that text too.
+- The save chip says **Unsaved changes** while text is still waiting in an editor, and a failed save now reads **Not saved - retry**; clicking the chip tries again.
+
 ## [0.25.0] - 2026-12-01
 
 ### Added
@@ -737,7 +744,8 @@ refer to GitHub issues.
 - Chat: streaming replies (#136) and compound requests (#135) are open.
 - Gemini and Groq have not been tried against the real services (#134).
 
-[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.0...HEAD
+[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.1...HEAD
+[0.25.1]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.0...v0.25.1
 [0.25.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.23.1...v0.24.0
 [0.23.1]: https://github.com/smamirshahi/squeezy-cv/compare/v0.23.0...v0.23.1

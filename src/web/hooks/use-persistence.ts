@@ -1,5 +1,6 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useStore } from "react-redux";
+import { flushPendingEdits, usePendingEdits } from "@hooks/use-debounced-flush";
 import { isDeletingAllData } from "@store/persistence/browser/delete-all-data";
 import { createApiClient } from "@store/persistence/api-client";
 import {
@@ -57,17 +58,40 @@ export function useSaveActions(): SaveActions {
  * unsaved changes. Mount it once, in `App`.
  */
 export function usePersistence(): void {
-  const { retry: load } = useSaveActions();
+  const { retry: load, save } = useSaveActions();
   const hasUnsavedChanges = useHasUnsavedChanges();
+  const hasPendingEdits = usePendingEdits();
   const status = useAppSelector((s) => s.persistence.status);
+  const saveRef = useRef(save);
+  saveRef.current = save;
 
   useEffect(() => {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- load once on start
   }, []);
 
+  // Leaving or hiding the page (closing the tab, switching away, and on an iPad, where no warning
+  // is shown): put the typed text into the vault and save now, without waiting for the pause
   useEffect(() => {
-    if (!hasUnsavedChanges || status === "loading") {
+    function saveNow(): void {
+      flushPendingEdits();
+      saveRef.current();
+    }
+    function onVisibilityChange(): void {
+      if (document.visibilityState === "hidden") {
+        saveNow();
+      }
+    }
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener("pagehide", saveNow);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("pagehide", saveNow);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!(hasUnsavedChanges || hasPendingEdits) || status === "loading") {
       return undefined;
     }
     function warn(event: BeforeUnloadEvent): void {
@@ -78,5 +102,5 @@ export function usePersistence(): void {
     }
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [hasUnsavedChanges, status]);
+  }, [hasUnsavedChanges, hasPendingEdits, status]);
 }
