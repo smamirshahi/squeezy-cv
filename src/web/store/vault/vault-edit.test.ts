@@ -28,7 +28,6 @@ import {
   serializeCvFile,
 } from "@shared/vault/cv-file";
 import { getPreviewPartLabel } from "@store/vault/section-labels";
-import { shouldShowApplyButton } from "@pages/editor-page/editor-footer-utils";
 import { CURRENT_VAULT_VERSION, VaultSchema } from "@custom-types/vault-types";
 
 function freshVault(): VaultState {
@@ -207,13 +206,6 @@ describe("labels", () => {
 
   it("falls back to the id for unknown parts", () => {
     expect(getPreviewPartLabel("gone", sections)).toBe("gone");
-  });
-
-  it("shows Apply and Discard only on pages that edit a draft", () => {
-    expect(shouldShowApplyButton("styleSettings")).toBe(false);
-    expect(shouldShowApplyButton("sections")).toBe(false);
-    expect(shouldShowApplyButton("mainInfo")).toBe(true);
-    expect(shouldShowApplyButton("summary")).toBe(true);
   });
 });
 

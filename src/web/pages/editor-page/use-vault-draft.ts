@@ -1,11 +1,10 @@
 import { Dispatch, useEffect, useMemo, useReducer, useRef } from "react";
 import { UnknownAction } from "@reduxjs/toolkit";
 import { setVault, vaultReducer, VaultState } from "@store/vault/vault-slice";
-import { useUnappliedDraft } from "@hooks/navigation";
-import { useEditorPage } from "@pages/editor-page/use-editor-page";
+import { useDebouncedFlush } from "@hooks/use-debounced-flush";
 
 interface ReturnProps {
-  /** The vault as edited so far (not yet applied) */
+  /** The vault as edited so far (it reaches the store a moment after typing pauses) */
   draft: VaultState;
 
   /** Applies a vault action to the draft only */
@@ -14,15 +13,15 @@ interface ReturnProps {
   /**
    * Call this right before you also put a change into the store that the draft already
    * contains (e.g. a visibility toggle), so the draft is not reset and keeps the
-   * user's other unapplied edits.
+   * user's other edits that have not reached the store yet.
    */
   skipNextReset: () => void;
 }
 
 /**
  * A local copy of (part of) the vault that an editor changes with the same reducers as
- * the store. "Apply" in the editor footer writes it to the store through `apply`;
- * "Discard", or a change of `source`, resets it.
+ * the store. It is written to the store through `apply` a moment after typing pauses, and when
+ * the editor closes (autosave, there is no Apply button). A change of `source` resets it.
  */
 export function useVaultDraft(
   source: VaultState,
@@ -39,18 +38,15 @@ export function useVaultDraft(
     draftDispatch(setVault(source));
   }, [source]);
 
-  // Leaving through a link or Back asks first while the draft differs from the store
-  // By content, so an edit typed back to the saved text is not an edit
+  // By content, so an edit typed back to the stored text is not an edit
   const isDirty = useMemo(
     () => draft !== source && JSON.stringify(draft) !== JSON.stringify(source),
     [draft, source]
   );
-  useUnappliedDraft(isDirty);
-
-  useEditorPage({
-    onApplyChanges: () => apply(draft),
-    onDiscardChanges: () => draftDispatch(setVault(source)),
-    isDirty,
+  useDebouncedFlush(isDirty, () => {
+    // the store is about to equal the draft, so the draft must not be reset (and lose keystrokes)
+    shouldSkipReset.current = true;
+    apply(draft);
   });
 
   return {

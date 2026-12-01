@@ -9,6 +9,17 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-01
+
+### Changed
+
+- Saving (#600): your CV now **saves by itself** about 1.5 seconds after you stop changing it, and the typed text of an item goes into the vault half a second after you pause. The **Apply** and **Discard** buttons are gone from the item editor, Main Info, Professional summary and Job data, and leaving a page no longer asks about unapplied changes. If a save fails, it is not retried in a loop: press Save to try again.
+- The Vault tutorial and the overview now say that everything saves by itself.
+
+### Added
+
+- **Ctrl/Cmd+S** saves right away (also while typing in a field) and no longer opens the browser's "Save page" dialog.
+
 ## [0.23.1] - 2026-12-01
 
 ### Fixed
@@ -719,7 +730,8 @@ refer to GitHub issues.
 - Chat: streaming replies (#136) and compound requests (#135) are open.
 - Gemini and Groq have not been tried against the real services (#134).
 
-[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.23.1...HEAD
+[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.24.0...HEAD
+[0.24.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.23.1...v0.24.0
 [0.23.1]: https://github.com/smamirshahi/squeezy-cv/compare/v0.23.0...v0.23.1
 [0.23.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.22.1...v0.23.0
 [0.22.1]: https://github.com/smamirshahi/squeezy-cv/compare/v0.22.0...v0.22.1

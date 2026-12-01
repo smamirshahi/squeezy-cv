@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -10,6 +11,7 @@ import {
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import { VaultPage } from "@pages/workspace/vault-page";
+import { EDIT_FLUSH_DELAY_MS } from "@hooks/use-debounced-flush";
 import { rootReducer } from "@store/store";
 import { AppStore } from "@store/store-helper";
 import { addItem, setVault } from "@store/vault/vault-slice";
@@ -152,7 +154,7 @@ describe("award dates are month pickers", () => {
     expect(rows()[0]).not.toContain("2024-03-01");
   });
 
-  it("edits the date with a month input and stores the first day of the month", () => {
+  it("edits the date with a month input and stores the first day of the month", async () => {
     const store = setup([], "/vault/awards", [
       { title: "Poster", date: "2024-03-01" },
     ]);
@@ -161,7 +163,11 @@ describe("award dates are month pickers", () => {
     expect(date.type).toBe("month");
     expect(date.value).toBe("2024-03");
     fireEvent.change(date, { target: { value: "2024-05" } });
-    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await act(async () => {
+      await new Promise((resolve) =>
+        setTimeout(resolve, EDIT_FLUSH_DELAY_MS + 50)
+      );
+    });
     expect(
       store.getState().vault.sections.find((x) => x.id === "awards")!.items[0]
         .fields.date

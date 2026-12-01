@@ -105,7 +105,7 @@ describe("routing in a real browser", () => {
     await page.locator('[data-cv-ready="true"]').waitFor({ state: "attached" });
   });
 
-  it("asks before Back throws away an unapplied edit", async () => {
+  it("never asks when leaving an editor: the typed edit is kept", async () => {
     await page.goto(`${app.webUrl}/vault/mainInfo`);
     await expect
       .poll(async () => page.getByLabel("Full Name").inputValue(), {
@@ -114,16 +114,20 @@ describe("routing in a real browser", () => {
       })
       .toBe("Jane Doe");
     await page.getByLabel("Full Name").fill("Changed Name");
-    let message = "";
+    let isAsked = false;
     page.once("dialog", (dialog) => {
-      message = dialog.message();
+      isAsked = true;
       void dialog.dismiss();
     });
     await rail("Templates").click();
-    await expect.poll(() => message).toContain("not applied");
-    expect(new URL(page.url()).pathname).toBe("/vault/mainInfo");
-    expect(await page.getByLabel("Full Name").inputValue()).toBe(
-      "Changed Name"
-    );
+    await expect.poll(() => new URL(page.url()).pathname).toBe("/templates");
+    expect(isAsked).toBe(false);
+    // Back to the editor: what was typed went into the vault when the editor closed
+    await page.goBack();
+    await expect
+      .poll(async () => page.getByLabel("Full Name").inputValue(), {
+        timeout: 10_000,
+      })
+      .toBe("Changed Name");
   });
 });

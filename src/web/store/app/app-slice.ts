@@ -64,12 +64,6 @@ interface AppState {
    * leaving the step and coming back does not lose it (or ask, and send, again)
    */
   hidePicks: { jobId: string; picks: HidePick[]; ticked: string[] } | null;
-
-  shouldApplyChanges: boolean;
-  shouldDiscardChanges: boolean;
-
-  /** Whether the open editor page has edits that Apply would save (Apply and Discard are off otherwise) */
-  isEditorDirty: boolean;
 }
 
 export const initialState: AppState = {
@@ -103,9 +97,6 @@ export const initialState: AppState = {
     overflowStartsWith: "",
   },
   hidePicks: null,
-  shouldApplyChanges: false,
-  shouldDiscardChanges: false,
-  isEditorDirty: false,
 };
 
 export const ZOOM_MIN = 0.4;
@@ -165,18 +156,6 @@ const appSlice = createSlice({
       state.columnWidth = action.payload;
     },
 
-    setShouldApplyChanges(state, action: PayloadAction<boolean>) {
-      state.shouldApplyChanges = action.payload;
-    },
-
-    setShouldDiscardChanges(state, action: PayloadAction<boolean>) {
-      state.shouldDiscardChanges = action.payload;
-    },
-
-    setIsEditorDirty(state, action: PayloadAction<boolean>) {
-      state.isEditorDirty = action.payload;
-    },
-
     resetAppState: () => initialState,
   },
   selectors: {
@@ -197,10 +176,6 @@ export const {
   setFit,
   setHidePicks,
   setColumnWidth,
-
-  setShouldApplyChanges,
-  setShouldDiscardChanges,
-  setIsEditorDirty,
 } = appSlice.actions;
 
 export const appReducer = appSlice.reducer;

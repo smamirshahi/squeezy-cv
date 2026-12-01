@@ -158,3 +158,19 @@ describe("the Apply tutorial (#509)", () => {
     expect(screen.getByText(/I applied elsewhere/)).toBeTruthy();
   });
 });
+
+describe("the Vault tutorial says that everything saves by itself", () => {
+  it("tells the user there is no Save or Apply button", () => {
+    render(<HowItWorksDialog isOpen startTutorial="vault" onClose={vi.fn()} />);
+    expect(screen.getByText(/no Save or Apply button/)).toBeTruthy();
+    expect(screen.getByText("Saved")).toBeTruthy();
+    expect(screen.getByText("Ctrl/Cmd+S")).toBeTruthy();
+  });
+
+  it("is also in the overview's Vault step", () => {
+    render(
+      <HowItWorksDialog isOpen startTutorial="overview" onClose={vi.fn()} />
+    );
+    expect(screen.getByText("saves by itself")).toBeTruthy();
+  });
+});

@@ -227,27 +227,12 @@ describe("routing in the workspace", () => {
   });
 });
 
-describe("leaving an editor with unapplied changes", () => {
-  it("asks first, and stays when the user says no", async () => {
+describe("leaving an editor with edits that are still being typed", () => {
+  it("never asks: the editor saves its edits itself when it closes", async () => {
     await open("/vault/mainInfo");
     fireEvent.change(screen.getByLabelText("Full Name"), {
       target: { value: "Changed" },
     });
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-    fireEvent.click(rail("Templates"));
-    expect(confirm).toHaveBeenCalled();
-    expect(window.location.pathname).toBe("/vault/mainInfo");
-    expect(screen.getByLabelText<HTMLInputElement>("Full Name").value).toBe(
-      "Changed"
-    );
-
-    confirm.mockReturnValue(true);
-    fireEvent.click(rail("Templates"));
-    expect(window.location.pathname).toBe("/templates");
-  });
-
-  it("does not ask when nothing is unapplied", async () => {
-    await open("/vault/mainInfo");
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     fireEvent.click(rail("Templates"));
     expect(confirm).not.toHaveBeenCalled();
