@@ -143,7 +143,7 @@ Both run the **same app**, with the same screens and the same data format. They 
 
 Honestly, for most people you would not. Server mode adds a few things:
 
-- **Git backup.** If `data/` is its own private git repository, the server commits after every save.
+- **Git backup.** If `data/` is its own private git repository, the server commits after every save. Saving happens by itself now, so a long editing session makes several small commits.
 - **A real PDF file per application.** The server makes the PDF with headless Chromium and stores `cv.pdf` with the application. In browser mode the PDF is drawn again from the frozen copy of the CV when you open it, and you save it through the print dialog.
 - **Plain files in any browser.** Browser mode can also write to a folder, but only in Chrome and Edge on a computer. Server mode always writes ordinary files, whichever browser you open it in.
 - **Keys stay off the browser.** AI keys live in `.env` on the server instead of in the browser's `localStorage`.
@@ -307,7 +307,7 @@ pnpm dev
 - Web app: <http://localhost:5173>
 - API server: <http://localhost:3001> (Vite forwards `/api` to it)
 
-On the first start there is no saved CV. In development the app shows a fake sample CV (unsaved) so you can try it. To start with your own data, use **Import JSON**, **Paste CV text** (AI) or type it in, then press **Save**.
+On the first start there is no saved CV. In development the app shows a fake sample CV (unsaved) so you can try it. To start with your own data, use **Import JSON**, **Paste CV text** (AI) or type it in. Everything saves by itself (see [Where things are saved](#4-where-things-are-saved)).
 
 **PDF export** needs two things: Chromium installed (step 1) and the web app running (the server opens it in a headless browser).
 
@@ -393,7 +393,9 @@ data/
 ```
 
 - **Old data (before 0.2):** `variants/<id>.json` files are still read. Each one shows up as a template plus a job with the same name, and is written out to `templates/` and `jobs/` the first time you save. The old files are never deleted.
-- **Nothing is saved automatically.** The **Save** button writes what changed. If you close the tab with unsaved changes, the browser warns you.
+- **The CV saves by itself.** Typed text goes into the vault half a second after you pause, and the vault, templates and jobs are written about 1.5 seconds after your last change. **Ctrl/Cmd+S** saves at once and never opens the browser's "Save page" dialog. The chip in the top bar shows **Saving…**, **Saved**, **Unsaved changes** (a moment after you type) or **Not saved - retry** (a save failed: click the chip to try again; a failed save is not retried in a loop).
+- **Closing the tab saves what is pending.** When the page is hidden or closed (also on an iPad, where browsers show no warning), what you just typed goes into the vault and a save starts at once. The browser also warns you if something is still unsaved. If the browser is killed outright, the last edit can still be lost.
+- **Restore points.** The clock icon in the top bar opens copies of your vault, templates and jobs that you can go back to: one is taken when the app opens, one before every time you go back, and you can press **Capture now**. Going back says what will change first and keeps your current version, so you can undo it. Up to 20 are kept, with no time limit, in a database of their own in this browser (also in server mode); you can delete one or all of them, and "Delete all my data" removes them. CVs you already sent are never touched.
 - Writes are atomic (temporary file, then rename). The last good version is kept as `.bak`. A file that cannot be read is moved to `.corrupt-<time>` and is never treated as empty, and saving is blocked while the data cannot be read, so the empty default CV never overwrites a file.
 - Export and import: **Export PDF** downloads a PDF (optionally also JSON). The Settings pages import and export a JSON file. Older export formats are migrated automatically.
 - `data.example/` shows the layout with a fake CV. To start from it: copy that folder to `data/`.

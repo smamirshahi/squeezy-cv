@@ -9,6 +9,12 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 ## [Unreleased]
 
+## [0.25.2] - 2026-12-01
+
+### Changed
+
+- Docs (#608): the README now describes the automatic saving (the chip states, Ctrl/Cmd+S, what happens when you close the tab), Restore points, and that git backup commits after each automatic save. The Vault tutorial mentions "Not saved - retry" and that closing the tab saves what you just typed.
+
 ## [0.25.1] - 2026-12-01
 
 ### Fixed
@@ -744,7 +750,8 @@ refer to GitHub issues.
 - Chat: streaming replies (#136) and compound requests (#135) are open.
 - Gemini and Groq have not been tried against the real services (#134).
 
-[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.1...HEAD
+[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.2...HEAD
+[0.25.2]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.1...v0.25.2
 [0.25.1]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.0...v0.25.1
 [0.25.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.23.1...v0.24.0

@@ -470,7 +470,9 @@ const VAULT_STEPS: VaultStep[] = [
       <>
         <b>There is no Save or Apply button.</b> Squeezy CV saves by itself a
         moment after you stop typing. The chip at the top says <b>Saving…</b>{" "}
-        and then <b>Saved</b>. <b>Ctrl/Cmd+S</b> saves at once.
+        and then <b>Saved</b>; if a save fails it says <b>Not saved - retry</b>{" "}
+        and clicking it tries again. <b>Ctrl/Cmd+S</b> saves at once, and
+        closing the tab saves what you just typed.
       </>,
     ],
     note: "Dates are optional, so you can add something even when you only half remember it.",
