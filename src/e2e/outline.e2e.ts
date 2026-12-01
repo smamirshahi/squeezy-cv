@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { Browser, chromium, Page } from "playwright";
 import { createDefaultVariant } from "@shared/variant/variant-utils";
 import { RunningApp, startApp } from "@e2e/start-app";
@@ -15,6 +15,19 @@ beforeAll(async () => {
   browser = await chromium.launch();
   page = await browser.newPage();
   await skipTutorials(page);
+});
+
+/**
+ * Leaving a page saves what was changed (so no edit is lost when a tab is closed). Each test
+ * therefore puts the job back as it was, and waits until that is the saved state, so the next
+ * test starts from the seeded data.
+ */
+afterEach(async () => {
+  const undo = page.getByRole("button", { name: "Undo" });
+  while (await undo.isEnabled()) {
+    await undo.click();
+  }
+  await page.getByText("Saved", { exact: true }).waitFor();
 });
 
 afterAll(async () => {

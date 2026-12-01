@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
+import { useDebouncedFlush } from "@hooks/use-debounced-flush";
 import { useSaveShortcut } from "@hooks/use-save-shortcut";
 import { saveToServer } from "@store/persistence/persistence-actions";
 import { toSavedState } from "@store/persistence/persistence-logic";
@@ -118,5 +119,26 @@ describe("useSaveShortcut", () => {
     expect(press({ ctrlKey: true, shiftKey: true })).toBe(false);
     expect(press({ ctrlKey: true, altKey: true })).toBe(false);
     expect(saveToServer).not.toHaveBeenCalled();
+  });
+
+  it("saves text that is still waiting in an editor: it goes into the CV first", () => {
+    const flush = vi.fn();
+    function Waiting(): null {
+      useDebouncedFlush(true, flush, 60_000);
+      return null;
+    }
+    // the CV itself has nothing new; only the editor holds text
+    const store = configureStore({ reducer: rootReducer });
+    store.dispatch(setStorageStatus({ status: "ready" }));
+    markSaved(store);
+    render(
+      <Provider store={store}>
+        <Shortcut />
+        <Waiting />
+      </Provider>
+    );
+    expect(press({ ctrlKey: true })).toBe(true);
+    expect(flush).toHaveBeenCalledTimes(1);
+    expect(saveToServer).toHaveBeenCalledTimes(1);
   });
 });

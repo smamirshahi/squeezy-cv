@@ -1,18 +1,32 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
+import { useDebouncedFlush } from "@hooks/use-debounced-flush";
 import { SaveStatus } from "@pages/editor-page/save-status";
 import {
   setSaveError,
   setSavedState,
   setStorageStatus,
 } from "@store/persistence/persistence-slice";
+import { saveToServer } from "@store/persistence/persistence-actions";
 import { toSavedState } from "@store/persistence/persistence-logic";
 import { rootReducer } from "@store/store";
 import { AppStore } from "@store/store-helper";
 import { updateProfile } from "@store/vault/vault-slice";
+
+vi.mock("@store/persistence/persistence-actions", () => ({
+  saveToServer: vi.fn(() => Promise.resolve()),
+  loadFromServer: vi.fn(() => Promise.resolve()),
+  removeUnreadable: vi.fn(() => Promise.resolve()),
+}));
 
 afterEach(cleanup);
 
@@ -44,7 +58,26 @@ function markSaved(store: AppStore): void {
   );
 }
 
+function WaitingEditor(): null {
+  // typed text that has not reached the CV yet
+  useDebouncedFlush(true, () => undefined, 60_000);
+  return null;
+}
+
 describe("SaveStatus", () => {
+  it("says Unsaved changes while text waits in an editor, even if the CV itself is saved", () => {
+    const store = configureStore({ reducer: rootReducer });
+    store.dispatch(setStorageStatus({ status: "ready" }));
+    markSaved(store);
+    render(
+      <Provider store={store}>
+        <SaveStatus />
+        <WaitingEditor />
+      </Provider>
+    );
+    expect(screen.getByText("Unsaved changes")).toBeTruthy();
+  });
+
   it("shows loading and offers no Save while loading", () => {
     const store = configureStore({ reducer: rootReducer });
     show(store);
@@ -67,12 +100,17 @@ describe("SaveStatus", () => {
     expect(saveButton()?.disabled).toBe(false);
   });
 
-  it("shows a failed save", () => {
+  it("shows a failed save as a chip that tries again when clicked", () => {
     const store = configureStore({ reducer: rootReducer });
     store.dispatch(setStorageStatus({ status: "ready" }));
     store.dispatch(setSaveError("Disk full"));
     show(store);
-    expect(screen.getByText("Save failed")).toBeTruthy();
+    expect(screen.getByText("Not saved - retry")).toBeTruthy();
+    // no second Save button next to it
+    expect(saveButton()).toBeNull();
+    vi.mocked(saveToServer).mockClear();
+    fireEvent.click(screen.getByRole("button", { name: /Not saved - retry/ }));
+    expect(saveToServer).toHaveBeenCalledTimes(1);
   });
 
   it("offers Retry and no saving when the server is offline or the data unreadable", () => {
