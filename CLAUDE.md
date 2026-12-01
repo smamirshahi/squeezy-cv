@@ -36,7 +36,7 @@ Package manager is **pnpm**. Use Node 24 (`nvm use 24`).
 - `pnpm build`, `pnpm lint:check` (zero tolerance: a warning fails it, so fix every warning, never leave one; a rule is relaxed only in `eslint.config.mjs` with the reason written there), `pnpm format-check` (fix: `pnpm format-fix`), `pnpm knip` (dead code; remove what it reports).
 - `pnpm test` (Vitest; single file: `pnpm exec vitest run <path>`), `pnpm test:e2e` (real browser, `src/e2e`). Component tests start with `// @vitest-environment jsdom`. Tests are currently paused, see the `testing-rules` skill.
 - CI (`.github/workflows/ci.yml`) runs only on non-draft PRs. Open a draft PR to hold it back.
-- Held-back packages (#154): `eslint`/`@eslint/js` v9, `eslint-plugin-unicorn` v65, `typescript` 6.0, `@types/node` follows Node 24. MUI is v9 (system props in `sx`, icons `*Outlined`), Vite 8.
+- Held-back packages (#154): `eslint`/`@eslint/js` v9, `eslint-plugin-unicorn` v65, `typescript` 6.0, `@types/node` follows Node 24. Two `pnpm.overrides` in `package.json` (#610) lift `minimatch` under typescript-estree and `glob` under workbox-build past known vulnerabilities; drop them once those parents ship fixed versions. MUI is v9 (system props in `sx`, icons `*Outlined`), Vite 8.
 
 ## Versioning
 
