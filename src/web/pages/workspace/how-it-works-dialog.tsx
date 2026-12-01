@@ -438,6 +438,17 @@ interface VaultStep {
   note: string;
 }
 
+const RESTORE_POINTS_BULLET = (
+  <>
+    <b>Changed your mind?</b> The clock icon at the top opens{" "}
+    <b>Restore points</b>: copies of your vault, templates and jobs. One is
+    taken when the app opens and before every time you go back; press{" "}
+    <b>Capture now</b> to keep one yourself. <b>Go back</b> tells you what will
+    change first and keeps your current version, so you can undo it. Up to 20
+    are kept in this browser, with no time limit, until you delete them.
+  </>
+);
+
 const VAULT_STEPS: VaultStep[] = [
   {
     title: "Add what you have done",
@@ -538,6 +549,7 @@ const VAULT_STEPS: VaultStep[] = [
     lead: "Your data is yours, so keeping a copy is up to you.",
     body: isBrowserMode()
       ? [
+          RESTORE_POINTS_BULLET,
           <>
             Clearing the site data, using a private window or switching browser
             or device means the vault is not there. Press <b>Data</b> and{" "}
@@ -560,6 +572,7 @@ const VAULT_STEPS: VaultStep[] = [
           </>,
         ]
       : [
+          RESTORE_POINTS_BULLET,
           <>
             Your data is in the <code>data</code> folder. <b>Data</b> also lets
             you download one backup file and restore it.

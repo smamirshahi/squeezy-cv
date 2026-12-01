@@ -2,6 +2,7 @@ import { Box, IconButton, Tooltip, Typography } from "@components/ui";
 import {
   ArrowForwardOutlined as ArrowForwardIcon,
   FeedbackOutlined as FeedbackOutlinedIcon,
+  HistoryOutlined as HistoryOutlinedIcon,
   HelpOutlineOutlined as HelpOutlineIcon,
   InfoOutlined as InfoOutlinedIcon,
   RedoOutlined as RedoIcon,
@@ -25,6 +26,7 @@ import {
 import { OPEN_AI_SETTINGS_EVENT } from "@pages/workspace/ai-settings-event";
 import { OPEN_TUTORIAL_EVENT } from "@pages/workspace/tutorial-event";
 import { FeedbackDialog } from "@pages/workspace/feedback-dialog";
+import { RestorePointsDialog } from "@pages/workspace/restore-points-dialog";
 import { onAppLinkClick, useRoute } from "@hooks/navigation";
 import { formatRoute, type Route } from "@shared/routing/routes";
 import { useAppDispatch, useAppSelector } from "@store/store-helper";
@@ -271,6 +273,7 @@ export function TopBar(): JSX.Element {
           : { tutorial: "overview", step }
     );
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
+  const [isRestoreOpen, setIsRestoreOpen] = useState(false);
   const route = useRoute();
   const isPhone = useViewport() === "phone";
 
@@ -386,8 +389,25 @@ export function TopBar(): JSX.Element {
       <Box sx={{ flex: 1 }} />
       {/* The status grows to the left, so undo and redo never move */}
       <SaveStatus />
+      <Tooltip title="Restore points">
+        <IconButton
+          size="small"
+          aria-label="Restore points"
+          onClick={() => setIsRestoreOpen(true)}
+          sx={{
+            color: WORKSPACE_COLORS.barText,
+            p: { xs: 1, lg: "5px" },
+          }}
+        >
+          <HistoryOutlinedIcon fontSize="small" />
+        </IconButton>
+      </Tooltip>
       <UndoRedo />
       {isPhone && <MoreMenu />}
+      <RestorePointsDialog
+        isOpen={isRestoreOpen}
+        onClose={() => setIsRestoreOpen(false)}
+      />
       <FeedbackDialog
         isOpen={isFeedbackOpen}
         onClose={() => setIsFeedbackOpen(false)}

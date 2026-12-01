@@ -9,6 +9,13 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-01
+
+### Added
+
+- **Restore points** (#602): the clock icon in the top bar opens a list of copies of your vault, templates and jobs. One is taken when the app opens and before every time you go back, and **Capture now** keeps one with a name you choose. **Go back** says what will change first and keeps your current version as "Before going back", so you can undo it; CVs you already sent are not touched. Up to 20 are kept in this browser, with no time limit; you can delete one or all of them. "Delete all my data" removes them too.
+- The Vault tutorial's "Back it up" step explains restore points.
+
 ## [0.24.0] - 2026-12-01
 
 ### Changed
@@ -730,7 +737,8 @@ refer to GitHub issues.
 - Chat: streaming replies (#136) and compound requests (#135) are open.
 - Gemini and Groq have not been tried against the real services (#134).
 
-[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.24.0...HEAD
+[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.0...HEAD
+[0.25.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.23.1...v0.24.0
 [0.23.1]: https://github.com/smamirshahi/squeezy-cv/compare/v0.23.0...v0.23.1
 [0.23.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.22.1...v0.23.0

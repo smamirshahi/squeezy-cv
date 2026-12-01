@@ -174,3 +174,12 @@ describe("the Vault tutorial says that everything saves by itself", () => {
     expect(screen.getByText("saves by itself")).toBeTruthy();
   });
 });
+
+describe("the Vault tutorial explains restore points", () => {
+  it("mentions them in the Back it up step", () => {
+    render(<HowItWorksDialog isOpen startTutorial="vault" onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: /Back it up/ }));
+    expect(screen.getByText("Restore points", { selector: "b" })).toBeTruthy();
+    expect(screen.getByText("Go back", { selector: "b" })).toBeTruthy();
+  });
+});

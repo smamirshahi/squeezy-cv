@@ -7,6 +7,7 @@ import { PreviewPage } from "@pages/preview-page/preview-page";
 import { useUndoShortcuts } from "@pages/workspace/use-undo-shortcuts";
 import { useSaveShortcut } from "@hooks/use-save-shortcut";
 import { useAutosave } from "@hooks/use-autosave";
+import { useSessionRestorePoint } from "@hooks/use-restore-points";
 import { useCanvasShortcuts } from "@pages/workspace/use-canvas-shortcuts";
 import {
   FitWidthOnFirstView,
@@ -87,6 +88,7 @@ export function Workspace({ route }: { route: ShellRoute }): JSX.Element {
   useUndoShortcuts();
   useSaveShortcut();
   useAutosave();
+  useSessionRestorePoint();
   const requestedView = route.kind === "jobs" ? route.view : "page";
   const isAtsView = requestedView === "ats";
   const jobsView = requestedView;
