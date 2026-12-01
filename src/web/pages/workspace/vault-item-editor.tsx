@@ -817,6 +817,19 @@ export function VaultItemEditor({
               />
             );
           }
+          if (spec.key === "location") {
+            // Any other section with a location (Other, ...): suggestions, no work mode
+            return (
+              <Box key={spec.key} sx={{ gridColumn: "span 3" }}>
+                <LocationAutocomplete
+                  label="Location (city, country)"
+                  placeholder="London, United Kingdom"
+                  value={draft[spec.key] ?? item.fields[spec.key] ?? ""}
+                  onChange={(value) => changeField(spec.key, value)}
+                />
+              </Box>
+            );
+          }
           if (spec.kind === "month") {
             if (spec.isEnd) {
               return null;

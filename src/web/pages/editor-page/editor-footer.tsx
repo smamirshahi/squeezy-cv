@@ -11,7 +11,8 @@ import { shouldShowApplyButton } from "@pages/editor-page/editor-footer-utils";
 
 export function EditorFooter(): JSX.Element | null {
   const dispatch = useAppDispatch();
-  const { selectedSectionInEditorPage } = useAppSelector(appSelector);
+  const { selectedSectionInEditorPage, isEditorDirty } =
+    useAppSelector(appSelector);
 
   if (!shouldShowApplyButton(selectedSectionInEditorPage)) {
     return null;
@@ -32,11 +33,15 @@ export function EditorFooter(): JSX.Element | null {
         borderTop: `1px solid ${WORKSPACE_COLORS.border}`,
       }}
     >
-      <Button onClick={() => dispatch(setShouldDiscardChanges(true))}>
+      <Button
+        disabled={!isEditorDirty}
+        onClick={() => dispatch(setShouldDiscardChanges(true))}
+      >
         Discard
       </Button>
       <Button
         variant="contained"
+        disabled={!isEditorDirty}
         onClick={() => dispatch(setShouldApplyChanges(true))}
       >
         Apply

@@ -14,9 +14,11 @@ import sample from "@fixtures/sample-cv.json";
 import { rootReducer } from "@store/store";
 import { AppStore } from "@store/store-helper";
 import {
+  setSelectedSectionInEditorPage,
   setShouldApplyChanges,
   setShouldDiscardChanges,
 } from "@store/app/app-slice";
+import { EditorFooter } from "@pages/editor-page/editor-footer";
 import { setStyle } from "@store/cv-data/cv-data-slice";
 import { createDefaultVariant } from "@shared/variant/variant-utils";
 import { setVariants } from "@store/jobs/jobs-slice";
@@ -72,6 +74,49 @@ describe("EditorSummary", () => {
     expect(storedSection(store, "summary").items[0].fields.text).toBe(
       "New summary"
     );
+  });
+
+  it("keeps Apply and Discard off until the text changes, and off again after Apply or Discard", () => {
+    const store = createStore();
+    store.dispatch(setSelectedSectionInEditorPage("summary"));
+    renderWith(
+      store,
+      <>
+        <EditorSummary sectionId="summary" />
+        <EditorFooter />
+      </>
+    );
+    const apply = (): HTMLButtonElement =>
+      screen.getByRole<HTMLButtonElement>("button", { name: "Apply" });
+    const discard = (): HTMLButtonElement =>
+      screen.getByRole<HTMLButtonElement>("button", { name: "Discard" });
+    const field = screen.getByLabelText<HTMLTextAreaElement>(
+      "Professional Summary"
+    );
+    const original = field.value;
+    expect(apply().disabled).toBe(true);
+    expect(discard().disabled).toBe(true);
+
+    fireEvent.change(field, { target: { value: "Changed" } });
+    expect(apply().disabled).toBe(false);
+    expect(discard().disabled).toBe(false);
+
+    // Typed back to the saved text: nothing to apply
+    fireEvent.change(field, { target: { value: original } });
+    expect(apply().disabled).toBe(true);
+
+    fireEvent.change(field, { target: { value: "Changed again" } });
+    fireEvent.click(apply());
+    expect(storedSection(store, "summary").items[0].fields.text).toBe(
+      "Changed again"
+    );
+    expect(apply().disabled).toBe(true);
+
+    fireEvent.change(field, { target: { value: "Unwanted" } });
+    expect(discard().disabled).toBe(false);
+    fireEvent.click(discard());
+    expect(field.value).toBe("Changed again");
+    expect(discard().disabled).toBe(true);
   });
 
   it("shows the free-writing placeholder", () => {

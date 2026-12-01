@@ -1,3 +1,4 @@
+import { LocationAutocomplete } from "@pages/workspace/location-autocomplete";
 import { OpenInNewTabButton } from "@components/open-in-new-tab-button";
 import { notify } from "@components/notifications/notify";
 import { AppliedElsewhereDialog } from "@pages/workspace/applied-elsewhere-dialog";
@@ -854,13 +855,16 @@ export function JobDetailsPage(): JSX.Element {
           job?.employmentType !== undefined
         }
       >
-        <TextField
+        <LocationAutocomplete
           label={<>Location{mark("location")}</>}
           placeholder="City, country"
           value={job?.location ?? ""}
-          onChange={(event) => {
-            unmark("location");
-            edit({ location: event.target.value });
+          onChange={(value) => {
+            // The field also reports the text it shows on its own; only a real edit clears the mark
+            if (value !== (job?.location ?? "")) {
+              unmark("location");
+              edit({ location: value });
+            }
           }}
         />
         <Box

@@ -105,6 +105,52 @@ describe("inline vault item editor", () => {
     );
   });
 
+  it("suggests cities in Location of every section type, with Work mode only for experience and education", () => {
+    const store = setup();
+    open("Senior Software Developer");
+    expect(
+      screen.getAllByRole("combobox", { name: "Location (city, country)" })
+        .length
+    ).toBeGreaterThan(0);
+    expect(screen.getAllByLabelText("Work mode (optional)").length).toBe(1);
+
+    cleanup();
+    store.dispatch(ensureUnsortedSection());
+    store.dispatch(
+      addItem({
+        sectionId: "unsorted",
+        id: "u2",
+        fields: { title: "Misc", location: "Leeds" },
+      })
+    );
+    render(
+      <Provider store={store}>
+        <VaultPage />
+      </Provider>
+    );
+    const tree = screen.getByRole("complementary", { name: "Vault tree" });
+    fireEvent.click(within(tree).getByRole("button", { name: /^Unsorted/ }));
+    fireEvent.click(
+      within(screen.getByRole("main", { name: "Edit" })).getAllByRole("link", {
+        name: /^Misc/,
+      })[0]
+    );
+    const location = screen.getAllByRole("combobox", {
+      name: "Location (city, country)",
+    })[0] as HTMLInputElement;
+    expect(location.value).toBe("Leeds");
+    // Free text still goes into the draft
+    fireEvent.change(location, { target: { value: "Nowhereville" } });
+    expect(
+      (
+        screen.getAllByRole("combobox", {
+          name: "Location (city, country)",
+        })[0] as HTMLInputElement
+      ).value
+    ).toBe("Nowhereville");
+    expect(screen.queryByLabelText("Work mode (optional)")).toBeNull();
+  });
+
   it("opens when an item is chosen and has no vault-fact banner", () => {
     setup();
     open("Senior Software Developer");
