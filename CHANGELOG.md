@@ -9,6 +9,12 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 ## [Unreleased]
 
+## [0.25.3] - 2026-12-01
+
+### Security
+
+- Updated development dependencies with known vulnerabilities (#610): cross-spawn (critical, Windows-only, ESLint), terser (Vite), and minimatch and glob (typescript-eslint and the PWA service-worker build). None of them is part of the app you run, and the built app is unchanged (same 75 precached files). Two `pnpm.overrides` in `package.json` (`@typescript-eslint/typescript-estree>minimatch` and `workbox-build>glob`) lift packages whose parent caps an old major version; remove them when typescript-eslint and workbox-build ship fixed versions of their own.
+
 ## [0.25.2] - 2026-12-01
 
 ### Changed
@@ -750,7 +756,8 @@ refer to GitHub issues.
 - Chat: streaming replies (#136) and compound requests (#135) are open.
 - Gemini and Groq have not been tried against the real services (#134).
 
-[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.2...HEAD
+[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.3...HEAD
+[0.25.3]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.2...v0.25.3
 [0.25.2]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.1...v0.25.2
 [0.25.1]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.0...v0.25.1
 [0.25.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.24.0...v0.25.0
