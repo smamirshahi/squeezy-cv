@@ -1,31 +1,10 @@
-import {
-  MouseEvent,
-  useEffect,
-  useId,
-  useMemo,
-  useSyncExternalStore,
-} from "react";
+import { MouseEvent, useMemo, useSyncExternalStore } from "react";
 import { Route, formatRoute, parseRoute } from "@shared/routing/routes";
 
 const NAVIGATE_EVENT = "cv-navigate";
 
-const LEAVE_MESSAGE =
-  "You have changes that are not applied yet. Leave this page and lose them?";
-
-/** Editors with unapplied drafts (see `useUnappliedDraft`), by id */
-const dirtyDrafts = new Set<string>();
-
-/** The address the user is on, so a cancelled Back can return to it */
-let currentUrl = "";
-
 function readUrl(): string {
   return `${window.location.pathname}${window.location.search}`;
-}
-
-function canLeave(): boolean {
-  // The browser's own confirm is the right tool here: it also blocks the navigation that is in progress
-  // eslint-disable-next-line no-alert
-  return dirtyDrafts.size === 0 || window.confirm(LEAVE_MESSAGE);
 }
 
 interface NavigateOptions {
@@ -34,28 +13,23 @@ interface NavigateOptions {
 }
 
 /**
- * Goes to a route inside the app (no page load). Asks first when an editor holds
- * unapplied changes. Returns false when the user chose to stay.
+ * Goes to a route inside the app (no page load). Editors save their edits themselves, so
+ * leaving never asks.
  */
 export function navigate(
   to: Route | string,
   options: NavigateOptions = {}
-): boolean {
+): void {
   const url = typeof to === "string" ? to : formatRoute(to);
   if (url === readUrl()) {
-    return true;
-  }
-  if (!options.replace && !canLeave()) {
-    return false;
+    return;
   }
   if (options.replace) {
     window.history.replaceState(null, "", url);
   } else {
     window.history.pushState(null, "", url);
   }
-  currentUrl = readUrl();
   window.dispatchEvent(new Event(NAVIGATE_EVENT));
-  return true;
 }
 
 /**
@@ -82,20 +56,10 @@ export function onAppLinkClick(
 }
 
 function subscribe(listener: () => void): () => void {
-  function onPopState(): void {
-    // Back/Forward already changed the address: put it back if the user wants to stay
-    if (currentUrl !== "" && !canLeave()) {
-      window.history.pushState(null, "", currentUrl);
-      return;
-    }
-    currentUrl = readUrl();
-    listener();
-  }
-  currentUrl = readUrl();
-  window.addEventListener("popstate", onPopState);
+  window.addEventListener("popstate", listener);
   window.addEventListener(NAVIGATE_EVENT, listener);
   return () => {
-    window.removeEventListener("popstate", onPopState);
+    window.removeEventListener("popstate", listener);
     window.removeEventListener(NAVIGATE_EVENT, listener);
   };
 }
@@ -112,22 +76,4 @@ export function useRoute(): Route {
     const [path, ...query] = url.split("?");
     return parseRoute(path, query.length > 0 ? `?${query.join("?")}` : "");
   }, [url]);
-}
-
-/**
- * Tell the router that an editor holds changes it has not applied: leaving through a
- * link or Back asks first. Pass true while there is something to lose.
- */
-export function useUnappliedDraft(isDirty: boolean): void {
-  const id = useId();
-  useEffect(() => {
-    if (isDirty) {
-      dirtyDrafts.add(id);
-    } else {
-      dirtyDrafts.delete(id);
-    }
-    return () => {
-      dirtyDrafts.delete(id);
-    };
-  }, [id, isDirty]);
 }

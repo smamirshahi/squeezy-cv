@@ -4,7 +4,7 @@ import { Box, MenuItem, TextField, Typography } from "@components/ui";
 import { metaDataSelector, setMetaData } from "@store/cv-data/cv-data-slice";
 import { useAppDispatch, useAppSelector } from "@store/store-helper";
 import { useEffect, useState } from "react";
-import { useEditorPage } from "@pages/editor-page/use-editor-page";
+import { useDebouncedFlush } from "@hooks/use-debounced-flush";
 
 const OPINION_LABELS: Record<JobOpinion, string> = {
   wantIt: "I really want this job",
@@ -25,15 +25,11 @@ export function EditorMetaData(): JSX.Element {
     setNewMetaData(metaData);
   }, [metaData]);
 
-  useEditorPage({
-    onApplyChanges: () => {
-      dispatch(setMetaData(newMetaData));
-    },
-    onDiscardChanges: () => {
-      setNewMetaData(metaData);
-    },
-    isDirty: JSON.stringify(newMetaData) !== JSON.stringify(metaData),
-  });
+  // Saved as you type: a moment after typing pauses, and when the page closes
+  useDebouncedFlush(
+    JSON.stringify(newMetaData) !== JSON.stringify(metaData),
+    () => dispatch(setMetaData(newMetaData))
+  );
 
   return (
     <>

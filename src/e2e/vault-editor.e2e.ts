@@ -87,8 +87,7 @@ describe("editing an item in the vault (inline editor)", () => {
     await page
       .getByLabel("Description")
       .fill("Led the migration to TypeScript");
-    await page.getByRole("button", { name: "Apply", exact: true }).click();
-    await page.getByText("Unsaved changes").waitFor();
+    // no Apply: the edit goes into the vault when typing pauses (and when the editor closes)
 
     // the page shows the vault's new facts
     await openCvPage(page);
@@ -100,7 +99,8 @@ describe("editing an item in the vault (inline editor)", () => {
       await page.getByText("Led the migration to TypeScript").count()
     ).toBeGreaterThan(0);
 
-    await page.getByRole("button", { name: "Save", exact: true }).click();
+    // Ctrl+S saves at once (without it the CV would save by itself a moment later)
+    await page.keyboard.press("Control+s");
     await page.getByText("Saved", { exact: true }).waitFor();
     await page.reload();
     await page.getByText("Principal Engineer").first().waitFor();
@@ -148,7 +148,7 @@ describe("editing an item in the vault (inline editor)", () => {
     await page
       .getByLabel("Description")
       .fill("Owned the billing platform\nMentored two engineers");
-    await page.getByRole("button", { name: "Apply", exact: true }).click();
+    // leaving the editor puts the typed text into the vault
     await openCvPage(page);
     await page.getByText("Owned the billing platform").first().waitFor();
     await page.getByText("Mentored two engineers").first().waitFor();

@@ -67,6 +67,10 @@ const STEPS: Step[] = [
         This is the only place you edit facts. Templates and jobs just{" "}
         <b>point to it</b>.
       </>,
+      <>
+        Everything <b>saves by itself</b> as you type. Watch the <b>Saved</b>{" "}
+        chip at the top.
+      </>,
     ],
     note: "Hiding something on a CV never deletes it from the vault.",
   },
@@ -451,6 +455,11 @@ const VAULT_STEPS: VaultStep[] = [
       <>
         Skills sit in categories. The <b>move icon</b> on a skill row puts that
         skill in another category.
+      </>,
+      <>
+        <b>There is no Save or Apply button.</b> Squeezy CV saves by itself a
+        moment after you stop typing. The chip at the top says <b>Saving…</b>{" "}
+        and then <b>Saved</b>. <b>Ctrl/Cmd+S</b> saves at once.
       </>,
     ],
     note: "Dates are optional, so you can add something even when you only half remember it.",

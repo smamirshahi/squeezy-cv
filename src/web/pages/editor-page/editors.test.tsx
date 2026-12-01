@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   act,
   cleanup,
@@ -13,12 +13,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import sample from "@fixtures/sample-cv.json";
 import { rootReducer } from "@store/store";
 import { AppStore } from "@store/store-helper";
-import {
-  setSelectedSectionInEditorPage,
-  setShouldApplyChanges,
-  setShouldDiscardChanges,
-} from "@store/app/app-slice";
-import { EditorFooter } from "@pages/editor-page/editor-footer";
+import { EDIT_FLUSH_DELAY_MS } from "@hooks/use-debounced-flush";
 import { setStyle } from "@store/cv-data/cv-data-slice";
 import { createDefaultVariant } from "@shared/variant/variant-utils";
 import { setVariants } from "@store/jobs/jobs-slice";
@@ -29,7 +24,15 @@ import { DESCRIPTION_PLACEHOLDER } from "@shared/vault/item-fields";
 import { EditorSummary } from "@pages/editor-page/sections/editor-summary";
 import { EditorMainInfo } from "@pages/editor-page/sections/editor-main-info";
 
-afterEach(cleanup);
+// Editors save themselves a moment after typing pauses, so time is driven by hand
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 function createStore(): AppStore {
   const store = configureStore({ reducer: rootReducer });
@@ -44,12 +47,10 @@ function renderWith(store: AppStore, ui: JSX.Element): void {
   render(<Provider store={store}>{ui}</Provider>);
 }
 
-function click(
-  flag: typeof setShouldApplyChanges | typeof setShouldDiscardChanges,
-  store: AppStore
-): void {
+/** Lets typing pause long enough for the editors to put their edits into the store */
+function pauseTyping(): void {
   act(() => {
-    store.dispatch(flag(true));
+    vi.advanceTimersByTime(EDIT_FLUSH_DELAY_MS + 1);
   });
 }
 
@@ -70,53 +71,51 @@ describe("EditorSummary", () => {
     );
     expect(field.value).toMatch(/^Front-end developer/);
     fireEvent.change(field, { target: { value: "New summary" } });
-    click(setShouldApplyChanges, store);
+    pauseTyping();
     expect(storedSection(store, "summary").items[0].fields.text).toBe(
       "New summary"
     );
   });
 
-  it("keeps Apply and Discard off until the text changes, and off again after Apply or Discard", () => {
+  it("saves the text a moment after typing pauses, not on every key, and not when typed back", () => {
     const store = createStore();
-    store.dispatch(setSelectedSectionInEditorPage("summary"));
-    renderWith(
-      store,
-      <>
-        <EditorSummary sectionId="summary" />
-        <EditorFooter />
-      </>
-    );
-    const apply = (): HTMLButtonElement =>
-      screen.getByRole<HTMLButtonElement>("button", { name: "Apply" });
-    const discard = (): HTMLButtonElement =>
-      screen.getByRole<HTMLButtonElement>("button", { name: "Discard" });
+    renderWith(store, <EditorSummary sectionId="summary" />);
     const field = screen.getByLabelText<HTMLTextAreaElement>(
       "Professional Summary"
     );
     const original = field.value;
-    expect(apply().disabled).toBe(true);
-    expect(discard().disabled).toBe(true);
 
+    fireEvent.change(field, { target: { value: "Chan" } });
     fireEvent.change(field, { target: { value: "Changed" } });
-    expect(apply().disabled).toBe(false);
-    expect(discard().disabled).toBe(false);
-
-    // Typed back to the saved text: nothing to apply
-    fireEvent.change(field, { target: { value: original } });
-    expect(apply().disabled).toBe(true);
+    expect(storedSection(store, "summary").items[0].fields.text).toBe(original);
+    pauseTyping();
+    expect(storedSection(store, "summary").items[0].fields.text).toBe(
+      "Changed"
+    );
+    // the draft is not reset under the user's hands
+    expect(field.value).toBe("Changed");
 
     fireEvent.change(field, { target: { value: "Changed again" } });
-    fireEvent.click(apply());
+    pauseTyping();
     expect(storedSection(store, "summary").items[0].fields.text).toBe(
       "Changed again"
     );
-    expect(apply().disabled).toBe(true);
+  });
 
-    fireEvent.change(field, { target: { value: "Unwanted" } });
-    expect(discard().disabled).toBe(false);
-    fireEvent.click(discard());
-    expect(field.value).toBe("Changed again");
-    expect(discard().disabled).toBe(true);
+  it("saves the text when the editor closes before the pause is over", () => {
+    const store = createStore();
+    const view = render(
+      <Provider store={store}>
+        <EditorSummary sectionId="summary" />
+      </Provider>
+    );
+    fireEvent.change(screen.getByLabelText("Professional Summary"), {
+      target: { value: "Last words" },
+    });
+    view.unmount();
+    expect(storedSection(store, "summary").items[0].fields.text).toBe(
+      "Last words"
+    );
   });
 
   it("shows the free-writing placeholder", () => {
@@ -143,7 +142,7 @@ describe("EditorSummary", () => {
     fireEvent.change(screen.getByLabelText("Professional Summary"), {
       target: { value: "Fresh" },
     });
-    click(setShouldApplyChanges, store);
+    pauseTyping();
     const items = storedSection(store, "summary").items;
     expect(items).toHaveLength(1);
     expect(items[0].fields.text).toBe("Fresh");
@@ -165,7 +164,7 @@ describe("EditorMainInfo", () => {
     fireEvent.click(screen.getByRole("option", { name: "British" }));
     fireEvent.change(box, { target: { value: "Iran" } });
     fireEvent.click(screen.getByRole("option", { name: "Iranian" }));
-    click(setShouldApplyChanges, store);
+    pauseTyping();
     expect(store.getState().vault.profile.nationalities).toEqual([
       "British",
       "Iranian",
@@ -183,7 +182,7 @@ describe("EditorMainInfo", () => {
     fireEvent.click(screen.getByRole("option", { name: "Married" }));
     fireEvent.mouseDown(screen.getByRole("combobox", { name: /Gender/ }));
     fireEvent.click(screen.getByRole("option", { name: "Non-binary" }));
-    click(setShouldApplyChanges, store);
+    pauseTyping();
     expect(store.getState().vault.profile).toMatchObject({
       maritalStatus: "Married",
       gender: "Non-binary",
@@ -191,7 +190,7 @@ describe("EditorMainInfo", () => {
 
     fireEvent.mouseDown(screen.getByRole("combobox", { name: /Gender/ }));
     fireEvent.click(screen.getByRole("option", { name: "Not stated" }));
-    click(setShouldApplyChanges, store);
+    pauseTyping();
     expect(store.getState().vault.profile.gender).toBe("");
   });
 
@@ -203,7 +202,7 @@ describe("EditorMainInfo", () => {
     const box = screen.getByLabelText("Other job titles");
     fireEvent.change(box, { target: { value: "Frontend Engineer" } });
     fireEvent.keyDown(box, { key: "Enter" });
-    click(setShouldApplyChanges, store);
+    pauseTyping();
     expect(store.getState().vault.profile.headlineOptions).toEqual([
       "Frontend Engineer",
     ]);
@@ -250,7 +249,7 @@ describe("EditorMainInfo", () => {
     expect(input("Full Name").value).toBe("Jane Doe");
     fireEvent.change(input("Full Name"), { target: { value: "Jane Q. Doe" } });
     fireEvent.change(input("Phone"), { target: { value: "" } });
-    click(setShouldApplyChanges, store);
+    pauseTyping();
     const { profile } = store.getState().vault;
     expect(profile.fullName).toBe("Jane Q. Doe");
     expect(profile.phone).toBe("");
@@ -273,7 +272,7 @@ describe("EditorMainInfo", () => {
 
     // remove GitHub
     fireEvent.click(screen.getAllByLabelText("Remove link")[1]);
-    click(setShouldApplyChanges, store);
+    pauseTyping();
 
     expect(store.getState().vault.links.map((l) => l.label)).toEqual([
       "LinkedIn",
@@ -326,7 +325,7 @@ describe("EditorMainInfo", () => {
     fireEvent.click(screen.getByRole("option", { name: "Other" }));
     fireEvent.change(input("Label"), { target: { value: "My site" } });
 
-    click(setShouldApplyChanges, store);
+    pauseTyping();
     expect(store.getState().vault.links.map((l) => l.label)).toEqual([
       "Instagram",
       "My site",
@@ -341,7 +340,7 @@ describe("EditorMainInfo", () => {
       target: { value: "https://github.com/jane" },
     });
     expect(screen.queryAllByLabelText("Label")).toHaveLength(0);
-    click(setShouldApplyChanges, store);
+    pauseTyping();
     expect(store.getState().vault.links[2].label).toBe("GitHub");
   });
 

@@ -49,7 +49,7 @@ import {
   UNSORTED_SECTION_ID,
 } from "@shared/vault/unsorted";
 import { WORKSPACE_COLORS } from "@pages/workspace/workspace-tokens";
-import { useUnappliedDraft } from "@hooks/navigation";
+import { useDebouncedFlush } from "@hooks/use-debounced-flush";
 import { useAppDispatch, useAppSelector } from "@store/store-helper";
 import {
   addBullet,
@@ -536,8 +536,9 @@ interface Props {
 
 /**
  * The vault item editor (design B2): the fields of one item (a skills group also has its
- * skills), kept in a draft until Apply (a skills group saves as you type). `[` and `]` go to the previous
- * and next item. It is a fact: it changes in every job that shows the item.
+ * skills). Typing is kept in a local draft and goes into the vault a moment after typing pauses, or
+ * when the editor closes, as one undo step (a skills group saves as you type, there is no Apply).
+ * `[` and `]` go to the previous and next item. It is a fact: it changes in every job that shows the item.
  */
 export function VaultItemEditor({
   section,
@@ -546,7 +547,6 @@ export function VaultItemEditor({
 }: Props): JSX.Element {
   const dispatch = useAppDispatch();
   const [focusBulletId, setFocusBulletId] = useState<string>("");
-  // Edits of the fields wait here until Apply (a skills group saves as you type)
   const [bibtexMessage, setBibtexMessage] = useState("");
   // The pasted entry stays in its box, so the user can check it or fix it; another entry starts empty
   const [bibtexText, setBibtexText] = useState("");
@@ -563,7 +563,6 @@ export function VaultItemEditor({
     )
   );
   const isDirty = Object.keys(changes).length > 0;
-  useUnappliedDraft(isDirty);
   const draftKey = JSON.stringify(draft);
   useEffect(() => {
     setDraftFields(isDirty ? { itemId: item.id, fields: draft } : null);
@@ -571,10 +570,12 @@ export function VaultItemEditor({
   }, [isDirty, item.id, draftKey]);
   useEffect(() => () => setDraftFields(null), []);
 
-  function apply(): void {
+  /** Puts the typed edits into the vault (one undo step) */
+  function flush(): void {
     dispatch(updateItemFields({ ...ref, fields: changes }));
     setDraft({});
   }
+  useDebouncedFlush(isDirty, flush);
 
   // A new item (Add new ...) opens with its first input focused
   const focusRequests = useFocusRequests();
@@ -928,43 +929,33 @@ export function VaultItemEditor({
           ))}
         </>
       )}
-      <Box
-        sx={{
-          display: "flex",
-          gap: 1,
-          // Below the desktop size the Apply row stays in view while the form scrolls
-          position: { xs: "sticky", lg: "static" },
-          bottom: 0,
-          zIndex: 1,
-          py: { xs: 1, lg: 0 },
-          bgcolor: { xs: WORKSPACE_COLORS.panel, lg: "transparent" },
-          borderTop: {
-            xs: `1px solid ${WORKSPACE_COLORS.border}`,
-            lg: "none",
-          },
-          "& .MuiButton-root": { minHeight: { xs: 44, lg: 0 } },
-        }}
-      >
-        <Box sx={{ flex: 1 }} />
-        {isSkills && (
+      {isSkills && (
+        <Box
+          sx={{
+            display: "flex",
+            gap: 1,
+            // Below the desktop size the Add skill row stays in view while the form scrolls
+            position: { xs: "sticky", lg: "static" },
+            bottom: 0,
+            zIndex: 1,
+            py: { xs: 1, lg: 0 },
+            bgcolor: { xs: WORKSPACE_COLORS.panel, lg: "transparent" },
+            borderTop: {
+              xs: `1px solid ${WORKSPACE_COLORS.border}`,
+              lg: "none",
+            },
+            "& .MuiButton-root": { minHeight: { xs: 44, lg: 0 } },
+          }}
+        >
+          <Box sx={{ flex: 1 }} />
           <Button
             variant="outlined"
             onClick={() => newBulletAfter(item.bullets.length - 1)}
           >
             Add skill
           </Button>
-        )}
-        {!isSkills && (
-          <>
-            <Button disabled={!isDirty} onClick={() => setDraft({})}>
-              Discard
-            </Button>
-            <Button variant="contained" disabled={!isDirty} onClick={apply}>
-              Apply
-            </Button>
-          </>
-        )}
-      </Box>
+        </Box>
+      )}
     </Box>
   );
 }

@@ -95,10 +95,8 @@ describe("VaultPage", () => {
     expect(
       store.getState().vault.sections.find((s) => s.id === "experience")!.items
     ).toHaveLength(4);
-    // the new item's form has Apply, disabled until a field is edited
-    expect(
-      screen.getByRole<HTMLButtonElement>("button", { name: "Apply" }).disabled
-    ).toBe(true);
+    // the new item's form saves by itself: there is no Apply
+    expect(screen.queryByRole("button", { name: "Apply" })).toBeNull();
   });
 
   it("removes an item from the list only after confirming", () => {

@@ -24,7 +24,6 @@ import { AiIcon } from "@components/ai-button";
 import { useRecentImport } from "@store/vault/recent-import";
 import { ImportCvDialog } from "@pages/workspace/import-cv-dialog";
 import { useEditorPages } from "@pages/editor-page/editor-pages";
-import { EditorFooter } from "@pages/editor-page/editor-footer";
 import { MainInfoAsideContext } from "@pages/editor-page/sections/main-info-preview";
 import { ResizableAside } from "@pages/workspace/resizable-aside";
 import {
@@ -528,7 +527,6 @@ export function VaultPage(): JSX.Element {
         )}
         {isStacked && panelContent}
       </Box>
-      {!hasItemList && <EditorFooter />}
     </Box>
   );
 

@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { Box, Divider } from "@components/ui";
 import { EditorJobs } from "@pages/editor-page/sections/editor-jobs";
 import { EditorMetaData } from "@pages/editor-page/sections/editor-meta-data";
-import { EditorFooter } from "@pages/editor-page/editor-footer";
 import {
   MIDDLE_AREA_SX,
   WORKSPACE_COLORS,
@@ -45,7 +44,6 @@ export function JobSettingsPage(): JSX.Element {
           <EditorMetaData />
         </Box>
       </Box>
-      <EditorFooter />
     </Box>
   );
 }

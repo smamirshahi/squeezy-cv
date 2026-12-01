@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -22,9 +23,19 @@ import { setVariants } from "@store/jobs/jobs-slice";
 import { createDefaultVariant } from "@shared/variant/variant-utils";
 import { migrateCvFile } from "@shared/vault/migrate-vault";
 import { Item } from "@custom-types/vault-types";
+import { EDIT_FLUSH_DELAY_MS } from "@hooks/use-debounced-flush";
 
 beforeEach(() => window.history.replaceState(null, "", "/vault"));
 afterEach(cleanup);
+
+/** Field edits reach the vault a moment after typing pauses: wait for that moment */
+async function pauseTyping(): Promise<void> {
+  await act(async () => {
+    await new Promise((resolve) =>
+      setTimeout(resolve, EDIT_FLUSH_DELAY_MS + 50)
+    );
+  });
+}
 
 const file = migrateCvFile(sample);
 
@@ -159,68 +170,78 @@ describe("inline vault item editor", () => {
     expect(within(editor).getByText(/Item 1 of 3/)).toBeTruthy();
   });
 
-  it("keeps edits in a draft until Apply, and Discard restores the stored values", () => {
+  it("has no Apply or Discard: edits go into the vault when typing pauses", async () => {
     const store = setup();
     open("Senior Software Developer");
-    const apply = screen.getByRole<HTMLButtonElement>("button", {
-      name: "Apply",
-    });
-    const discard = screen.getByRole<HTMLButtonElement>("button", {
-      name: "Discard",
-    });
-    expect(apply.disabled).toBe(true);
-    expect(discard.disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: "Apply" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Discard" })).toBeNull();
     fireEvent.change(screen.getByLabelText("Job title"), {
       target: { value: "Principal Developer" },
     });
-    expect(apply.disabled).toBe(false);
+    // still typing: the vault has not changed yet
     expect(
       store
         .getState()
         .vault.sections.flatMap((s) => s.items)
         .some((i) => i.fields.title === "Principal Developer")
     ).toBe(false);
-    fireEvent.click(discard);
-    expect(screen.getByLabelText<HTMLInputElement>("Job title").value).toBe(
-      "Senior Software Developer"
+    await pauseTyping();
+    expect(stored(store, "Principal Developer").fields.company).toBe(
+      "Example Ltd"
     );
-    expect(apply.disabled).toBe(true);
+    // the field keeps what was typed
+    expect(screen.getByLabelText<HTMLInputElement>("Job title").value).toBe(
+      "Principal Developer"
+    );
   });
 
-  it("saves the fields to the vault on Apply", () => {
+  it("puts the edits into the vault when the editor closes before the pause is over", () => {
     const store = setup();
     open("Senior Software Developer");
     fireEvent.change(screen.getByLabelText("Job title"), {
       target: { value: "Principal Developer" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    // another item is chosen: the editor of the first one goes away
+    fireEvent.click(
+      screen.getAllByRole("link", { name: /^Software Developer/ })[0]
+    );
+    expect(stored(store, "Principal Developer")).toBeTruthy();
+  });
+
+  it("saves the fields to the vault", async () => {
+    const store = setup();
+    open("Senior Software Developer");
+    fireEvent.change(screen.getByLabelText("Job title"), {
+      target: { value: "Principal Developer" },
+    });
+    await pauseTyping();
     expect(stored(store, "Principal Developer").fields.company).toBe(
       "Example Ltd"
     );
   });
 
-  it("writes a free-text description of an experience to the vault", () => {
+  it("writes a free-text description of an experience to the vault", async () => {
     const store = setup();
     open("Senior Software Developer");
     fireEvent.change(screen.getByLabelText("Description"), {
       target: { value: "Ran the platform team\nCut deploy time" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await pauseTyping();
     expect(stored(store, "Example Ltd").fields.description).toBe(
       "Ran the platform team\nCut deploy time"
     );
   });
 
-  it("edits a date as a month, and Current means no end date", () => {
+  it("edits a date as a month, and Current means no end date", async () => {
     const store = setup();
     open("Software Developer");
     const end = screen.getByLabelText<HTMLInputElement>("End");
     expect(end.value).toBe("2022-02");
     fireEvent.change(end, { target: { value: "2022-06" } });
-    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await pauseTyping();
     expect(stored(store, "Sample Systems").fields.endDate).toBe("2022-06-01");
     fireEvent.click(screen.getByRole("checkbox", { name: "Current" }));
-    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await pauseTyping();
     expect(stored(store, "Sample Systems").fields.endDate).toBe("");
     expect(screen.getByLabelText<HTMLInputElement>("End").disabled).toBe(true);
   });
