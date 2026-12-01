@@ -40,6 +40,7 @@ export { default as FolderOpenOutlined } from "@mui/icons-material/FolderOpenOut
 export { default as FolderOutlined } from "@mui/icons-material/FolderOutlined";
 export { default as FormatBoldOutlined } from "@mui/icons-material/FormatBoldOutlined";
 export { default as HelpOutlineOutlined } from "@mui/icons-material/HelpOutlineOutlined";
+export { default as HistoryOutlined } from "@mui/icons-material/HistoryOutlined";
 export { default as ImageOutlined } from "@mui/icons-material/ImageOutlined";
 export { default as InfoOutlined } from "@mui/icons-material/InfoOutlined";
 export { default as KeyboardArrowDownOutlined } from "@mui/icons-material/KeyboardArrowDownOutlined";

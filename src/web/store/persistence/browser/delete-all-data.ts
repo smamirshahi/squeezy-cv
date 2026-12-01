@@ -1,6 +1,7 @@
 import { closeBrowserStorage } from "@store/persistence/browser/storage-mode";
 import { deleteKvStore } from "@store/persistence/browser/idb-kv";
 import { forgetFolderHandle } from "@store/persistence/browser/folder-handle";
+import { deleteRestorePoints } from "@store/restore-points/restore-points-db";
 
 let isDeleting = false;
 
@@ -31,6 +32,7 @@ export async function deleteAllBrowserData(): Promise<void> {
   try {
     await closeBrowserStorage();
     await deleteKvStore();
+    await deleteRestorePoints();
     // The remembered folder goes too; the files in the folder itself are not touched
     await forgetFolderHandle();
     try {
