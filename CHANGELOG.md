@@ -9,6 +9,12 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 ## [Unreleased]
 
+## [0.25.4] - 2026-12-06
+
+### Security
+
+- Automatic dependency checks (#599): Dependabot opens one grouped minor+patch pull request a week for npm and GitHub Actions (held-back packages ignored), and a weekly audit workflow fails on high or critical findings in production dependencies and reports dev-only ones. See `docs/dependencies.md`.
+
 ## [0.25.3] - 2026-12-01
 
 ### Security
@@ -756,7 +762,8 @@ refer to GitHub issues.
 - Chat: streaming replies (#136) and compound requests (#135) are open.
 - Gemini and Groq have not been tried against the real services (#134).
 
-[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.3...HEAD
+[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.4...HEAD
+[0.25.4]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.3...v0.25.4
 [0.25.3]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.2...v0.25.3
 [0.25.2]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.1...v0.25.2
 [0.25.1]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.0...v0.25.1
