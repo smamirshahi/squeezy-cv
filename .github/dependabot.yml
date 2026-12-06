@@ -1,0 +1,47 @@
+# Weekly dependency updates (#599). How the PRs are handled: docs/dependencies.md.
+# CI runs on these pull requests (#399); the weekly schedule and the grouping keep that to
+# about one batch a week.
+version: 2
+updates:
+  # The repo uses pnpm; Dependabot calls the ecosystem "npm" and reads pnpm-lock.yaml.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "Deps"
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Held back on purpose (#154). Review by hand, see docs/dependencies.md.
+      # ESLint and its config stay on v9.
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@eslint/js"
+        update-types: ["version-update:semver-major"]
+      # eslint-plugin-unicorn stays on v65.
+      - dependency-name: eslint-plugin-unicorn
+        update-types: ["version-update:semver-major"]
+      # TypeScript stays on 6.0: no majors and no minors past it.
+      - dependency-name: typescript
+        update-types:
+          ["version-update:semver-major", "version-update:semver-minor"]
+      # @types/node follows the Node version we run (24).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # The two pnpm.overrides in package.json (#610) are not touched by Dependabot; they are
+      # reviewed whenever typescript-eslint or workbox-build update (docs/dependencies.md).
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "Deps"
+    groups:
+      actions:
+        update-types: [minor, patch]
