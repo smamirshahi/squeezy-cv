@@ -1,12 +1,12 @@
 ---
 name: work-on-issue
-description: Work on a GitHub issue end to end — read the issue by ID, understand the acceptance criteria, create a feature branch, implement, add tests, run all checks, then open a PR and merge it to main. Use when the user says "work on issue 123", "/work-on-issue 123" or similar.
+description: Work on a GitHub issue end to end — read the issue by ID, understand the acceptance criteria, create a feature branch, implement, add tests, run all checks, then open a PR and stop for the user to test it; merge only after the user explicitly approves that PR. Use when the user says "work on issue 123", "/work-on-issue 123" or similar.
 argument-hint: <issue-id>
 ---
 
 # Work on an issue
 
-> **Never commit directly to `main`.** Not even for a small change, a doc line or a follow-up. Every change, whatever its size, starts on a new branch (`git switch -c <type>/<issue>-<description>`) and reaches `main` only by merging that branch. **No branch exists without a GitHub issue:** its name starts with the issue number after the type (e.g. `feature/330-short-name`, `chore/330-...`); create or find the issue first. If you are on `main` with changes, create the branch first. A local hook (`.githooks/pre-commit`, enabled by `git config core.hooksPath .githooks`) refuses commits on `main` and on branches without an issue number.
+> **Never commit directly to `main`.** Not even for a small change, a doc line or a follow-up. Every change, whatever its size, starts on a new branch (`git switch -c <type>/<issue>-<description>`) and reaches `main` only by a PR that the user has tested and explicitly approved. **No branch exists without a GitHub issue:** its name starts with the issue number after the type (e.g. `feature/330-short-name`, `chore/330-...`); create or find the issue first. If you are on `main` with changes, create the branch first. A local hook (`.githooks/pre-commit`, enabled by `git config core.hooksPath .githooks`) refuses commits on `main` and on branches without an issue number.
 
 The issue ID is the argument (e.g. `/work-on-issue 101`). If none is given, ask for it. The `new-task` skill calls this skill by default for every new task, so it runs without the user asking.
 
@@ -38,12 +38,12 @@ The issue ID is the argument (e.g. `/work-on-issue 101`). If none is given, ask 
   - `pnpm knip` (dead code)
 - If anything fails, fix it and re-run. Never skip or weaken a test to get green. If something cannot be fixed, stop and report it.
 - Check each acceptance criterion against the result.
-- **Version bump on every merge (standing decision):** do not wait to be asked. Before merging a branch to `main`, decide the bump from what changed and do it in the same branch: **minor** (0.x.0) when the change adds a feature or changes the saved data format or default behaviour, **patch** (0.0.x) for fixes, polish and docs/process-only changes with no new feature. **Major** (1.0.0 and up): ask the user first, never bump it alone. If `[Unreleased]` already holds earlier entries, they ship in this release (the bump is the highest kind among them). Follow "Release" in `CLAUDE.md`: rename Unreleased to `## [x.y.z] - date` with a fresh empty Unreleased and compare links, set `package.json`, `src/shared/version.ts` and the changelog heading equal, merge, then `git tag vx.y.z && git push origin vx.y.z` and `gh release create vx.y.z --notes-file` with that section.
+- **Version bump on every merge (standing decision):** do not wait to be asked. Before opening the PR, decide the bump from what changed and do it in the same branch (the PR carries it; the merge itself waits for the user's approval, step 5): **minor** (0.x.0) when the change adds a feature or changes the saved data format or default behaviour, **patch** (0.0.x) for fixes, polish and docs/process-only changes with no new feature. **Major** (1.0.0 and up): ask the user first, never bump it alone. If `[Unreleased]` already holds earlier entries, they ship in this release (the bump is the highest kind among them). Follow "Release" in `CLAUDE.md`: rename Unreleased to `## [x.y.z] - date` with a fresh empty Unreleased and compare links, set `package.json`, `src/shared/version.ts` and the changelog heading equal; after the user approves and the PR is merged, `git tag vx.y.z && git push origin vx.y.z` and `gh release create vx.y.z --notes-file` with that section.
 
-## 5. PR and merge
+## 5. PR, user approval, merge
 
 - Push the branch and open a PR to `main` with `gh pr create`. The title mentions the issue; the body summarises the change, lists how each acceptance criterion is met, notes the tests, and includes `Closes #<id>`.
 - CI's test steps are paused too (commented out in `ci.yml`). Wait for CI (`gh pr checks --watch`); it now runs only build, lint, format and knip. If it fails, fix and push.
-- **Always merge.** Whenever you create a branch (for an issue or any other task), once the local checks are green merge it to `main` and delete the branch, unless the user explicitly says not to. Never stop at an open PR: `Closes #<id>` only closes the issue when the PR is merged.
-- When green, merge to `main` (`gh pr merge --merge --delete-branch`, matching the repo's existing merge-commit history), then `git switch main && git pull`.
+- **Never merge on your own (decision 2026-12-06).** Once the local checks and CI are green, with the version bump already in the PR, tell the user the PR is ready to test (PR link, what to try) and **stop**. Merge only after the user explicitly says to merge **this** PR; an approval covers only the PR it names, never later ones. `Closes #<id>` closes the issue only when the PR is merged, so leave it open until then.
+- After that approval: merge to `main` (`gh pr merge --merge --delete-branch`, matching the repo's existing merge-commit history), `git switch main && git pull`, then tag and release as in step 4.
 - Finish by telling the user what was done, the PR link, and anything left out or worth a follow-up issue.

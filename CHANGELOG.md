@@ -9,6 +9,12 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 ## [Unreleased]
 
+## [0.25.5] - 2026-12-06
+
+### Changed
+
+- Project instructions (`CLAUDE.md`, `work-on-issue`, `new-task`): a pull request is no longer merged until the user has tested it and explicitly approved that PR (#614). No change to the app.
+
 ## [0.25.4] - 2026-12-06
 
 ### Security
@@ -762,7 +768,8 @@ refer to GitHub issues.
 - Chat: streaming replies (#136) and compound requests (#135) are open.
 - Gemini and Groq have not been tried against the real services (#134).
 
-[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.4...HEAD
+[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.5...HEAD
+[0.25.5]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.4...v0.25.5
 [0.25.4]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.3...v0.25.4
 [0.25.3]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.2...v0.25.3
 [0.25.2]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.1...v0.25.2
