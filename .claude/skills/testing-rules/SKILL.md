@@ -5,9 +5,7 @@ description: Rules for tests in this repo — cover everything you build or chan
 
 # Testing rules
 
-> **PAUSED (user decision):** while the UI, UX and logic are still changing, do NOT write, update or run tests (`pnpm test`, `pnpm test:e2e`) and do not run them before merging to `main`. The rules below apply again only when the user says tests are back on. If a test is known to be outdated, just mention it in the final report.
-
-These apply to every piece of work (features, fixes, refactors, dead-code removal).
+These apply to every piece of work (features, fixes, refactors, dead-code removal). New work comes with tests, and the tests must always pass.
 
 ## 1. Test as much as possible, cover everything
 
@@ -22,14 +20,14 @@ Pick the lowest level that proves the behaviour, and add a higher level when the
 
 ## 2. Never change a test just to make it pass
 
-When an existing test fails after your change:
+A failing test is never just adjusted to pass. When an existing test fails:
 
-1. **Find out why first.** Read the failure and the test; decide whether the code is wrong or the test is outdated.
-2. **If the code is wrong, fix the code**, not the test.
-3. **If the test must change, stop and tell the user before (or together with) the change**, with details:
+1. **Find out why first.** Read the failure and the test; decide whether it is an intended UI/UX or behaviour change (the test is outdated) or a regression or side effect (the code is wrong).
+2. **If the code is wrong, fix the code**, not the test, and tell the user.
+3. **If the test must change, stop and tell the user the cause before changing it**, with details:
    - which test (file and name) failed and the exact failure message
    - what in your change caused it to fail
    - why the old expectation is no longer right (the intended behaviour changed) or why the test was wrong/brittle
-   - exactly what you changed in the test (old vs new expectation)
+   - exactly what you will change in the test (old vs new expectation)
 4. Do not weaken tests to get green: no deleting assertions, loosening matchers, adding `skip`/`only`, raising timeouts or snapshot-updating blindly. Removing a test is only allowed when the code it tested was removed, and then say so.
 5. Keep such changes small and list them separately in the final report (and in the PR description) so the user can review them.

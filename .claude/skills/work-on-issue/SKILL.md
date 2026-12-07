@@ -30,8 +30,10 @@ The issue ID is the argument (e.g. `/work-on-issue 101`). If none is given, ask 
 
 ## 4. Test and check
 
-- **Tests are paused for now** (the UI, UX and logic are still changing, and running them costs too much time and tokens): do NOT write or update tests, and do NOT run `pnpm test` or `pnpm test:e2e` before merging. Remove this note (and the one in `testing-rules`), and uncomment the test steps in `.github/workflows/ci.yml`, when the user says tests are back on.
+- Write tests for what you added or changed, following the `testing-rules` skill. A failing test is never just adjusted to pass: find the cause (intended change or regression) and tell the user before changing the test.
 - Make sure these pass:
+  - `pnpm test`
+  - `pnpm test:e2e` (needs `pnpm exec playwright install chromium` once)
   - `pnpm build`
   - `pnpm lint:check` (zero tolerance: warnings count as failures; fix them all, and relax a rule only in `eslint.config.mjs` with the reason)
   - `pnpm format-check` (fix with `pnpm format-fix`)
@@ -43,7 +45,7 @@ The issue ID is the argument (e.g. `/work-on-issue 101`). If none is given, ask 
 ## 5. PR and merge
 
 - Push the branch and open a PR to `main` with `gh pr create`. The title mentions the issue; the body summarises the change, lists how each acceptance criterion is met, notes the tests, lists the version bump, and includes `Closes #<id>`. The version bump (package.json, `src/shared/version.ts`, CHANGELOG) is part of the PR before merge.
-- CI's test steps are paused too (commented out in `ci.yml`). Wait for CI (`gh pr checks --watch`); it now runs only build, lint, format and knip. If it fails, fix and push.
+- Wait for CI (`gh pr checks --watch`); it runs build, lint, format, knip, the unit tests and the end-to-end tests. If it fails, find the cause, fix and push.
 - **Stop at the PR and wait for the user (decision, #614).** Once the local checks and CI are green, tell the user the PR is ready to test, with its link, and stop. Nothing is merged to `main` until the user has tested the PR and explicitly said to merge that PR. An approval covers only the PR it names; never generalise it to later PRs or merge on your own initiative, and never merge a draft.
 - **After approval only:** merge with `gh pr merge --merge --delete-branch` (matching the repo's existing merge-commit history), then `git switch main && git pull`. Then tag and release as in step 4 (`git tag vx.y.z && git push origin vx.y.z`, `gh release create`).
 - If the user asks for changes, fix them on the same branch, push, and wait for approval again.
