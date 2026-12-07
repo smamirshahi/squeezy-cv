@@ -33,12 +33,16 @@ function renderPage(): ReturnType<typeof render> {
 const variant = createDefaultVariant(file, "v1");
 
 beforeEach(() => {
+  // "No reply" and overdue depend on today: pin it (only Date, so waiting still works)
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-11-12T12:00:00Z"));
   window.history.replaceState(null, "", "/applications");
 });
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 function entry(
