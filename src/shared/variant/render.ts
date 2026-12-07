@@ -52,6 +52,24 @@ export interface RenderedDocument {
   pageLimit: number;
   style: Variant["style"];
   columns: Record<Side, RenderedPart[]>;
+  /** The "Additional information" block after all sections (last page); missing = nothing to draw */
+  additionalInfo?: RenderedAdditionalInfo;
+}
+
+/** The closing block of the CV: a heading and one line per entry */
+interface RenderedAdditionalInfo {
+  title: string;
+  lines: string[];
+}
+
+const ADDITIONAL_INFO_TITLE = "Additional information";
+
+/** The right-to-work line moves to the bottom block when the template asks for it */
+function isRightToWorkAtBottom(style: Variant["style"]): boolean {
+  return (
+    style.shouldShowRightToWork === true &&
+    style.rightToWorkPosition === "bottom"
+  );
 }
 
 function pickText(bullet: Bullet, wording: string | undefined): string {
@@ -258,13 +276,16 @@ export function render(vault: Vault, variant: Variant): RenderedDocument {
 
   function renderPart(id: string): RenderedPart[] {
     if (id === "personalInfo") {
+      const profile = variant.headline?.trim()
+        ? { ...vault.profile, headline: variant.headline }
+        : vault.profile;
       return [
         {
           kind: "personalInfo",
           id,
-          profile: variant.headline?.trim()
-            ? { ...vault.profile, headline: variant.headline }
-            : vault.profile,
+          profile: isRightToWorkAtBottom(variant.style)
+            ? { ...profile, rightToWork: undefined }
+            : profile,
         },
       ];
     }
@@ -352,6 +373,7 @@ export function render(vault: Vault, variant: Variant): RenderedDocument {
         ];
   }
 
+  const rightToWork = vault.profile.rightToWork?.trim();
   return {
     tone: variant.tone,
     pageLimit: variant.pageLimit,
@@ -361,5 +383,13 @@ export function render(vault: Vault, variant: Variant): RenderedDocument {
       left: layout.left.flatMap(renderPart),
       right: layout.right.flatMap(renderPart),
     },
+    ...(isRightToWorkAtBottom(variant.style) && rightToWork
+      ? {
+          additionalInfo: {
+            title: ADDITIONAL_INFO_TITLE,
+            lines: [`Right to work: ${rightToWork}`],
+          },
+        }
+      : {}),
   };
 }

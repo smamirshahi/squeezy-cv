@@ -17,6 +17,7 @@ import { ReferencesPreviewPage } from "@pages/preview-page/references-preview-pa
 import { PublicationsPreviewPage } from "@pages/preview-page/publications-preview-page";
 import { GenericSectionPreviewPage } from "@pages/preview-page/generic-section-preview-page";
 import { SkillsPreviewPage } from "@pages/preview-page/skills-preview-page";
+import { CvTypography } from "@components/cv-typography";
 import { RenderedDocument, RenderedPart } from "@shared/variant/render";
 
 /** Renders one part of the CV: the header parts, or a section by its type */
@@ -130,6 +131,20 @@ export function RenderedColumns({
           {renderParts(rendered.columns.right, shouldShowPhoto)}
         </Box>
       </Box>
+
+      {/* Closing block, after every section (last page) */}
+      {rendered.additionalInfo && (
+        <Box data-cv-section="additional-info" sx={{ mt: 2 }}>
+          <CvTypography
+            variant="headingMd"
+            pageBreak="keep-with-next"
+            text={rendered.additionalInfo.title}
+          />
+          {rendered.additionalInfo.lines.map((line) => (
+            <CvTypography key={line} variant="bodySm" text={line} />
+          ))}
+        </Box>
+      )}
     </Box>
   );
 }

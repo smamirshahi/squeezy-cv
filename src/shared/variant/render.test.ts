@@ -210,6 +210,61 @@ describe("render", () => {
   });
 });
 
+describe("right to work position", () => {
+  const withVisa = (
+    style: Partial<Variant["style"]>
+  ): ReturnType<typeof render> => {
+    const variant = base();
+    return render(
+      {
+        ...vault,
+        profile: { ...vault.profile, rightToWork: " Skilled Worker visa " },
+      },
+      { ...variant, style: { ...variant.style, ...style } }
+    );
+  };
+  const headerProfile = (doc: ReturnType<typeof render>): string | undefined =>
+    allParts(doc).flatMap((part) =>
+      part.kind === "personalInfo" ? [part.profile.rightToWork] : []
+    )[0];
+
+  it("keeps the line in the header by default", () => {
+    const doc = withVisa({ shouldShowRightToWork: true });
+    expect(headerProfile(doc)).toBe(" Skilled Worker visa ");
+    expect(doc.additionalInfo).toBeUndefined();
+  });
+
+  it("moves the line to the Additional information block at the bottom", () => {
+    const doc = withVisa({
+      shouldShowRightToWork: true,
+      rightToWorkPosition: "bottom",
+    });
+    expect(headerProfile(doc)).toBeUndefined();
+    expect(doc.additionalInfo).toEqual({
+      title: "Additional information",
+      lines: ["Right to work: Skilled Worker visa"],
+    });
+  });
+
+  it("draws no block when the line is off or empty", () => {
+    expect(
+      withVisa({ rightToWorkPosition: "bottom" }).additionalInfo
+    ).toBeUndefined();
+    const empty = render(
+      { ...vault, profile: { ...vault.profile, rightToWork: "  " } },
+      {
+        ...base(),
+        style: {
+          ...base().style,
+          shouldShowRightToWork: true,
+          rightToWorkPosition: "bottom",
+        },
+      }
+    );
+    expect(empty.additionalInfo).toBeUndefined();
+  });
+});
+
 describe("createDefaultVariant", () => {
   it("hides what was hidden in the file and takes style and title from it", () => {
     const hidden = structuredClone(file);
