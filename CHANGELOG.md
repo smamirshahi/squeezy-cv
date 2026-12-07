@@ -9,11 +9,23 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 ## [Unreleased]
 
-## [0.26.0] - 2026-12-07
+## [0.27.0] - 2026-12-07
 
 ### Added
 
 - General CV (#623): Apply can make a CV without a job offer, for a recruiter, a contact or a website. "New general CV" sits next to the job application form (and on the empty Apply pages); it needs only a name (default "General CV") and a template. Hiding, wording, page limit, preview and PDF work as for a job. Steps that need an advert (advert analysis, scoring entries and job titles, the advert match of the ATS score, "Lean on" points) are left out, with one short note saying so; AI that only rewords (shorten, rephrase, make bullets, pick what to hide) stays, with the AI marking. A general CV has no Draft/Ready stage and is not listed as a pending application: Applications shows it under "General CVs". Recording who it was sent to stays optional. "Add a job offer" turns it into a normal job application and keeps every choice. Saved job format 3: an optional `kind: "general"` (older jobs are read unchanged, fixture `fixtures/job-v2.json`).
+
+## [0.26.0] - 2026-12-07
+
+### Added
+
+- Bullet points under Description and in the Professional Summary (#598): a line that starts with `- `, `* ` or `• ` shows as a bullet in the CV preview and the PDF (template bullet style), in Experience, Education, Projects and the other sections. Typing `* ` or `- ` at the start of a line in the Description or Summary field turns it into `• ` at once; Enter after a bullet line continues the list, and Enter or Backspace on an empty bullet ends it (pasted text is not rewritten). The saved text is unchanged (no migration); lines without a marker stay plain lines. ATS counts and the AI bullet maker ignore the marker.
+
+## [0.25.6] - 2026-12-07
+
+### Changed
+
+- Nothing is merged to `main` until the user has tested the pull request and explicitly approved its merge; the agent skills and docs say so (#614). No app change.
 
 ## [0.25.5] - 2026-12-07
 
@@ -774,8 +786,10 @@ refer to GitHub issues.
 - Chat: streaming replies (#136) and compound requests (#135) are open.
 - Gemini and Groq have not been tried against the real services (#134).
 
-[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.26.0...HEAD
-[0.26.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.5...v0.26.0
+[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.27.0...HEAD
+[0.27.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.26.0...v0.27.0
+[0.26.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.6...v0.26.0
+[0.25.6]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.5...v0.25.6
 [0.25.5]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.4...v0.25.5
 [0.25.4]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.3...v0.25.4
 [0.25.3]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.2...v0.25.3
