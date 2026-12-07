@@ -31,6 +31,10 @@ export interface FieldSpec {
 export const DESCRIPTION_PLACEHOLDER =
   "Write whatever comes to your mind, in full and in your own words. You can adjust it later and rephrase it for each job application.";
 
+/** What the (i) beside the Summary field says */
+const BULLET_HINT =
+  "Type * or - and a space at the start of a line for a bullet point (Enter continues the list, Enter or Backspace on an empty bullet ends it).";
+
 /** What the (i) beside every Description field says */
 export const DESCRIPTION_HINT =
   "Write freely whatever comes to your mind about this. Type * or - and a space at the start of a line for a bullet point (Enter continues the list, Enter or Backspace on an empty bullet ends it). Later, AI can generate bullet points from it or reword it for a specific job.";
@@ -272,6 +276,7 @@ export function fieldSpecsFor(type: SectionType): FieldSpec[] {
           label: "Summary",
           kind: "multiline",
           span: 3,
+          hint: BULLET_HINT,
           placeholder: DESCRIPTION_PLACEHOLDER,
         },
       ];

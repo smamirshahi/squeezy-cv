@@ -1,5 +1,7 @@
 import { Grid } from "@components/ui";
 import { RenderedSection } from "@shared/variant/render";
+import { hasBulletLines } from "@shared/vault/description-bullets";
+import { ItemDescription } from "@pages/preview-page/item-description";
 import { CvTypography } from "@components/cv-typography";
 
 interface Props {
@@ -29,7 +31,15 @@ export function SummaryPreviewPage({ section }: Props): JSX.Element | null {
         pageBreak="keep-with-next"
         text={section.title}
       />
-      <CvTypography variant="bulletText" pageBreak="avoid-inside" text={text} />
+      {hasBulletLines(text) ? (
+        <ItemDescription text={text} />
+      ) : (
+        <CvTypography
+          variant="bulletText"
+          pageBreak="avoid-inside"
+          text={text}
+        />
+      )}
     </Grid>
   );
 }

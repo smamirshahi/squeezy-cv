@@ -1,8 +1,4 @@
-import {
-  autoBullet,
-  continueBulletList,
-  removeEmptyBullet,
-} from "@shared/vault/description-bullets";
+import { useBulletTextField } from "@hooks/use-bullet-text-field";
 import { HintAdornment } from "@components/description-hint";
 import { KeyboardEvent, useEffect, useRef, useState } from "react";
 import { nanoid } from "@reduxjs/toolkit";
@@ -162,6 +158,8 @@ function Field({
   onBlur,
   usedValues,
 }: FieldProps): JSX.Element {
+  const bullets = useBulletTextField(value, onChange);
+  const isBulletField = spec.key === "description" || spec.key === "text";
   if (spec.kind === "chips") {
     return (
       <ChipsField
@@ -200,67 +198,12 @@ function Field({
       value={value}
       multiline={spec.kind === "multiline"}
       minRows={spec.kind === "multiline" ? 3 : undefined}
-      onChange={(event) => {
-        const target = event.target as HTMLTextAreaElement;
-        const native = event.nativeEvent as InputEvent;
-        if (
-          spec.key === "description" &&
-          native.inputType === "insertText" &&
-          native.data === " "
-        ) {
-          // Typed (not pasted) "* " or "- " at a line start becomes a bullet at once
-          const bulleted = autoBullet(target.value, target.selectionStart);
-          if (bulleted !== null) {
-            const caret = target.selectionStart;
-            onChange(bulleted);
-            requestAnimationFrame(() => target.setSelectionRange(caret, caret));
-            return;
-          }
-        }
-        onChange(target.value);
-      }}
-      onKeyDown={
-        spec.key === "description"
-          ? (event) => {
-              if (event.key === "Backspace" && !event.nativeEvent.isComposing) {
-                const target = event.target as HTMLTextAreaElement;
-                if (target.selectionStart === target.selectionEnd) {
-                  const removed = removeEmptyBullet(
-                    value,
-                    target.selectionStart
-                  );
-                  if (removed) {
-                    event.preventDefault();
-                    onChange(removed.text);
-                    requestAnimationFrame(() =>
-                      target.setSelectionRange(removed.caret, removed.caret)
-                    );
-                  }
-                }
-                return;
-              }
-              if (
-                event.key !== "Enter" ||
-                event.shiftKey ||
-                event.nativeEvent.isComposing
-              ) {
-                return;
-              }
-              const target = event.target as HTMLTextAreaElement;
-              if (target.selectionStart !== target.selectionEnd) {
-                return;
-              }
-              const next = continueBulletList(value, target.selectionStart);
-              if (next) {
-                event.preventDefault();
-                onChange(next.text);
-                requestAnimationFrame(() =>
-                  target.setSelectionRange(next.caret, next.caret)
-                );
-              }
-            }
-          : undefined
+      onChange={
+        isBulletField
+          ? bullets.onChange
+          : (event) => onChange(event.target.value)
       }
+      onKeyDown={isBulletField ? bullets.onKeyDown : undefined}
       slotProps={{
         inputLabel: spec.placeholder ? { shrink: true } : undefined,
         input: {
