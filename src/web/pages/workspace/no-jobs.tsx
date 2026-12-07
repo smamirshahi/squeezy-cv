@@ -5,11 +5,13 @@ import {
 } from "@pages/workspace/workspace-tokens";
 import { onAppLinkClick } from "@hooks/navigation";
 import { formatRoute } from "@shared/routing/routes";
+import { useStartGeneralCv } from "@pages/workspace/use-start-general-cv";
 
 const DETAILS = { kind: "jobs", view: "details" } as const;
 
 /** What the pages of a job show until the first job application has been started */
 export function NoJobs(): JSX.Element {
+  const startGeneralCv = useStartGeneralCv();
   return (
     <Box
       component="main"
@@ -32,13 +34,21 @@ export function NoJobs(): JSX.Element {
         Fill in the job (company, role, advert) first. This page then works on
         that job.
       </Typography>
-      <Button
-        variant="contained"
-        href={formatRoute(DETAILS)}
-        onClick={(event) => onAppLinkClick(event, DETAILS)}
-      >
-        Go to Apply
-      </Button>
+      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+        <Button
+          variant="contained"
+          href={formatRoute(DETAILS)}
+          onClick={(event) => onAppLinkClick(event, DETAILS)}
+        >
+          Go to Apply
+        </Button>
+        <Button variant="outlined" onClick={startGeneralCv}>
+          Start a general CV
+        </Button>
+      </Box>
+      <Typography sx={{ fontSize: 12, color: WORKSPACE_COLORS.muted }}>
+        No job offer? A general CV needs only a name and a template.
+      </Typography>
     </Box>
   );
 }

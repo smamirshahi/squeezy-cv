@@ -1,3 +1,4 @@
+import { isGeneralCv } from "@custom-types/job-types";
 import { useEffect, useState } from "react";
 import { Box, Button, Menu, MenuItem, Typography } from "@components/ui";
 import {
@@ -197,28 +198,31 @@ export function ContentPanel(): JSX.Element {
               </Menu>
             </Box>
             <Box sx={{ display: "flex", gap: 1, flex: "none" }}>
-              <Button
-                size="small"
-                variant="outlined"
-                disabled={!job}
-                aria-haspopup="menu"
-                aria-label="Job status"
-                onClick={(event) => setStatusMenu(event.currentTarget)}
-                startIcon={
-                  <Box
-                    component="span"
-                    sx={{
-                      width: 8,
-                      height: 8,
-                      borderRadius: "50%",
-                      bgcolor: job?.stage === "ready" ? "#2e7d32" : "#b7791f",
-                    }}
-                  />
-                }
-                endIcon={<KeyboardArrowDownIcon />}
-              >
-                {job?.stage === "ready" ? "Ready" : "Draft"}
-              </Button>
+              {/* A general CV (#623) is never on its way to being sent: no Draft/Ready */}
+              {!isGeneralCv(job) && (
+                <Button
+                  size="small"
+                  variant="outlined"
+                  disabled={!job}
+                  aria-haspopup="menu"
+                  aria-label="Job status"
+                  onClick={(event) => setStatusMenu(event.currentTarget)}
+                  startIcon={
+                    <Box
+                      component="span"
+                      sx={{
+                        width: 8,
+                        height: 8,
+                        borderRadius: "50%",
+                        bgcolor: job?.stage === "ready" ? "#2e7d32" : "#b7791f",
+                      }}
+                    />
+                  }
+                  endIcon={<KeyboardArrowDownIcon />}
+                >
+                  {job?.stage === "ready" ? "Ready" : "Draft"}
+                </Button>
+              )}
               <Menu
                 anchorEl={statusMenu}
                 open={Boolean(statusMenu)}

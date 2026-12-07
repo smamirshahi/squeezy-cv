@@ -21,7 +21,9 @@ export interface ListView {
     | "ready"
     | "candidate"
     | "dropped"
-    | "deleted";
+    | "deleted"
+    /** CVs without a job offer (#623): never pending, so only listed here */
+    | "general";
   sortKey: SortKey;
   sortDirection: SortDirection;
 }
@@ -182,7 +184,8 @@ export function queryToView(search: string): ListView {
       status === "ready" ||
       status === "candidate" ||
       status === "dropped" ||
-      status === "deleted"
+      status === "deleted" ||
+      status === "general"
         ? status
         : (APPLICATION_STATUSES.find((s) => s === status) ?? "all"),
     sortKey: sort === "company" || sort === "appliedAt" ? sort : "appliedAt",

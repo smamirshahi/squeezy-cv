@@ -9,9 +9,17 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-07
+
 ### Added
 
 - Right to work can now go at the bottom of the CV (#624): a new template setting "Right to work goes: Under the name / At the bottom" (under Show in the header, shown when Right to work is on). At the bottom the line is drawn as "Right to work: ..." under an "Additional information" heading after every section, on the last page, and is no longer shown under the name; no heading is drawn when the line is empty. Under the name stays the default, so existing CVs and saved files do not change (optional new key `style.rightToWorkPosition`, no migration). The text still comes from Main Info and is still masked in text sent to AI.
+
+## [0.27.0] - 2026-12-07
+
+### Added
+
+- General CV (#623): Apply can make a CV without a job offer, for a recruiter, a contact or a website. "New general CV" sits next to the job application form (and on the empty Apply pages); it needs only a name (default "General CV") and a template. Hiding, wording, page limit, preview and PDF work as for a job. Steps that need an advert (advert analysis, scoring entries and job titles, the advert match of the ATS score, "Lean on" points) are left out, with one short note saying so; AI that only rewords (shorten, rephrase, make bullets, pick what to hide) stays, with the AI marking. A general CV has no Draft/Ready stage and is not listed as a pending application: Applications shows it under "General CVs". Recording who it was sent to stays optional. "Add a job offer" turns it into a normal job application and keeps every choice. Saved job format 3: an optional `kind: "general"` (older jobs are read unchanged, fixture `fixtures/job-v2.json`).
 
 ## [0.26.0] - 2026-12-07
 
@@ -784,7 +792,9 @@ refer to GitHub issues.
 - Chat: streaming replies (#136) and compound requests (#135) are open.
 - Gemini and Groq have not been tried against the real services (#134).
 
-[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.26.0...HEAD
+[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.28.0...HEAD
+[0.28.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.27.0...v0.28.0
+[0.27.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.6...v0.26.0
 [0.25.6]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.5...v0.25.6
 [0.25.5]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.4...v0.25.5

@@ -18,7 +18,7 @@ import {
 } from "@store/persistence/api-client";
 import { activeJobSelector } from "@store/jobs/jobs-slice";
 import { useAppSelector } from "@store/store-helper";
-import { Job } from "@custom-types/job-types";
+import { Job, isGeneralCv } from "@custom-types/job-types";
 
 /** "Senior Frontend Developer · Acme": which job the AI works for (role and company, else the job name) */
 export function jobLabelOf(job: Job): string {
@@ -110,10 +110,19 @@ export function AiInfoButton({
           What the AI considers
         </Typography>
         <Typography sx={{ fontSize: 12 }}>
-          <b>This job:</b> {jobLabelOf(job)}
-          {count > 0
-            ? `, with the ${count} requirements from its advert.`
-            : ", but no advert yet, so results will be generic."}
+          {isGeneralCv(job) ? (
+            <>
+              <b>This CV:</b> {jobLabelOf(job)}, a general CV without a job
+              offer, so the wording stays general.
+            </>
+          ) : (
+            <>
+              <b>This job:</b> {jobLabelOf(job)}
+              {count > 0
+                ? `, with the ${count} requirements from its advert.`
+                : ", but no advert yet, so results will be generic."}
+            </>
+          )}
         </Typography>
         {hasEntry && (
           <Typography sx={{ fontSize: 12 }}>

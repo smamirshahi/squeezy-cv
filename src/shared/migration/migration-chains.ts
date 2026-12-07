@@ -65,6 +65,16 @@ const JOB_V1_TO_V2: MigrationStep = {
   toVersion: 2,
   migrate: (json) => ({ ...json }),
 };
+/**
+ * Job 2 to 3 (#623): an optional `kind: "general"` marks a CV without a job offer. Nothing to
+ * rewrite; every older job was made for a job offer, which is what a missing `kind` means.
+ */
+const JOB_V2_TO_V3: MigrationStep = {
+  kind: "job",
+  fromVersion: 2,
+  toVersion: 3,
+  migrate: (json) => ({ ...json }),
+};
 const APPLICATION_V1_TO_V2: MigrationStep = {
   kind: "application",
   fromVersion: 1,
@@ -77,7 +87,7 @@ const APPLICATION_V1_TO_V2: MigrationStep = {
  * empty at version 1. `migration-guard.test.ts` fails when `current` has no step from the version before.
  */
 export const MIGRATION_CHAINS: Record<ChainKind, Chain> = {
-  job: { current: CURRENT_JOB_VERSION, steps: [JOB_V1_TO_V2] },
+  job: { current: CURRENT_JOB_VERSION, steps: [JOB_V1_TO_V2, JOB_V2_TO_V3] },
   template: { current: CURRENT_TEMPLATE_VERSION, steps: [TEMPLATE_V1_TO_V2] },
   application: {
     current: CURRENT_APPLICATION_VERSION,

@@ -256,13 +256,16 @@ const jobsSlice = createSlice({
         name: string;
         id?: string;
         templateId?: string;
+        /** "general" for a CV without a job offer (#623) */
+        kind?: Job["kind"];
       }) {
         const id = input.id ?? nanoid();
         const { job } = splitVariant(
           createVariant(input.vault, input.style, id, input.name),
           templateIdFor(id)
         );
-        return { payload: { job, templateId: input.templateId } };
+        const made: Job = input.kind ? { ...job, kind: input.kind } : job;
+        return { payload: { job: made, templateId: input.templateId } };
       },
     },
 
@@ -429,6 +432,26 @@ const jobsSlice = createSlice({
     ) {
       editJob(state, action.payload.id, (job) => {
         Object.assign(job, action.payload.details);
+      });
+    },
+
+    /**
+     * Turns a job into a general CV (no job offer) or back into a job application (#623). Only
+     * the kind changes: hiding, wording, page limit and template stay as they are.
+     */
+    setJobKind(
+      state,
+      action: PayloadAction<{ id: string; kind: Job["kind"]; name?: string }>
+    ) {
+      editJob(state, action.payload.id, (job) => {
+        if (action.payload.kind) {
+          job.kind = action.payload.kind;
+        } else {
+          delete job.kind;
+        }
+        if (action.payload.name !== undefined) {
+          job.name = action.payload.name;
+        }
       });
     },
 
@@ -831,6 +854,7 @@ export const {
   copyJob,
   renameJob,
   setJobDetails,
+  setJobKind,
   deleteJob,
   addTemplate,
   renameTemplate,

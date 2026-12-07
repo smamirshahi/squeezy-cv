@@ -1,3 +1,4 @@
+import { isGeneralCv } from "@custom-types/job-types";
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import {
   AtsComparison,
@@ -112,6 +113,9 @@ export interface AtsState {
   /** The job has requirements, so "Match to this job" can be scored */
   canMatch: boolean;
 
+  /** A general CV (#623): no job offer, so there is never a match to score */
+  isGeneral: boolean;
+
   /** The CV as it is right now (the Export dialog shows this one) */
   live: AtsResult;
 
@@ -183,6 +187,7 @@ export function useAts(): AtsState {
   return {
     hasJob: !isPlaceholder,
     canMatch: hasRequirements(requirements),
+    isGeneral: isGeneralCv(job),
     live,
     now,
     first,

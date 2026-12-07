@@ -657,6 +657,11 @@ export function AtsPanel({
               />
             )
           )
+        ) : ats.isGeneral ? (
+          <Typography sx={{ fontSize: 13, color: WORKSPACE_COLORS.muted }}>
+            Not used for a general CV: there is no job offer to compare with, so
+            the score is Your CV alone.
+          </Typography>
         ) : (
           <Typography sx={{ fontSize: 13, color: WORKSPACE_COLORS.muted }}>
             Add and analyse the job advert in{" "}
