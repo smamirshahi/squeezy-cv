@@ -10,7 +10,14 @@ import { JobFields } from "@custom-types/job-fields-types";
 import { SponsorshipCheck } from "@pages/workspace/sponsorship-check";
 import { useSavedForLater } from "@pages/workspace/use-saved-for-later";
 import { useStartGeneralCv } from "@pages/workspace/use-start-general-cv";
-import { ChangeEvent, ReactNode, useMemo, useRef, useState } from "react";
+import {
+  ChangeEvent,
+  ReactNode,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   Box,
   Button,
@@ -1229,6 +1236,12 @@ function GeneralCvPage({ job }: { job: Job }): JSX.Element {
   const isPhone = viewport === "phone";
   const { save } = useSaveActions();
   const isDefaultName = job.name === DEFAULT_GENERAL_CV_NAME;
+  // What the field shows: exactly what was typed, also a value equal to the default
+  const [nameText, setNameText] = useState<string>(job.name);
+  // A change from elsewhere (undo, another tab) shows here, unless the field is being emptied
+  useEffect(() => {
+    setNameText((text) => (text.trim() === "" ? text : job.name));
+  }, [job.name]);
 
   function saveAndContinue(): void {
     save();
@@ -1316,23 +1329,29 @@ function GeneralCvPage({ job }: { job: Job }): JSX.Element {
       >
         <TextField
           label="Name"
-          value={isDefaultName ? "" : job.name}
+          value={nameText}
           placeholder={DEFAULT_GENERAL_CV_NAME}
-          onChange={(event) =>
-            dispatch(
-              setJobDetails({
-                id: job.id,
-                details: {
-                  name:
-                    event.target.value.trim() === ""
-                      ? DEFAULT_GENERAL_CV_NAME
-                      : event.target.value,
-                },
-              })
-            )
-          }
+          onChange={(event) => {
+            const typed = event.target.value;
+            setNameText(typed);
+            // An empty field keeps the last name until it is left (then the default)
+            if (typed.trim() !== "") {
+              dispatch(setJobDetails({ id: job.id, details: { name: typed } }));
+            }
+          }}
+          onBlur={() => {
+            if (nameText.trim() === "") {
+              setNameText(DEFAULT_GENERAL_CV_NAME);
+              dispatch(
+                setJobDetails({
+                  id: job.id,
+                  details: { name: DEFAULT_GENERAL_CV_NAME },
+                })
+              );
+            }
+          }}
           slotProps={{ inputLabel: { shrink: true } }}
-          helperText={`Leave it empty for “${DEFAULT_GENERAL_CV_NAME}”.`}
+          helperText={`Left empty, it is called “${DEFAULT_GENERAL_CV_NAME}”.`}
         />
       </Step>
       <Step
@@ -1472,7 +1491,7 @@ export function JobDetailsPage(): JSX.Element {
     ? undefined
     : jobs.find((entry) => entry.id === activeJobId);
   return job && isGeneralCv(job) ? (
-    <GeneralCvPage job={job} />
+    <GeneralCvPage key={job.id} job={job} />
   ) : (
     <JobOfferPage />
   );
