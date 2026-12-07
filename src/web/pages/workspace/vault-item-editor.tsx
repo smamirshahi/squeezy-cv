@@ -1,3 +1,4 @@
+import { continueBulletList } from "@shared/vault/description-bullets";
 import { HintAdornment } from "@components/description-hint";
 import { KeyboardEvent, useEffect, useRef, useState } from "react";
 import { nanoid } from "@reduxjs/toolkit";
@@ -196,6 +197,31 @@ function Field({
       multiline={spec.kind === "multiline"}
       minRows={spec.kind === "multiline" ? 3 : undefined}
       onChange={(event) => onChange(event.target.value)}
+      onKeyDown={
+        spec.key === "description"
+          ? (event) => {
+              if (
+                event.key !== "Enter" ||
+                event.shiftKey ||
+                event.nativeEvent.isComposing
+              ) {
+                return;
+              }
+              const target = event.target as HTMLTextAreaElement;
+              if (target.selectionStart !== target.selectionEnd) {
+                return;
+              }
+              const next = continueBulletList(value, target.selectionStart);
+              if (next) {
+                event.preventDefault();
+                onChange(next.text);
+                requestAnimationFrame(() =>
+                  target.setSelectionRange(next.caret, next.caret)
+                );
+              }
+            }
+          : undefined
+      }
       slotProps={{
         inputLabel: spec.placeholder ? { shrink: true } : undefined,
         input: {

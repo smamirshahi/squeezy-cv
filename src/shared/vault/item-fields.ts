@@ -33,7 +33,7 @@ export const DESCRIPTION_PLACEHOLDER =
 
 /** What the (i) beside every Description field says */
 export const DESCRIPTION_HINT =
-  "Write freely whatever comes to your mind about this. Later, AI can generate bullet points from it or reword it for a specific job.";
+  "Write freely whatever comes to your mind about this. Start a line with - for a bullet point (Enter continues the list, Enter on an empty bullet ends it). Later, AI can generate bullet points from it or reword it for a specific job.";
 
 const START: FieldSpec = {
   key: "startDate",
