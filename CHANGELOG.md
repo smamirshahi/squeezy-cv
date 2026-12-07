@@ -9,6 +9,13 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 ## [Unreleased]
 
+## [0.28.1] - 2026-12-07
+
+### Changed
+
+- Weekly dependency updates (#599, #629): 22 npm packages moved to newer minor and patch versions (among them Material UI 9.6, MUI date pickers 9.19, Redux Toolkit 2.16, Vite 8.4, the Anthropic SDK 1.17, unpdf 2.2 and Playwright 1.65.2). The held-back packages stay where they were. No change to saved data.
+- GitHub Actions used by the workflows updated (#616-#619): `actions/checkout` 7, `actions/setup-node` 7, `actions/cache` 6 and `pnpm/action-setup` 6 (pnpm itself stays at the version in `packageManager`).
+
 ## [0.28.0] - 2026-12-07
 
 ### Added
@@ -792,7 +799,8 @@ refer to GitHub issues.
 - Chat: streaming replies (#136) and compound requests (#135) are open.
 - Gemini and Groq have not been tried against the real services (#134).
 
-[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.28.0...HEAD
+[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.28.1...HEAD
+[0.28.1]: https://github.com/smamirshahi/squeezy-cv/compare/v0.28.0...v0.28.1
 [0.28.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.6...v0.26.0
