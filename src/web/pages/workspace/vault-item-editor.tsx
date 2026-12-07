@@ -1,3 +1,4 @@
+import { useBulletTextField } from "@hooks/use-bullet-text-field";
 import { HintAdornment } from "@components/description-hint";
 import { KeyboardEvent, useEffect, useRef, useState } from "react";
 import { nanoid } from "@reduxjs/toolkit";
@@ -157,6 +158,8 @@ function Field({
   onBlur,
   usedValues,
 }: FieldProps): JSX.Element {
+  const bullets = useBulletTextField(value, onChange);
+  const isBulletField = spec.key === "description" || spec.key === "text";
   if (spec.kind === "chips") {
     return (
       <ChipsField
@@ -195,7 +198,12 @@ function Field({
       value={value}
       multiline={spec.kind === "multiline"}
       minRows={spec.kind === "multiline" ? 3 : undefined}
-      onChange={(event) => onChange(event.target.value)}
+      onChange={
+        isBulletField
+          ? bullets.onChange
+          : (event) => onChange(event.target.value)
+      }
+      onKeyDown={isBulletField ? bullets.onKeyDown : undefined}
       slotProps={{
         inputLabel: spec.placeholder ? { shrink: true } : undefined,
         input: {

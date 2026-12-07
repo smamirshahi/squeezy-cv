@@ -82,6 +82,28 @@ describe("Templates > Sections", () => {
     expect(style(store).shouldShowPhoto).toBe(false);
   });
 
+  it('shows "Right to work goes" only when Right to work is on, and saves the choice', () => {
+    const store = setup();
+    expect(screen.queryByLabelText("Right to work goes")).toBeNull();
+    fireEvent.click(screen.getByRole("switch", { name: "Right to work" }));
+    const group = screen.getByLabelText("Right to work goes");
+    expect(group).toBeTruthy();
+    // under the name is the default and nothing is saved until it changes
+    expect(style(store).rightToWorkPosition).toBeUndefined();
+    expect(
+      screen
+        .getByRole("button", { name: "Under the name" })
+        .getAttribute("aria-pressed")
+    ).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "At the bottom" }));
+    expect(style(store).rightToWorkPosition).toBe("bottom");
+    fireEvent.click(screen.getByRole("button", { name: "Under the name" }));
+    expect(style(store).rightToWorkPosition).toBe("header");
+    // turning the switch off hides the control again
+    fireEvent.click(screen.getByRole("switch", { name: "Right to work" }));
+    expect(screen.queryByLabelText("Right to work goes")).toBeNull();
+  });
+
   it("Contact Info holds the links switch", () => {
     const store = setup();
     fireEvent.click(screen.getByRole("button", { name: /^Next: / }));

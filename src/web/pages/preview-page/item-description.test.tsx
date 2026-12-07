@@ -35,6 +35,20 @@ describe("ItemDescription", () => {
     expect(container.querySelectorAll("[data-cv-block]")).toHaveLength(2);
   });
 
+  it("draws lines that start with - or • as list items", () => {
+    const store = configureStore({ reducer: rootReducer });
+    const { container } = render(
+      <Provider store={store}>
+        <ItemDescription text={"Intro\n- Built the API\n• Led three people"} />
+      </Provider>
+    );
+    expect(container.querySelectorAll("ul")).toHaveLength(1);
+    expect(container.querySelectorAll("li")).toHaveLength(2);
+    expect(screen.getByText("Built the API")).toBeTruthy();
+    expect(screen.queryByText(/^- Built/)).toBeNull();
+    expect(container.querySelectorAll("[data-cv-block]")).toHaveLength(3);
+  });
+
   it("draws nothing without text", () => {
     const store = configureStore({ reducer: rootReducer });
     const { container } = render(

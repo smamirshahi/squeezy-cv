@@ -1,3 +1,4 @@
+import { stripBulletMarkers } from "@shared/vault/description-bullets";
 import { personalOf } from "@shared/ai/redact-personal";
 import { checkRewrite, describeFlags } from "@shared/ai/guardrails";
 import {
@@ -34,7 +35,8 @@ export async function generateBullets(
   if (!item) {
     throw new ItemNotFoundError("That item is not in the saved CV.");
   }
-  const description = (item.fields.description ?? "").trim();
+  // A leading "- " is only a bullet marker in the vault (#598); the model gets plain lines
+  const description = stripBulletMarkers(item.fields.description).trim();
   if (description === "") {
     throw new NothingToWorkFromError(
       "This item has no description yet. Write one in the vault first."

@@ -9,11 +9,21 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 ## [Unreleased]
 
+### Added
+
+- Right to work can now go at the bottom of the CV (#624): a new template setting "Right to work goes: Under the name / At the bottom" (under Show in the header, shown when Right to work is on). At the bottom the line is drawn as "Right to work: ..." under an "Additional information" heading after every section, on the last page, and is no longer shown under the name; no heading is drawn when the line is empty. Under the name stays the default, so existing CVs and saved files do not change (optional new key `style.rightToWorkPosition`, no migration). The text still comes from Main Info and is still masked in text sent to AI.
+
 ## [0.26.0] - 2026-12-07
 
 ### Added
 
-- Right to work can now go at the bottom of the CV (#624): a new template setting "Right to work goes: Under the name / At the bottom" (under Show in the header, shown when Right to work is on). At the bottom the line is drawn as "Right to work: ..." under an "Additional information" heading after every section, on the last page, and is no longer shown under the name; no heading is drawn when the line is empty. Under the name stays the default, so existing CVs and saved files do not change (optional new key `style.rightToWorkPosition`, no migration). The text still comes from Main Info and is still masked in text sent to AI.
+- Bullet points under Description and in the Professional Summary (#598): a line that starts with `- `, `* ` or `• ` shows as a bullet in the CV preview and the PDF (template bullet style), in Experience, Education, Projects and the other sections. Typing `* ` or `- ` at the start of a line in the Description or Summary field turns it into `• ` at once; Enter after a bullet line continues the list, and Enter or Backspace on an empty bullet ends it (pasted text is not rewritten). The saved text is unchanged (no migration); lines without a marker stay plain lines. ATS counts and the AI bullet maker ignore the marker.
+
+## [0.25.6] - 2026-12-07
+
+### Changed
+
+- Nothing is merged to `main` until the user has tested the pull request and explicitly approved its merge; the agent skills and docs say so (#614). No app change.
 
 ## [0.25.5] - 2026-12-07
 
@@ -775,7 +785,8 @@ refer to GitHub issues.
 - Gemini and Groq have not been tried against the real services (#134).
 
 [Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.26.0...HEAD
-[0.26.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.5...v0.26.0
+[0.26.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.6...v0.26.0
+[0.25.6]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.5...v0.25.6
 [0.25.5]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.4...v0.25.5
 [0.25.4]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.3...v0.25.4
 [0.25.3]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.2...v0.25.3

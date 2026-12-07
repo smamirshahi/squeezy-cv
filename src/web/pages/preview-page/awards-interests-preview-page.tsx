@@ -1,3 +1,5 @@
+import { hasBulletLines } from "@shared/vault/description-bullets";
+import { ItemDescription } from "@pages/preview-page/item-description";
 import dayjs from "dayjs";
 import { Grid } from "@components/ui";
 import { GAP_PX, spaced } from "@custom-styles/custom-styles";
@@ -68,13 +70,17 @@ export function AwardsPreviewPage({ section }: Props): JSX.Element | null {
                 text={line}
                 href={normaliseLink(item.fields.link)}
               />
-              {item.fields.description?.trim() && (
-                <CvTypography
-                  variant="bulletText"
-                  text={item.fields.description}
-                />
-              )}
+              {item.fields.description?.trim() &&
+                !hasBulletLines(item.fields.description) && (
+                  <CvTypography
+                    variant="bulletText"
+                    text={item.fields.description}
+                  />
+                )}
             </CvBlock>
+            {hasBulletLines(item.fields.description) && (
+              <ItemDescription text={item.fields.description} />
+            )}
           </Grid>
         );
       })}
