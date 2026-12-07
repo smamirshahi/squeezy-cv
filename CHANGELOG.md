@@ -9,6 +9,12 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-07
+
+### Added
+
+- Right to work can now go at the bottom of the CV (#624): a new template setting "Right to work goes: Under the name / At the bottom" (under Show in the header, shown when Right to work is on). At the bottom the line is drawn as "Right to work: ..." under an "Additional information" heading after every section, on the last page, and is no longer shown under the name; no heading is drawn when the line is empty. Under the name stays the default, so existing CVs and saved files do not change (optional new key `style.rightToWorkPosition`, no migration). The text still comes from Main Info and is still masked in text sent to AI.
+
 ## [0.27.0] - 2026-12-07
 
 ### Added
@@ -786,7 +792,8 @@ refer to GitHub issues.
 - Chat: streaming replies (#136) and compound requests (#135) are open.
 - Gemini and Groq have not been tried against the real services (#134).
 
-[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.27.0...HEAD
+[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.28.0...HEAD
+[0.28.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.6...v0.26.0
 [0.25.6]: https://github.com/smamirshahi/squeezy-cv/compare/v0.25.5...v0.25.6

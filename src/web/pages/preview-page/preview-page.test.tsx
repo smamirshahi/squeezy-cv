@@ -10,6 +10,7 @@ import { setMetaData, setStyle } from "@store/cv-data/cv-data-slice";
 import { updatePageStructure } from "@store/app/app-slice";
 import {
   setDateFormat,
+  setRightToWorkPosition,
   setShouldShowRightToWork,
   setShouldShowNationality,
   setShouldShowMaritalStatus,
@@ -239,6 +240,34 @@ describe("UK single-column template", () => {
 
     store.dispatch(updateProfile({ rightToWork: "" }));
     expect(textOf(render(store))).not.toContain("Eligible to work");
+  });
+
+  it("moves the right-to-work line to Additional information at the bottom", () => {
+    const store = makeStore();
+    store.dispatch(
+      updateProfile({ rightToWork: "Eligible to work in the UK" })
+    );
+    store.dispatch(setShouldShowRightToWork(true));
+    store.dispatch(setRightToWorkPosition("bottom"));
+    // the preview draws the job's resolved style, which the app keeps equal to this one
+    const file = migrateCvFile(sample);
+    store.dispatch(
+      setVariants([
+        {
+          ...createDefaultVariant(file, "v1"),
+          style: { ...store.getState().cvData.style },
+        },
+      ])
+    );
+    const text = textOf(render(store));
+    expect(text).toContain("Additional information");
+    expect(text).toContain("Right to work: Eligible to work in the UK");
+    expect(text.indexOf("Additional information")).toBeGreaterThan(
+      text.indexOf("Work Experience")
+    );
+
+    store.dispatch(updateProfile({ rightToWork: "" }));
+    expect(textOf(render(store))).not.toContain("Additional information");
   });
 
   it("shows the nationalities only when set and turned on", () => {

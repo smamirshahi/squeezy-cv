@@ -108,6 +108,9 @@ export const StyleSchema = Object({
   /** Whether the right-to-work line (from the profile) is shown under the name */
   shouldShowRightToWork: Boolean.optional(),
 
+  /** Where the right-to-work line goes: under the name ("header", default) or at the bottom, under "Additional information" */
+  rightToWorkPosition: Union(Literal("header"), Literal("bottom")).optional(),
+
   /** Whether the small icons (link, date, location, email, phone ...) show before details; missing = shown */
   shouldShowIcons: Boolean.optional(),
 

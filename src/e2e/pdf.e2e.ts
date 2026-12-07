@@ -147,6 +147,55 @@ describe("PDF of a job (real Chromium)", () => {
   });
 });
 
+describe("PDF with right to work at the bottom (#624)", () => {
+  let rtwApp: RunningApp;
+  const visa = "Skilled Worker visa";
+
+  function rtwVariant(id: string, position?: "header" | "bottom"): Variant {
+    const variant = blank(id, id);
+    return {
+      ...variant,
+      style: {
+        ...variant.style,
+        shouldShowRightToWork: true,
+        rightToWorkPosition: position,
+      },
+    };
+  }
+
+  beforeAll(async () => {
+    rtwApp = await startApp();
+    const rtwFile = longFile(EXTRA_JOBS);
+    rtwFile.vault.profile.rightToWork = visa;
+    await rtwApp.seed(rtwFile, [
+      rtwVariant("rtw-header"),
+      rtwVariant("rtw-bottom", "bottom"),
+    ]);
+  });
+
+  afterAll(async () => {
+    await rtwApp?.close();
+  });
+
+  it("keeps the line under the name by default, with no extra heading", async () => {
+    const { text } = await readPdf(await rtwApp.pdf("rtw-header"));
+    expect(text).toContain(visa);
+    expect(text).not.toContain("Additional information");
+  });
+
+  it("draws it after the last section, on the last page, under Additional information", async () => {
+    const pdf = await readPdf(await rtwApp.pdf("rtw-bottom"));
+    expect(pdf.pageCount).toBe(2);
+    expect(pdf.text).toContain("Additional information");
+    expect(pdf.text).toContain(`Right to work: ${visa}`);
+    expect(pdf.text.indexOf("Additional information")).toBeGreaterThan(
+      pdf.text.indexOf("University of Example")
+    );
+    // the line is no longer drawn a second time under the name
+    expect(pdf.text.split(visa).length - 1).toBe(1);
+  });
+});
+
 describe("PDF of publications (#476)", () => {
   let pubsApp: RunningApp;
 

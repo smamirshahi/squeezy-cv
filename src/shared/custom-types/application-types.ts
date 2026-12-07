@@ -101,6 +101,7 @@ const RenderedDocumentSchema = Object({
     left: Array(RenderedPartSchema),
     right: Array(RenderedPartSchema),
   }),
+  additionalInfo: Object({ title: String, lines: Array(String) }).optional(),
 });
 
 /** The CV exactly as it was when submitted. Never changes afterwards. */

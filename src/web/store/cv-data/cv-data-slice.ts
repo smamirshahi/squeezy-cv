@@ -51,6 +51,10 @@ const cvDataSlice = createSlice({
       state.style.shouldShowRightToWork = action.payload;
     },
 
+    setRightToWorkPosition(state, action: PayloadAction<"header" | "bottom">) {
+      state.style.rightToWorkPosition = action.payload;
+    },
+
     setShouldShowPhoto(state, action: PayloadAction<boolean>) {
       state.style.shouldShowPhoto = action.payload;
     },
@@ -235,6 +239,7 @@ export const {
   setStyle,
   setDateFormat,
   setShouldShowRightToWork,
+  setRightToWorkPosition,
   setShouldShowPhoto,
   setShouldShowReferenceContacts,
   setIsReferencesOnRequest,

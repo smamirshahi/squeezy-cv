@@ -47,6 +47,14 @@ describe("scrub", () => {
     expect(roundTrip(text)).toContain("mo@example.com");
   });
 
+  it("masks the right-to-work line inside the bottom block text too", () => {
+    const { text } = scrub(
+      "Additional information\nRight to work: Eligible to work in the UK",
+      person
+    );
+    expect(text).toBe("Additional information\nRight to work: [Right To Work]");
+  });
+
   it.each([
     "+44 7700 900123",
     "+447700900123",

@@ -40,6 +40,7 @@ import {
   setShouldShowNationality,
   setShouldShowPhoto,
   setShouldShowReferenceContacts,
+  setRightToWorkPosition,
   setShouldShowRightToWork,
   styleSelector,
 } from "@store/cv-data/cv-data-slice";
@@ -214,6 +215,17 @@ function PersonalInfoProperties(): JSX.Element {
           checked={style.shouldShowRightToWork ?? false}
           onChange={(value) => dispatch(setShouldShowRightToWork(value))}
         />
+        {style.shouldShowRightToWork && (
+          <Choice
+            label="Right to work goes"
+            value={style.rightToWorkPosition ?? "header"}
+            options={[
+              { value: "header", label: "Under the name" },
+              { value: "bottom", label: "At the bottom" },
+            ]}
+            onChange={(next) => dispatch(setRightToWorkPosition(next))}
+          />
+        )}
       </PropertyCard>
       <Note>
         Most UK CVs leave out nationality, marital status and gender. Turn them
