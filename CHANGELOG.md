@@ -9,6 +9,12 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 ## [Unreleased]
 
+## [0.28.2] - 2026-12-07
+
+### Fixed
+
+- The weekly "Dependency audit" workflow no longer ends red after both audit steps pass (#599): it asked `actions/setup-node` to cache pnpm packages, but the job installs none, so saving the cache failed. No change to the app.
+
 ## [0.28.1] - 2026-12-07
 
 ### Changed
@@ -799,7 +805,8 @@ refer to GitHub issues.
 - Chat: streaming replies (#136) and compound requests (#135) are open.
 - Gemini and Groq have not been tried against the real services (#134).
 
-[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.28.1...HEAD
+[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.28.2...HEAD
+[0.28.2]: https://github.com/smamirshahi/squeezy-cv/compare/v0.28.1...v0.28.2
 [0.28.1]: https://github.com/smamirshahi/squeezy-cv/compare/v0.28.0...v0.28.1
 [0.28.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.26.0...v0.27.0

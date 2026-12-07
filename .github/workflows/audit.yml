@@ -27,8 +27,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: pnpm
-      # The audit reads only the lockfile; no install is needed.
+      # The audit reads only the lockfile; no install is needed. So no `cache: pnpm` here: there is
+      # no pnpm store to save, and setup-node's post step fails the run. (setup-node only turns
+      # caching on by itself for npm, and `packageManager` is pnpm.)
       # Blocking: high or critical findings in production dependencies fail the run.
       - name: Audit production dependencies (blocking)
         run: pnpm audit --prod --audit-level=high
