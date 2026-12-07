@@ -9,6 +9,10 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 ## [Unreleased]
 
+### Changed
+
+- Nothing is merged to `main` until the user has tested the pull request and explicitly approved its merge; the agent skills and docs say so (#614). No app change.
+
 ## [0.25.5] - 2026-12-07
 
 ### Fixed

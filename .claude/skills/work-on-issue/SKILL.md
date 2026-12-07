@@ -1,6 +1,6 @@
 ---
 name: work-on-issue
-description: Work on a GitHub issue end to end — read the issue by ID, understand the acceptance criteria, create a feature branch, implement, add tests, run all checks, then open a PR and merge it to main. Use when the user says "work on issue 123", "/work-on-issue 123" or similar.
+description: Work on a GitHub issue end to end — read the issue by ID, understand the acceptance criteria, create a feature branch, implement, add tests, run all checks, then open a PR and stop there until the user tests it and approves the merge to main (then tag and release). Use when the user says "work on issue 123", "/work-on-issue 123" or similar.
 argument-hint: <issue-id>
 ---
 
@@ -38,12 +38,13 @@ The issue ID is the argument (e.g. `/work-on-issue 101`). If none is given, ask 
   - `pnpm knip` (dead code)
 - If anything fails, fix it and re-run. Never skip or weaken a test to get green. If something cannot be fixed, stop and report it.
 - Check each acceptance criterion against the result.
-- **Version bump on every merge (standing decision):** do not wait to be asked. Before merging a branch to `main`, decide the bump from what changed and do it in the same branch: **minor** (0.x.0) when the change adds a feature or changes the saved data format or default behaviour, **patch** (0.0.x) for fixes, polish and docs/process-only changes with no new feature. **Major** (1.0.0 and up): ask the user first, never bump it alone. If `[Unreleased]` already holds earlier entries, they ship in this release (the bump is the highest kind among them). Follow "Release" in `CLAUDE.md`: rename Unreleased to `## [x.y.z] - date` with a fresh empty Unreleased and compare links, set `package.json`, `src/shared/version.ts` and the changelog heading equal, merge, then `git tag vx.y.z && git push origin vx.y.z` and `gh release create vx.y.z --notes-file` with that section.
+- **Version bump on every merge (standing decision):** do not wait to be asked. Before merging a branch to `main`, decide the bump from what changed and do it in the same branch: **minor** (0.x.0) when the change adds a feature or changes the saved data format or default behaviour, **patch** (0.0.x) for fixes, polish and docs/process-only changes with no new feature. **Major** (1.0.0 and up): ask the user first, never bump it alone. If `[Unreleased]` already holds earlier entries, they ship in this release (the bump is the highest kind among them). Follow "Release" in `CLAUDE.md`: rename Unreleased to `## [x.y.z] - date` with a fresh empty Unreleased and compare links, set `package.json`, `src/shared/version.ts` and the changelog heading equal (in the PR, before the user approves it), then, after the user approves and the PR is merged, `git tag vx.y.z && git push origin vx.y.z` and `gh release create vx.y.z --notes-file` with that section.
 
 ## 5. PR and merge
 
-- Push the branch and open a PR to `main` with `gh pr create`. The title mentions the issue; the body summarises the change, lists how each acceptance criterion is met, notes the tests, and includes `Closes #<id>`.
+- Push the branch and open a PR to `main` with `gh pr create`. The title mentions the issue; the body summarises the change, lists how each acceptance criterion is met, notes the tests, lists the version bump, and includes `Closes #<id>`. The version bump (package.json, `src/shared/version.ts`, CHANGELOG) is part of the PR before merge.
 - CI's test steps are paused too (commented out in `ci.yml`). Wait for CI (`gh pr checks --watch`); it now runs only build, lint, format and knip. If it fails, fix and push.
-- **Always merge.** Whenever you create a branch (for an issue or any other task), once the local checks are green merge it to `main` and delete the branch, unless the user explicitly says not to. Never stop at an open PR: `Closes #<id>` only closes the issue when the PR is merged.
-- When green, merge to `main` (`gh pr merge --merge --delete-branch`, matching the repo's existing merge-commit history), then `git switch main && git pull`.
-- Finish by telling the user what was done, the PR link, and anything left out or worth a follow-up issue.
+- **Stop at the PR and wait for the user (decision, #614).** Once the local checks and CI are green, tell the user the PR is ready to test, with its link, and stop. Nothing is merged to `main` until the user has tested the PR and explicitly said to merge that PR. An approval covers only the PR it names; never generalise it to later PRs or merge on your own initiative, and never merge a draft.
+- **After approval only:** merge with `gh pr merge --merge --delete-branch` (matching the repo's existing merge-commit history), then `git switch main && git pull`. Then tag and release as in step 4 (`git tag vx.y.z && git push origin vx.y.z`, `gh release create`).
+- If the user asks for changes, fix them on the same branch, push, and wait for approval again.
+- Finish by telling the user what was done, the PR link, and anything left out or worth a follow-up issue. `Closes #<id>` closes the issue only once the PR is merged.
