@@ -1,6 +1,6 @@
 ---
 name: new-task
-description: Handle a newly given task end to end — track it as a GitHub issue (search first, update the match or create a detailed new one), then branch from main, implement, test and merge to main, unless the user says to only create the issue. Use whenever the user gives a new task, feature, bug or change request, or says "/new-task".
+description: Handle a newly given task end to end — track it as a GitHub issue (search first, update the match or create a detailed new one), then branch from main, implement, test and open a PR for the user to test; merge to main only after the user approves that PR, unless the user says to only create the issue. Use whenever the user gives a new task, feature, bug or change request, or says "/new-task".
 argument-hint: <task description>
 ---
 
@@ -24,10 +24,10 @@ When the user gives a new task, make sure it is tracked in the GitHub issues bef
 
 ## Working on it (the default)
 
-**Do not wait to be asked.** Whenever the user gives a task, bug, feature or change request (a screenshot with a remark counts), run the whole flow: issue (steps 1-4), then the `work-on-issue` skill with that issue's ID: a branch named from the issue ID, started from an up-to-date `main`, implement, test, PR, merge to `main`. The user has said they do not want to repeat this each time.
+**Do not wait to be asked.** Whenever the user gives a task, bug, feature or change request (a screenshot with a remark counts), run the whole flow: issue (steps 1-4), then the `work-on-issue` skill with that issue's ID: a branch named from the issue ID, started from an up-to-date `main`, implement, test, open the PR and tell the user it is ready to test. Then stop: merge to `main` only after the user has tested that PR and explicitly approved its merge (#614), then tag and release. The user has said they do not want to repeat the rest each time.
 
 - **Only create the issue** (stop after step 4) when the user says so explicitly, for example "only create an issue" or "don't work on it".
 - Several tasks in one message or sent while you work: one issue, one branch and one merge **each**, one after the other. Never mix two tasks in one branch.
 - Questions ("is this needed?") are answered first; start the flow when the user agrees or the intent is plain.
-- Every merge to `main` bumps the version (minor or patch, major only after asking), as written in `work-on-issue` step 4.
-- Uncommitted work that belongs to an earlier task is finished and merged first.
+- Every merge to `main` bumps the version (minor or patch, major only after asking), as written in `work-on-issue` step 4. The bump is part of the PR before the user approves it.
+- Uncommitted work that belongs to an earlier task is finished first, and its PR waits for the user's approval before the next task's merge is considered.

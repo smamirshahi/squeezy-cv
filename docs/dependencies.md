@@ -19,14 +19,16 @@ weekly and off pull requests.
 Every merge to `main` is a release (#527). So the weekly batch is handled once a week:
 
 1. Dependabot opens its pull requests on Monday (CI runs on them, non-draft).
-2. Merge the grouped minor+patch pull request only when CI is green. Read the changelog of
-   anything surprising in the group.
+2. Once CI is green, tell the user the grouped minor+patch pull request is ready to test. Merge it
+   only after the user has tested it and explicitly approved that pull request (#614). Read the
+   changelog of anything surprising in the group.
 3. In the same branch (Dependabot's branch, or a branch off it): add a line under
    `## [Unreleased]` in `CHANGELOG.md` (`### Changed`, or `### Security` for a vulnerability fix)
    and bump the **patch** version in the three places (`package.json`, `src/shared/version.ts`,
    the changelog heading). A security update goes out the same day; routine updates can wait and
    share one patch release with the other pull requests of that week.
 4. A major bump of anything that is not held back: ask before merging, as for the app itself.
+   Every dependency pull request waits for the user's explicit approval before it is merged.
 
 ## Held-back packages (#154)
 
