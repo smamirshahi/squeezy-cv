@@ -1,3 +1,5 @@
+import { hasBulletLines } from "@shared/vault/description-bullets";
+import { ItemDescription } from "@pages/preview-page/item-description";
 import { Box, Grid } from "@components/ui";
 import { GAP_PX, spaced } from "@custom-styles/custom-styles";
 import { normaliseLink } from "@shared/vault/link-utils";
@@ -112,13 +114,19 @@ export function GenericSectionPreviewPage({
                   href={normaliseLink(item.fields.link)}
                 />
               )}
-              {isShown("description") && item.fields.description && (
-                <CvTypography
-                  variant="bulletText"
-                  text={item.fields.description}
-                />
-              )}
+              {isShown("description") &&
+                item.fields.description &&
+                !hasBulletLines(item.fields.description) && (
+                  <CvTypography
+                    variant="bulletText"
+                    text={item.fields.description}
+                  />
+                )}
             </CvBlock>
+            {isShown("description") &&
+              hasBulletLines(item.fields.description) && (
+                <ItemDescription text={item.fields.description} />
+              )}
             {item.bullets.length > 0 && (
               <Box
                 component="ul"

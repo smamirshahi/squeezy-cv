@@ -10,6 +10,7 @@ import {
   vaultSelector,
 } from "@store/vault/vault-slice";
 import { DESCRIPTION_PLACEHOLDER } from "@shared/vault/item-fields";
+import { useBulletTextField } from "@hooks/use-bullet-text-field";
 import { useVaultDraft } from "@pages/editor-page/use-vault-draft";
 
 interface Props {
@@ -46,6 +47,8 @@ export function EditorSummary({ sectionId }: Props): JSX.Element | null {
     }
   }
 
+  const bullets = useBulletTextField(item?.fields.text ?? "", handleChange);
+
   return (
     <TextField
       label="Professional Summary"
@@ -58,7 +61,8 @@ export function EditorSummary({ sectionId }: Props): JSX.Element | null {
       sx={{
         mt: "20px",
       }}
-      onChange={(event) => handleChange(event.target.value)}
+      onChange={bullets.onChange}
+      onKeyDown={bullets.onKeyDown}
     />
   );
 }
