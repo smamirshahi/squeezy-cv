@@ -25,6 +25,7 @@ import {
   setTitleScores,
 } from "@store/jobs/jobs-slice";
 import { JOB_TITLES_SECTION } from "@shared/vault/job-titles";
+import { isGeneralCv } from "@custom-types/job-types";
 import { useAppDispatch, useAppSelector } from "@store/store-helper";
 import { AiButton, AiIcon } from "@components/ai-button";
 import { CheckCircleOutlined as CheckCircleOutlinedIcon } from "@components/ui/icons";
@@ -41,7 +42,13 @@ export function SectionTailor({
   sectionId,
 }: {
   sectionId: string;
-}): JSX.Element {
+}): JSX.Element | null {
+  const job = useAppSelector(activeJobSelector);
+  // A general CV (#623) has no advert to score against: the card is left out
+  return isGeneralCv(job) ? null : <SectionTailorCard sectionId={sectionId} />;
+}
+
+function SectionTailorCard({ sectionId }: { sectionId: string }): JSX.Element {
   const dispatch = useAppDispatch();
   const job = useAppSelector(activeJobSelector);
   const sections = useAppSelector(sectionsSelector);

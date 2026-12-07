@@ -91,6 +91,8 @@ export interface JobSummary {
   company?: string;
   role?: string;
   stage?: "draft" | "ready";
+  /** "general" for a CV without a job offer (#623); missing = a job offer */
+  kind?: "general";
   /** When the job was moved to Deleted (missing = not deleted) */
   deletedAt?: string;
   createdAt: string;

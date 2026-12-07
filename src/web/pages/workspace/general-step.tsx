@@ -24,7 +24,9 @@ import {
   createApiClient,
   taskProvider,
 } from "@store/persistence/api-client";
+import { isGeneralCv } from "@custom-types/job-types";
 import {
+  activeJobSelector,
   activeVariantSelector,
   setAutoFit,
   setPageLimit,
@@ -155,6 +157,7 @@ function PageResult(): JSX.Element {
 export function GeneralStep(): JSX.Element {
   const dispatch = useAppDispatch();
   const variant = useAppSelector(activeVariantSelector);
+  const isGeneral = isGeneralCv(useAppSelector(activeJobSelector));
   const { linesOver, pageCount } = useAppSelector((s) => s.app.fit);
   const api = useMemo(() => createApiClient(), []);
   const [status, setStatus] = useState<AiStatus | null>(null);
@@ -430,22 +433,25 @@ export function GeneralStep(): JSX.Element {
             {aiError}
           </Typography>
         )}
-        <Box sx={{ borderTop: `1px solid ${cssVar("aib")}`, pt: 1.5 }}>
-          <TailorAll
-            isEmbedded
-            status={status}
-            picker={
-              <AiProviderPicker
-                status={status}
-                task="tailor"
-                label="AI to use:"
-                onChange={(task, provider) =>
-                  void chooseProvider(task, provider)
-                }
-              />
-            }
-          />
-        </Box>
+        {/* Scoring needs an advert, so a general CV (#623) leaves it out */}
+        {!isGeneral && (
+          <Box sx={{ borderTop: `1px solid ${cssVar("aib")}`, pt: 1.5 }}>
+            <TailorAll
+              isEmbedded
+              status={status}
+              picker={
+                <AiProviderPicker
+                  status={status}
+                  task="tailor"
+                  label="AI to use:"
+                  onChange={(task, provider) =>
+                    void chooseProvider(task, provider)
+                  }
+                />
+              }
+            />
+          </Box>
+        )}
 
         <Box
           sx={{
@@ -476,7 +482,7 @@ export function GeneralStep(): JSX.Element {
           {ai?.isConfigured && (
             <Typography sx={{ fontSize: 11.5, color: WORKSPACE_COLORS.aiText }}>
               {ai.info.isOnline
-                ? `Sends short item labels, line counts and the job's must-haves to ${ai.info.recipient}. Not your name or contact details.`
+                ? `Sends short item labels, line counts${isGeneral ? "" : " and the job's must-haves"} to ${ai.info.recipient}. Not your name or contact details.`
                 : "Item labels and line counts go to your local model only."}
             </Typography>
           )}

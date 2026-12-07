@@ -6,6 +6,7 @@ import {
   Alert,
   Box,
   Button,
+  Chip,
   Dialog,
   DialogActions,
   DialogContent,
@@ -90,10 +91,11 @@ type Stage = "draft" | "ready";
 
 /** The colour of the dot in front of a status or stage */
 const DOT_COLORS: Record<
-  ApplicationStatus | Stage | "candidate" | "dropped" | "deleted",
+  ApplicationStatus | Stage | "candidate" | "dropped" | "deleted" | "general",
   string
 > = {
   candidate: "#7B5EA7",
+  general: "#5F6B7A",
   dropped: "#9AA0A6",
   deleted: "#C62828",
   draft: "#9AA0A6",
@@ -293,6 +295,8 @@ export function ApplicationsPage(): JSX.Element {
   const [toTrash, setToTrash] = useState<DeleteTarget | null>(null);
   // Jobs that were never sent and are in Deleted
   const [trashedJobs, setTrashedJobs] = useState<JobSummary[]>([]);
+  // CVs without a job offer (#623): listed on their own, never as a Draft
+  const [generalCvs, setGeneralCvs] = useState<JobSummary[]>([]);
   const [reloads, setReloads] = useState<number>(0);
 
   useEffect(() => {
@@ -314,10 +318,18 @@ export function ApplicationsPage(): JSX.Element {
             )
           );
           const sent = new Set(applications.map((a) => a.jobId));
+          // A general CV (#623) can be sent many times and is never pending, so it is
+          // listed under General CVs whether or not it was sent, and never as a Draft
+          const isGeneral = (j: JobSummary): boolean => j.kind === "general";
           const unsent = unsentJobs.filter(
-            (j) => !j.isCorrupt && !sent.has(j.id)
+            (j) => !j.isCorrupt && (isGeneral(j) || !sent.has(j.id))
           );
-          setJobs(unsent.filter((j) => j.deletedAt === undefined));
+          setJobs(
+            unsent.filter((j) => j.deletedAt === undefined && !isGeneral(j))
+          );
+          setGeneralCvs(
+            unsent.filter((j) => j.deletedAt === undefined && isGeneral(j))
+          );
           setTrashedJobs(unsent.filter((j) => j.deletedAt !== undefined));
           setState({ status: "ready", applications });
         }
@@ -518,7 +530,7 @@ export function ApplicationsPage(): JSX.Element {
   }
 
   const selectedJob = selectedId.startsWith(JOB_PREFIX)
-    ? [...jobs, ...trashedJobs].find(
+    ? [...jobs, ...generalCvs, ...trashedJobs].find(
         (j) => `${JOB_PREFIX}${j.id}` === selectedId
       )
     : undefined;
@@ -641,6 +653,7 @@ export function ApplicationsPage(): JSX.Element {
         <CategoriesSidebar
           applications={readable}
           jobs={jobs}
+          generalCount={generalCvs.length}
           candidateCount={candidates.length}
           droppedCount={dropped.length}
           deletedCount={trashedApplications.length + trashedJobs.length}
@@ -684,6 +697,7 @@ export function ApplicationsPage(): JSX.Element {
             <ApplicationsTable
               applications={everyApplication}
               jobs={jobs}
+              generalCvs={generalCvs}
               trashedJobs={trashedJobs}
               candidates={candidates}
               dropped={dropped}
@@ -873,6 +887,74 @@ function JobData({ rows }: { rows: [string, string][] }): JSX.Element {
   );
 }
 
+/** The right panel for a CV without a job offer (#623): no stage, it is never pending */
+function GeneralCvPanel({
+  job,
+  templateName,
+  extra,
+  onClose,
+}: {
+  job: JobSummary;
+  templateName?: string;
+  extra: [string, string][];
+  onClose: () => void;
+}): JSX.Element {
+  return (
+    <Box sx={{ p: 2.5, display: "grid", gap: 1.5, alignContent: "start" }}>
+      <Box sx={{ display: "flex", justifyContent: "space-between", gap: 1 }}>
+        <Box>
+          <Typography variant="h6">{job.name}</Typography>
+          <Typography sx={{ color: WORKSPACE_COLORS.muted }}>
+            General CV, no job offer
+          </Typography>
+        </Box>
+        <IconButton aria-label="Close" onClick={onClose}>
+          <CloseIcon />
+        </IconButton>
+      </Box>
+      <Box
+        sx={{
+          p: 2,
+          borderRadius: 1,
+          border: `1px solid ${WORKSPACE_COLORS.border}`,
+          bgcolor: WORKSPACE_COLORS.panelAlt,
+          display: "grid",
+          gap: 1,
+        }}
+      >
+        <Typography>
+          Open it to change what it shows or to export the PDF. After sending it
+          you can choose <strong>Mark as applied</strong> to keep a frozen copy;
+          that is optional.
+        </Typography>
+        <Box>
+          <Button
+            variant="contained"
+            href={`/jobs/${encodeURIComponent(job.id)}?view=details`}
+            onClick={(event) =>
+              onAppLinkClick(event, {
+                kind: "jobs",
+                jobId: job.id,
+                view: "details",
+              })
+            }
+          >
+            Open general CV
+          </Button>
+        </Box>
+      </Box>
+      <JobData
+        rows={[
+          ["Name", job.name],
+          ["Template", templateName || "-"],
+          ...extra,
+          ["Created", formatDay(job.createdAt)],
+        ]}
+      />
+    </Box>
+  );
+}
+
 /** The right panel for a job that was not sent yet */
 function JobPanel({
   job,
@@ -888,6 +970,16 @@ function JobPanel({
   onClose: () => void;
 }): JSX.Element {
   const stage = job.stage ?? "draft";
+  if (job.kind === "general") {
+    return (
+      <GeneralCvPanel
+        job={job}
+        templateName={templateName}
+        extra={extra}
+        onClose={onClose}
+      />
+    );
+  }
   return (
     <Box sx={{ p: 2.5, display: "grid", gap: 1.5, alignContent: "start" }}>
       <Box sx={{ display: "flex", justifyContent: "space-between", gap: 1 }}>
@@ -984,6 +1076,8 @@ function JobPanel({
 interface SidebarProps {
   applications: ApplicationSummary[];
   jobs: JobSummary[];
+  /** How many CVs without a job offer there are (#623) */
+  generalCount: number;
   candidateCount: number;
   droppedCount: number;
   deletedCount: number;
@@ -1002,6 +1096,7 @@ interface Tile {
 function CategoriesSidebar({
   applications,
   jobs,
+  generalCount,
   candidateCount,
   droppedCount,
   deletedCount,
@@ -1037,6 +1132,21 @@ function CategoriesSidebar({
         count: counts[s],
       })),
     },
+    // Only when there is one: a CV without a job offer is not on the way to being sent
+    ...(generalCount > 0
+      ? [
+          {
+            title: "No job offer",
+            tiles: [
+              {
+                key: "general" as const,
+                label: "General CVs",
+                count: generalCount,
+              },
+            ],
+          },
+        ]
+      : []),
     // Only when something was dropped
     ...(droppedCount > 0
       ? [
@@ -1219,6 +1329,7 @@ type Row =
 interface TableProps {
   applications: ApplicationSummary[];
   jobs: JobSummary[];
+  generalCvs: JobSummary[];
   candidates: Candidate[];
   dropped: Candidate[];
   onRestore: (candidate: Candidate) => void;
@@ -1243,6 +1354,7 @@ interface TableProps {
 function ApplicationsTable({
   applications,
   jobs,
+  generalCvs,
   candidates,
   dropped,
   onRestore,
@@ -1287,13 +1399,15 @@ function ApplicationsTable({
   const unsent =
     view.status === "deleted"
       ? trashedJobs.filter(matchesQuery)
-      : jobs.filter((job) => {
-          const stage = job.stage ?? "draft";
-          return (
-            (view.status === "all" || view.status === stage) &&
-            matchesQuery(job)
-          );
-        });
+      : view.status === "general"
+        ? generalCvs.filter(matchesQuery)
+        : jobs.filter((job) => {
+            const stage = job.stage ?? "draft";
+            return (
+              (view.status === "all" || view.status === stage) &&
+              matchesQuery(job)
+            );
+          });
   const sent = arrangeApplications([...applications], view, today);
   const parked = candidates.filter(
     (candidate) =>
@@ -1567,7 +1681,11 @@ function ApplicationsTable({
               // A job without a company yet is known by its name
               const company =
                 job?.company || job?.name || application?.company || "-";
-              const role = job?.role || application?.role || "-";
+              const isGeneral = job?.kind === "general";
+              const role =
+                job?.role ||
+                application?.role ||
+                (isGeneral ? "No job offer" : "-");
               const isTrashed =
                 (job?.deletedAt ?? application?.deletedAt) !== undefined;
               const target: DeleteTarget | undefined = job
@@ -1641,7 +1759,10 @@ function ApplicationsTable({
                     </Typography>
                   </TableCell>
                   <TableCell>
-                    {job && (
+                    {job && isGeneral && (
+                      <Chip size="small" label="General CV" />
+                    )}
+                    {job && !isGeneral && (
                       <ChipSelect
                         label={`Stage of ${job.name}`}
                         value={job.stage ?? "draft"}
@@ -1698,7 +1819,9 @@ function ApplicationsTable({
                       </>
                     ) : (
                       <Typography sx={{ color: WORKSPACE_COLORS.muted }}>
-                        Not sent yet
+                        {isGeneral && job
+                          ? `Made ${formatDay(job.createdAt)}`
+                          : "Not sent yet"}
                       </Typography>
                     )}
                   </TableCell>

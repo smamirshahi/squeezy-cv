@@ -87,6 +87,8 @@ export function ExportDialog({ isOpen, onClose }: Props): JSX.Element {
   const fit = useAppSelector((s) => s.app.fit);
   const { handleExport } = useImportExportJson();
   const ats = useAts();
+  // A general CV (#623): recording who it went to is optional, so the wording says so
+  const isGeneral = ats.isGeneral;
   const atsFixes = fixList(ats.live.issues).slice(0, EXPORT_FIX_COUNT);
 
   // `blob` is missing in browser mode: the preview is the print page and the browser makes the PDF
@@ -442,7 +444,11 @@ export function ExportDialog({ isOpen, onClose }: Props): JSX.Element {
                   onChange={(event) => setIsMarkAfter(event.target.checked)}
                 />
               }
-              label="Then mark this as applied"
+              label={
+                isGeneral
+                  ? "Then record who I sent it to (optional)"
+                  : "Then mark this as applied"
+              }
             />
             <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
               {isBrowserMode()
