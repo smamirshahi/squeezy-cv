@@ -22,7 +22,7 @@ import {
 export const JOB_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 
 /** The current version of the job format. Bump it together with a migration. */
-export const CURRENT_JOB_VERSION = 2;
+export const CURRENT_JOB_VERSION = 3;
 
 /** The page limit of a job that has none of its own */
 export const DEFAULT_PAGE_LIMIT = 1;
@@ -53,6 +53,13 @@ export const JobSchema = Object({
   company: String.optional(),
 
   role: String.optional(),
+
+  /**
+   * What the CV is for (#623): missing = a job offer (company, role, advert); "general" = a CV
+   * without a job offer (for a recruiter, a contact, a website). A general CV is never a pending
+   * application and has no advert steps; adding a job offer later removes the field.
+   */
+  kind: Literal("general").optional(),
 
   /** When the job was moved to Deleted (ISO time). Missing = not deleted; deleting again removes it for good. */
   deletedAt: String.optional(),
@@ -144,3 +151,14 @@ export const JobSchema = Object({
 });
 
 export type Job = Static<typeof JobSchema>;
+
+/** What a job is called until it has a role or a company (the model needs some name) */
+export const DEFAULT_JOB_NAME = "New job";
+
+/** The name a general CV gets until the user types one */
+export const DEFAULT_GENERAL_CV_NAME = "General CV";
+
+/** True for a CV without a job offer (#623) */
+export function isGeneralCv(job: Pick<Job, "kind"> | undefined): boolean {
+  return job?.kind === "general";
+}

@@ -10,6 +10,7 @@ import {
 } from "@components/ui";
 import { RewordMode, RewordResult } from "@custom-types/reword-types";
 import { Item, Section } from "@custom-types/vault-types";
+import { isGeneralCv } from "@custom-types/job-types";
 import {
   FieldSpec,
   fieldSpecsFor,
@@ -77,6 +78,7 @@ function TextActions({
   const api = useMemo(() => createApiClient(), []);
   const variant = useAppSelector(activeVariantSelector);
   const job = useAppSelector(activeJobSelector);
+  const isGeneral = isGeneralCv(job);
   const choice = variant.selection[item.id];
   const isReworded = choice?.fieldText?.[field] !== undefined;
   const [busy, setBusy] = useState<RewordMode | null>(null);
@@ -189,55 +191,60 @@ function TextActions({
             </Button>
           </Box>
 
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              flexWrap: "wrap",
-              gap: 1,
-            }}
-          >
-            <Typography sx={stepLabelSx}>1 · Lean on</Typography>
-            <AiButton
-              size="small"
-              variant="outlined"
-              sx={actionSx}
-              disabled={keywords.length === 0}
-              title={
-                keywords.length === 0
-                  ? "Analyse the job description first"
-                  : undefined
-              }
-              onClick={() => setIsPickerOpen(true)}
+          {/* A general CV (#623) has no advert to lean on */}
+          {!isGeneral && (
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: 1,
+              }}
             >
-              Pick points from the advert
-            </AiButton>
-            {leanOn.map((point) => (
-              <Chip
-                key={point}
+              <Typography sx={stepLabelSx}>1 · Lean on</Typography>
+              <AiButton
                 size="small"
-                color="secondary"
-                label={point}
-                onDelete={() => onLeanOn(leanOn.filter((p) => p !== point))}
-                sx={{ maxWidth: 260 }}
-              />
-            ))}
-            {leanOn.length > 0 && (
-              <Typography sx={{ fontSize: 12, color: WORKSPACE_COLORS.aiText }}>
-                {leanOn.length} picked ·{" "}
-                <Link
-                  component="button"
-                  type="button"
-                  underline="always"
-                  color="inherit"
-                  sx={{ fontSize: 12, verticalAlign: "baseline" }}
-                  onClick={() => onLeanOn([])}
+                variant="outlined"
+                sx={actionSx}
+                disabled={keywords.length === 0}
+                title={
+                  keywords.length === 0
+                    ? "Analyse the job description first"
+                    : undefined
+                }
+                onClick={() => setIsPickerOpen(true)}
+              >
+                Pick points from the advert
+              </AiButton>
+              {leanOn.map((point) => (
+                <Chip
+                  key={point}
+                  size="small"
+                  color="secondary"
+                  label={point}
+                  onDelete={() => onLeanOn(leanOn.filter((p) => p !== point))}
+                  sx={{ maxWidth: 260 }}
+                />
+              ))}
+              {leanOn.length > 0 && (
+                <Typography
+                  sx={{ fontSize: 12, color: WORKSPACE_COLORS.aiText }}
                 >
-                  Clear
-                </Link>
-              </Typography>
-            )}
-          </Box>
+                  {leanOn.length} picked ·{" "}
+                  <Link
+                    component="button"
+                    type="button"
+                    underline="always"
+                    color="inherit"
+                    sx={{ fontSize: 12, verticalAlign: "baseline" }}
+                    onClick={() => onLeanOn([])}
+                  >
+                    Clear
+                  </Link>
+                </Typography>
+              )}
+            </Box>
+          )}
 
           <Box
             sx={{
@@ -247,7 +254,9 @@ function TextActions({
               gap: 1,
             }}
           >
-            <Typography sx={stepLabelSx}>2 · Then</Typography>
+            <Typography sx={stepLabelSx}>
+              {isGeneral ? "Reword" : "2 · Then"}
+            </Typography>
             {MODES.map(({ mode, label, needsKeywords }) => (
               <AiButton
                 key={mode}
@@ -255,12 +264,15 @@ function TextActions({
                 variant="outlined"
                 sx={actionSx}
                 disabled={
-                  isBusy || (needsKeywords === true && keywords.length === 0)
+                  isBusy ||
+                  (needsKeywords === true &&
+                    keywords.length === 0 &&
+                    !isGeneral)
                 }
                 title={
                   mode === "shorten" && leanOn.length > 0
                     ? "Shortens the text and keeps the points you picked"
-                    : needsKeywords && keywords.length === 0
+                    : needsKeywords && keywords.length === 0 && !isGeneral
                       ? "Analyse the job description first"
                       : undefined
                 }

@@ -9,6 +9,7 @@ import { AiBadge } from "@components/ai-button";
 import { JobFields } from "@custom-types/job-fields-types";
 import { SponsorshipCheck } from "@pages/workspace/sponsorship-check";
 import { useSavedForLater } from "@pages/workspace/use-saved-for-later";
+import { useStartGeneralCv } from "@pages/workspace/use-start-general-cv";
 import { ChangeEvent, ReactNode, useMemo, useRef, useState } from "react";
 import {
   Box,
@@ -24,10 +25,16 @@ import {
   BookmarkBorderOutlined as BookmarkBorderIcon,
   CheckOutlined as CheckIcon,
   ClearAllOutlined as ClearAllIcon,
+  DescriptionOutlined as DescriptionIcon,
   ChevronRightOutlined as ChevronRightIcon,
   WorkOutlined as WorkOutlineIcon,
 } from "@components/ui/icons";
-import { Job } from "@custom-types/job-types";
+import {
+  DEFAULT_GENERAL_CV_NAME,
+  DEFAULT_JOB_NAME,
+  Job,
+  isGeneralCv,
+} from "@custom-types/job-types";
 import { JOB_OPINIONS, JobOpinion } from "@custom-types/json-types";
 import { navigate } from "@hooks/navigation";
 import { useSaveActions } from "@hooks/use-persistence";
@@ -46,6 +53,7 @@ import {
   isPlaceholderSelector,
   jobsSelector,
   setJobDetails,
+  setJobKind,
 } from "@store/jobs/jobs-slice";
 import { useAppDispatch, useAppSelector } from "@store/store-helper";
 
@@ -245,9 +253,6 @@ function ProgressList({ items }: { items: ProgressItem[] }): JSX.Element {
   );
 }
 
-/** What a job is called until it has a role or a company (the model needs some name) */
-const DEFAULT_JOB_NAME = "New job";
-
 /** "Role · Company", or whichever of the two there is */
 function nameFrom(company?: string, role?: string): string {
   return [role, company]
@@ -265,7 +270,7 @@ function nameFrom(company?: string, role?: string): string {
  * and continue leaves a Draft, Save for later a Candidate, "I applied elsewhere" an Applied
  * job. Nothing here changes the CV page.
  */
-export function JobDetailsPage(): JSX.Element {
+function JobOfferPage(): JSX.Element {
   const dispatch = useAppDispatch();
   const jobs = useAppSelector(jobsSelector);
   const activeJobId = useAppSelector((s) => s.jobs.activeJobId);
@@ -283,6 +288,7 @@ export function JobDetailsPage(): JSX.Element {
   const { save } = useSaveActions();
   const api = useMemo(() => createApiClient(), []);
   const parked = useSavedForLater();
+  const startGeneralCv = useStartGeneralCv();
   const fileRef = useRef<HTMLInputElement>(null);
   const [note, setNote] = useState<string>("");
   const [error, setError] = useState<string>("");
@@ -746,6 +752,16 @@ export function JobDetailsPage(): JSX.Element {
         <Button
           variant="outlined"
           color="neutral"
+          startIcon={<DescriptionIcon />}
+          title="No job offer? Pick what to show and export a general CV"
+          onClick={startGeneralCv}
+          sx={{ borderColor: WORKSPACE_COLORS.borderStrong }}
+        >
+          {isPhone ? "General CV" : "New general CV"}
+        </Button>
+        <Button
+          variant="outlined"
+          color="neutral"
           disabled={!job}
           startIcon={<BookmarkBorderIcon />}
           onClick={() => void saveForLater()}
@@ -780,6 +796,37 @@ export function JobDetailsPage(): JSX.Element {
         <Typography role="alert" color="error" sx={{ fontSize: 13 }}>
           {parked.error}
         </Typography>
+      )}
+      {!job && (
+        <Card label="No job offer?">
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: 1.5,
+            }}
+          >
+            <Box sx={{ flex: 1, minWidth: 220 }}>
+              <Typography component="h2" sx={{ fontWeight: 700, fontSize: 14 }}>
+                No job offer?
+              </Typography>
+              <Help>
+                Someone asked for your CV? Make a general CV: pick a template
+                and what to show, then export it. No company, role or advert
+                needed.
+              </Help>
+            </Box>
+            <Button
+              variant="outlined"
+              color="primary"
+              startIcon={<DescriptionIcon />}
+              onClick={startGeneralCv}
+            >
+              Start a general CV
+            </Button>
+          </Box>
+        </Card>
       )}
       <JobImportBox
         imported={imported}
@@ -1164,5 +1211,269 @@ export function JobDetailsPage(): JSX.Element {
         }}
       />
     </>
+  );
+}
+
+/**
+ * The first view of Apply for a general CV (#623): a CV without a job offer. Only a name is
+ * asked for (it has a default); the template and what to show are chosen in the next step.
+ * The advert steps are named once as not used, and "Add a job offer" turns it into a normal
+ * job application that keeps every choice made so far.
+ */
+function GeneralCvPage({ job }: { job: Job }): JSX.Element {
+  const dispatch = useAppDispatch();
+  const vault = useAppSelector(vaultSelector);
+  const style = useAppSelector(styleSelector);
+  const viewport = useViewport();
+  const isDesktop = viewport === "desktop";
+  const isPhone = viewport === "phone";
+  const { save } = useSaveActions();
+  const isDefaultName = job.name === DEFAULT_GENERAL_CV_NAME;
+
+  function saveAndContinue(): void {
+    save();
+    navigate({ kind: "jobs", jobId: job.id, view: "page" });
+  }
+
+  /** Becomes a job application: the name follows role and company again if it was the default */
+  function addJobOffer(): void {
+    dispatch(
+      setJobKind({
+        id: job.id,
+        kind: undefined,
+        ...(isDefaultName ? { name: DEFAULT_JOB_NAME } : {}),
+      })
+    );
+    notify({
+      kind: "success",
+      text: "Now a job application. What you chose to show, the wording and the template are kept.",
+    });
+  }
+
+  function startJobApplication(): void {
+    const id = nanoid();
+    dispatch(createJob({ vault, style, name: DEFAULT_JOB_NAME, id }));
+    navigate({ kind: "jobs", jobId: id, view: "details" });
+  }
+
+  const continueButton = (
+    <Button
+      variant="contained"
+      size="large"
+      fullWidth
+      endIcon={<ChevronRightIcon />}
+      onClick={saveAndContinue}
+    >
+      {isPhone ? "Continue" : "Save and continue"}
+    </Button>
+  );
+
+  const form = (
+    <Box
+      component="main"
+      aria-label="General CV"
+      sx={{
+        display: "grid",
+        gap: 1.75,
+        alignContent: "start",
+        maxWidth: 820,
+        width: "100%",
+        mx: "auto",
+        p: { xs: 1.5, sm: 3 },
+      }}
+    >
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "flex-start",
+          flexWrap: "wrap",
+          gap: 1,
+        }}
+      >
+        <Box sx={{ flex: 1, minWidth: 180 }}>
+          <Typography variant="h6" component="h1">
+            General CV
+          </Typography>
+          <Help>
+            A CV without a job offer, for a recruiter, a contact or a website.
+          </Help>
+        </Box>
+        <Button
+          variant="outlined"
+          color="neutral"
+          startIcon={<WorkOutlineIcon />}
+          onClick={startJobApplication}
+          sx={{ borderColor: WORKSPACE_COLORS.borderStrong }}
+        >
+          New job application
+        </Button>
+      </Box>
+      <Step
+        number={1}
+        title="Name"
+        help="Only you see it, in your lists."
+        isDone
+      >
+        <TextField
+          label="Name"
+          value={isDefaultName ? "" : job.name}
+          placeholder={DEFAULT_GENERAL_CV_NAME}
+          onChange={(event) =>
+            dispatch(
+              setJobDetails({
+                id: job.id,
+                details: {
+                  name:
+                    event.target.value.trim() === ""
+                      ? DEFAULT_GENERAL_CV_NAME
+                      : event.target.value,
+                },
+              })
+            )
+          }
+          slotProps={{ inputLabel: { shrink: true } }}
+          helperText={`Leave it empty for “${DEFAULT_GENERAL_CV_NAME}”.`}
+        />
+      </Step>
+      <Step
+        number={2}
+        title="Template and what to show"
+        help="Next: pick a look, hide what you do not want, set the page limit and export the PDF. It all works as for a job."
+        isDone={false}
+      >
+        <Box>
+          <Button
+            variant="outlined"
+            color="primary"
+            endIcon={<ChevronRightIcon />}
+            onClick={saveAndContinue}
+          >
+            Pick a template
+          </Button>
+        </Box>
+      </Step>
+      <Card label="Not used without a job offer">
+        <Typography component="h2" sx={{ fontWeight: 700, fontSize: 14 }}>
+          Not used without a job offer
+        </Typography>
+        <Help>
+          The advert analysis, scoring entries against the advert and the advert
+          match of the ATS score need a job offer, so they are left out. AI that
+          only rewords your text (shorten, rephrase, make bullets) still works.
+          A general CV is not listed as a pending application; after exporting
+          you can still record who you sent it to.
+        </Help>
+      </Card>
+      <Card label="Got a job offer now?">
+        <Typography component="h2" sx={{ fontWeight: 700, fontSize: 14 }}>
+          Got a job offer now?
+        </Typography>
+        <Help>
+          Add the company, role and advert to turn this into a job application.
+          What you chose to show, the wording, the page limit and the template
+          stay.
+        </Help>
+        <Box>
+          <Button
+            variant="outlined"
+            color="neutral"
+            startIcon={<WorkOutlineIcon />}
+            onClick={addJobOffer}
+            sx={{ borderColor: WORKSPACE_COLORS.borderStrong }}
+          >
+            Add a job offer
+          </Button>
+        </Box>
+      </Card>
+    </Box>
+  );
+
+  return (
+    <Box
+      sx={{
+        flex: 1,
+        minWidth: 0,
+        minHeight: 0,
+        display: "flex",
+        flexDirection: "column",
+        // 44 px touch targets on a phone and a tablet
+        "& .MuiInputBase-root, & .MuiButton-root": {
+          minHeight: { xs: 44, lg: "auto" },
+        },
+        "& .visually-hidden": {
+          position: "absolute",
+          left: -9999,
+        },
+        ...MIDDLE_AREA_SX,
+      }}
+    >
+      <Box sx={{ flex: 1, minHeight: 0, display: "flex" }}>
+        <Box sx={{ flex: 1, minWidth: 0, overflow: "auto" }}>{form}</Box>
+        {isDesktop && (
+          <ResizableAside
+            side="right"
+            label="the status panel"
+            defaultWidth={360}
+          >
+            <Box
+              component="aside"
+              aria-label="Next steps"
+              sx={{
+                width: "100%",
+                flex: "none",
+                display: "flex",
+                flexDirection: "column",
+                gap: 1.5,
+                p: 2,
+                overflow: "auto",
+                borderLeft: `1px solid ${WORKSPACE_COLORS.border}`,
+                bgcolor: "var(--bg)",
+              }}
+            >
+              <Box sx={{ mt: "auto" }}>
+                <Card label="Next step">
+                  {continueButton}
+                  <Help>
+                    Nothing else is needed. Next: pick a template, then choose
+                    what each section shows.
+                  </Help>
+                </Card>
+              </Box>
+            </Box>
+          </ResizableAside>
+        )}
+      </Box>
+      {!isDesktop && (
+        <Box
+          sx={{
+            flex: "none",
+            display: "flex",
+            p: 1.25,
+            bgcolor: WORKSPACE_COLORS.panel,
+            borderTop: `1px solid ${WORKSPACE_COLORS.borderStrong}`,
+          }}
+        >
+          {continueButton}
+        </Box>
+      )}
+    </Box>
+  );
+}
+
+/**
+ * The first view of Apply: the job application form, or the short general CV page when the
+ * active job is a CV without a job offer (#623).
+ */
+export function JobDetailsPage(): JSX.Element {
+  const jobs = useAppSelector(jobsSelector);
+  const activeJobId = useAppSelector((s) => s.jobs.activeJobId);
+  const isPlaceholder = useAppSelector(isPlaceholderSelector);
+  const job = isPlaceholder
+    ? undefined
+    : jobs.find((entry) => entry.id === activeJobId);
+  return job && isGeneralCv(job) ? (
+    <GeneralCvPage job={job} />
+  ) : (
+    <JobOfferPage />
   );
 }

@@ -9,6 +9,12 @@ import { PAGE_RING_SIZE, sinceText } from "@pages/workspace/ats/ats-panel";
 import { ScoreRing } from "@pages/workspace/ats/score-ring";
 import { useAts } from "@pages/workspace/ats/use-ats";
 import { Route, formatRoute } from "@shared/routing/routes";
+import { isGeneralCv } from "@custom-types/job-types";
+import {
+  activeJobSelector,
+  isPlaceholderSelector,
+} from "@store/jobs/jobs-slice";
+import { useAppSelector } from "@store/store-helper";
 
 interface Entry {
   id: string;
@@ -349,10 +355,22 @@ function AtsSummary(): JSX.Element | null {
  */
 export function ApplySidebar({ jobId }: { jobId?: string }): JSX.Element {
   const isStrip = useViewport() !== "desktop";
+  const isGeneral = useAppSelector(
+    (state) =>
+      !isPlaceholderSelector(state) && isGeneralCv(activeJobSelector(state))
+  );
+  // A general CV (#623) has no job offer: its first page is the name, not the advert
+  const main = isGeneral
+    ? MAIN.map((entry) =>
+        entry.id === "details"
+          ? { ...entry, label: "General CV", hint: "No job offer needed" }
+          : entry
+      )
+    : MAIN;
   const groups = (
     <>
       <Group
-        entries={MAIN}
+        entries={main}
         jobId={jobId}
         hasJob={jobId !== undefined}
         isStrip={isStrip}
