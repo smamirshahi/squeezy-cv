@@ -74,3 +74,39 @@ export function continueBulletList(
     caret: caret + insert.length,
   };
 }
+
+/**
+ * Typing `* ` or `- ` at the start of a line turns the marker into `• ` at once (like a Jira
+ * ticket). Call it after a single typed space; `caret` is the caret in `text`. Returns the new
+ * text (same length, so the caret stays) or null when nothing changes. Pure.
+ */
+export function autoBullet(text: string, caret: number): string | null {
+  const lineStart = text.lastIndexOf("\n", caret - 1) + 1;
+  const head = text.slice(lineStart, caret);
+  const match = /^([ \t]*)[-*] $/.exec(head);
+  if (!match) {
+    return null;
+  }
+  const markerAt = lineStart + match[1].length;
+  return `${text.slice(0, markerAt)}•${text.slice(markerAt + 1)}`;
+}
+
+/**
+ * Backspace right after an empty `• ` removes the bullet. Returns the new text and caret, or
+ * null when Backspace should behave as usual. Pure.
+ */
+export function removeEmptyBullet(
+  text: string,
+  caret: number
+): { text: string; caret: number } | null {
+  const lineStart = text.lastIndexOf("\n", caret - 1) + 1;
+  const lineEndIndex = text.indexOf("\n", caret);
+  const lineEnd = lineEndIndex === -1 ? text.length : lineEndIndex;
+  if (!/^[ \t]*• $/.test(text.slice(lineStart, lineEnd)) || caret !== lineEnd) {
+    return null;
+  }
+  return {
+    text: text.slice(0, lineStart) + text.slice(lineEnd),
+    caret: lineStart,
+  };
+}

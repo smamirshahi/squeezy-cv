@@ -13,7 +13,7 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 ### Added
 
-- Bullet points under Description (#598): a line that starts with `- `, `* ` or `• ` shows as a bullet in the CV preview and the PDF (template bullet style), in Experience, Education, Projects and the other sections. Enter after a bullet line continues the list and Enter on an empty bullet ends it. The saved text is unchanged (no migration); lines without a marker stay plain lines. ATS counts and the AI bullet maker ignore the marker.
+- Bullet points under Description (#598): a line that starts with `- `, `* ` or `• ` shows as a bullet in the CV preview and the PDF (template bullet style), in Experience, Education, Projects and the other sections. Typing `* ` or `- ` at the start of a line in the Description field turns it into `• ` at once; Enter after a bullet line continues the list, and Enter or Backspace on an empty bullet ends it (pasted text is not rewritten). The saved text is unchanged (no migration); lines without a marker stay plain lines. ATS counts and the AI bullet maker ignore the marker.
 
 ## [0.25.5] - 2026-12-07
 
