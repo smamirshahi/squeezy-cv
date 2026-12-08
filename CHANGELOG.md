@@ -20,6 +20,12 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 - Saved formats: job 3 to 4 (one `headline` becomes the list `headlines`), template 2 to 3 (optional `style.titleDelimiter`) and application 2 to 3 (the same list on the frozen variant). Older files, backups and restore points are upgraded when read.
 
+## [0.28.4] - 2026-12-08
+
+### Fixed
+
+- Typing is no longer slow with a photo in the CV (#631): the check for unsaved changes ran in six places and turned all data, photo included, into text each time. It now runs once per change and compares without writing any text.
+
 ## [0.28.3] - 2026-12-07
 
 ### Changed
@@ -823,7 +829,8 @@ refer to GitHub issues.
 - Gemini and Groq have not been tried against the real services (#134).
 
 [Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.29.0...HEAD
-[0.29.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.28.3...v0.29.0
+[0.29.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.28.4...v0.29.0
+[0.28.4]: https://github.com/smamirshahi/squeezy-cv/compare/v0.28.3...v0.28.4
 [0.28.3]: https://github.com/smamirshahi/squeezy-cv/compare/v0.28.2...v0.28.3
 [0.28.2]: https://github.com/smamirshahi/squeezy-cv/compare/v0.28.1...v0.28.2
 [0.28.1]: https://github.com/smamirshahi/squeezy-cv/compare/v0.28.0...v0.28.1
