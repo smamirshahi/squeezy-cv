@@ -1,4 +1,5 @@
 import { Array, Literal, Object, Static, String, Union } from "runtypes";
+import { WritingLanguageSchema } from "@custom-types/styles-types";
 
 /**
  * What the AI does with an item's description for a job: make bullets from it, make the current
@@ -23,6 +24,9 @@ export const BulletsRequestSchema = Object({
 
   /** The job's current bullets of the item, for every mode but "make" */
   current: Array(String).optional(),
+
+  /** The writing language of the template, so the answer is spelled that way */
+  language: WritingLanguageSchema.optional(),
 });
 
 /** What the model sends back (loose) */

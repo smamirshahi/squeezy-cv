@@ -459,6 +459,7 @@ export function createAiRoutes(deps: AiRouteDeps): {
                 reworded: (request.reworded ?? []).map((term) =>
                   term.slice(0, TERM_LENGTH)
                 ),
+                language: request.language,
               },
               masking()
             )

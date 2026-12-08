@@ -26,6 +26,7 @@ import {
   templatesSelector,
 } from "@store/jobs/jobs-slice";
 import { styleSelector } from "@store/cv-data/cv-data-slice";
+import { defaultWritingLanguageSelector } from "@store/vault/vault-slice";
 import { vaultSelector } from "@store/vault/vault-slice";
 
 const NEW_TEMPLATE = "__new__";
@@ -39,6 +40,7 @@ interface Props {
 function NewJobForm({ onClose }: { onClose: () => void }): JSX.Element {
   const dispatch = useAppDispatch();
   const vault = useAppSelector(vaultSelector);
+  const defaultLanguage = useAppSelector(defaultWritingLanguageSelector);
   const style = useAppSelector(styleSelector);
   const templates = useAppSelector(templatesSelector);
   const jobs = useAppSelector(jobsSelector);
@@ -64,7 +66,13 @@ function NewJobForm({ onClose }: { onClose: () => void }): JSX.Element {
     let templateId = choice;
     if (isNew) {
       templateId = nanoid();
-      dispatch(addTemplate({ id: templateId, name: templateName.trim() }));
+      dispatch(
+        addTemplate({
+          id: templateId,
+          name: templateName.trim(),
+          writingLanguage: defaultLanguage,
+        })
+      );
     }
     dispatch(createJob({ vault, style, name: name.trim(), templateId }));
     // the editor shows the look of the template the new job uses

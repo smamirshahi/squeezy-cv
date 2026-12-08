@@ -8,7 +8,7 @@ import { resolveVariant, splitVariant } from "@shared/variant/template-job";
 import { createDefaultVariant } from "@shared/variant/variant-utils";
 import { createCvFile } from "@shared/vault/cv-file";
 import { initialState as initialAppState } from "@store/app/app-slice";
-import { setMetaData } from "@store/cv-data/cv-data-slice";
+import { setMetaData, setWritingLanguage } from "@store/cv-data/cv-data-slice";
 import { ApiClient, ApiError } from "@store/persistence/api-client";
 import {
   SavedState,
@@ -31,7 +31,11 @@ import {
   setTemplatesAndJobs,
   setVariants,
 } from "@store/jobs/jobs-slice";
-import { setVault } from "@store/vault/vault-slice";
+import {
+  defaultWritingLanguageSelector,
+  setVault,
+} from "@store/vault/vault-slice";
+import { writingLanguageFor } from "@shared/style/writing-language";
 
 /** The templates and jobs of a CV, or variants that are split into one template and one job each */
 export type LoadedVariants = Variant[] | { templates: Template[]; jobs: Job[] };
@@ -68,7 +72,22 @@ export function loadCvFileIntoStore(
     dispatch(markJobPlaceholder());
     first = resolveVariant(loaded.templates[0], job);
   } else {
-    first = createDefaultVariant(file, nanoid(), initialAppState.structure);
+    const standIn = createDefaultVariant(
+      file,
+      nanoid(),
+      initialAppState.structure
+    );
+    // no template is saved yet: the first one keeps the file's language, else gets the default
+    first = {
+      ...standIn,
+      style: {
+        ...standIn.style,
+        writingLanguage:
+          standIn.style.writingLanguage ??
+          file.vault.defaultWritingLanguage ??
+          writingLanguageFor(navigator.language),
+      },
+    };
     dispatch(setVariants([first]));
     dispatch(markPlaceholder());
   }
@@ -190,6 +209,8 @@ async function readFromServer(
     dispatch(setStorageStatus({ status: "ready" }));
   } catch (error) {
     if (error instanceof ApiError && error.code === "not_found") {
+      // nothing is saved yet: the template on screen gets the default language
+      dispatch(setWritingLanguage(defaultWritingLanguageSelector(getState())));
       await showFallback();
       dispatch(setSavedState(null));
       dispatch(setStorageStatus({ status: "ready" }));

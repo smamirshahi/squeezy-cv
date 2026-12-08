@@ -7,7 +7,7 @@ import {
 } from "@reduxjs/toolkit";
 import { Job } from "@custom-types/job-types";
 import { Requirements } from "@custom-types/requirements-types";
-import { Style } from "@custom-types/styles-types";
+import { Style, WritingLanguage } from "@custom-types/styles-types";
 import { Template } from "@custom-types/template-types";
 import {
   BulletSelection,
@@ -280,6 +280,7 @@ const jobsSlice = createSlice({
           sourceId?: string;
           layout?: VariantLayout;
           colors?: { text: string; secondary: string; accent?: string };
+          writingLanguage?: WritingLanguage;
         }>
       ) {
         const source =
@@ -304,6 +305,9 @@ const jobsSlice = createSlice({
         if (action.payload.colors) {
           created.style.colors = { ...action.payload.colors };
         }
+        if (action.payload.writingLanguage) {
+          created.style.writingLanguage = action.payload.writingLanguage;
+        }
         if (state.isTemplatePlaceholder) {
           // the first real template replaces the stand-in; the stand-in job moves to it
           state.templates = [created];
@@ -322,6 +326,8 @@ const jobsSlice = createSlice({
         sourceId?: string;
         layout?: VariantLayout;
         colors?: { text: string; secondary: string; accent?: string };
+        /** The default from Settings for a new template; leave out to keep the source's */
+        writingLanguage?: WritingLanguage;
       }) {
         return { payload: { ...input, id: input.id ?? nanoid() } };
       },

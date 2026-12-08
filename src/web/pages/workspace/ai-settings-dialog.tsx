@@ -38,9 +38,10 @@ import {
   ApiError,
   createApiClient,
 } from "@store/persistence/api-client";
+import { WritingLanguageSettings } from "@pages/workspace/writing-language-settings";
 
-/** What is selected on the left: all tasks, one task, or how to set the providers up */
-type EntryId = "all" | "setup" | "cost" | AiTask;
+/** What is selected on the left: all tasks, one task, how to set the providers up, or the writing language */
+type EntryId = "all" | "setup" | "cost" | "language" | AiTask;
 
 /** The "All tasks" value when the tasks do not all use the same provider */
 const MIXED = "mixed";
@@ -86,6 +87,7 @@ const listItemSx = (isOn: boolean) =>
  * The AI settings, as a dialog that opens wherever AI is used (no page to jump to). Left: all
  * tasks, each task and the set-up steps. Middle: what the selection does, what is sent and
  * masked. Right: the provider choice. A choice is saved at once; keys stay in the `.env` file.
+ * The writing language (#501) is not AI, so its entry drops the AI title and panels.
  */
 function AiSettingsDialog({
   isOpen,
@@ -174,9 +176,10 @@ function AiSettingsDialog({
   )[0]?.[0];
 
   const isCost = selected === "cost";
-  const isChoice = selected !== "setup" && !isCost;
+  const isLanguage = selected === "language";
+  const isChoice = selected !== "setup" && !isCost && !isLanguage;
   const savedModel =
-    selected !== "all" && selected !== "setup" && !isCost
+    selected !== "all" && selected !== "setup" && !isCost && !isLanguage
       ? (status?.models?.[selected] ?? "")
       : "";
   const [modelDraft, setModelDraft] = useState<string>("");
@@ -186,7 +189,7 @@ function AiSettingsDialog({
   const selectedValue =
     selected === "all"
       ? allValue
-      : selected === "setup" || isCost
+      : selected === "setup" || selected === "cost" || selected === "language"
         ? ""
         : (providerOf(selected) ?? "");
   const selectedInfo = providers.find((p) => p.id === selectedValue);
@@ -195,9 +198,11 @@ function AiSettingsDialog({
       ? "All tasks"
       : selected === "setup"
         ? "Set up the providers"
-        : isCost
+        : selected === "cost"
           ? "Cost and usage"
-          : AI_TASK_LABELS[selected];
+          : selected === "language"
+            ? "Writing language"
+            : AI_TASK_LABELS[selected];
 
   const entries: {
     id: EntryId;
@@ -234,6 +239,7 @@ function AiSettingsDialog({
     }),
     { id: "cost", label: "Cost and usage" },
     { id: "setup", label: "Set up the providers" },
+    { id: "language", label: "Writing language" },
   ];
 
   return (
@@ -258,21 +264,23 @@ function AiSettingsDialog({
           fontWeight: 700,
           letterSpacing: "0.06em",
           textTransform: "uppercase",
-          color: WORKSPACE_COLORS.aiText,
+          color: isLanguage ? WORKSPACE_COLORS.text : WORKSPACE_COLORS.aiText,
           borderBottom: `1px solid ${WORKSPACE_COLORS.border}`,
         }}
       >
-        <AiIcon fontSize="inherit" />
-        AI settings
+        {!isLanguage && <AiIcon fontSize="inherit" />}
+        {isLanguage ? "Settings" : "AI settings"}
         <Box sx={{ flex: 1 }} />
-        <Button
-          size="small"
-          color="secondary"
-          onClick={() => openTutorial("ai")}
-          sx={{ textTransform: "none", letterSpacing: 0 }}
-        >
-          How AI is used
-        </Button>
+        {!isLanguage && (
+          <Button
+            size="small"
+            color="secondary"
+            onClick={() => openTutorial("ai")}
+            sx={{ textTransform: "none", letterSpacing: 0 }}
+          >
+            How AI is used
+          </Button>
+        )}
         <IconButton size="small" aria-label="Close" onClick={onClose}>
           <CloseOutlinedIcon fontSize="small" />
         </IconButton>
@@ -346,7 +354,7 @@ function AiSettingsDialog({
           <Typography component="h2" sx={{ fontSize: 18, fontWeight: 700 }}>
             {title}
           </Typography>
-          {!status && (
+          {!status && !isLanguage && (
             <Alert severity="info">
               The local server did not answer, so the provider cannot be shown.
             </Alert>
@@ -365,7 +373,8 @@ function AiSettingsDialog({
             </Paper>
           )}
           {isCost && <AiCostPanel status={status} />}
-          {!isCost && (
+          {isLanguage && <WritingLanguageSettings />}
+          {!isCost && !isLanguage && (
             <Paper sx={{ p: 2, fontSize: 13, lineHeight: 1.7 }}>
               <b>Before anything is sent</b>
               <br />
@@ -476,172 +485,183 @@ function AiSettingsDialog({
           )}
         </Box>
 
-        <Box
-          component="aside"
-          aria-label="Provider"
-          sx={{
-            width: { xs: "auto", md: 340 },
-            flex: "none",
-            p: 2,
-            overflow: { xs: "visible", md: "auto" },
-            borderLeft: { md: `1px solid ${WORKSPACE_COLORS.border}` },
-            borderTop: {
-              xs: `1px solid ${WORKSPACE_COLORS.border}`,
-              md: "none",
-            },
-          }}
-        >
-          {status && isChoice && (
-            <Box role="group" aria-label={title}>
-              <Typography sx={{ fontWeight: 700, fontSize: 15 }}>
-                Which AI
-              </Typography>
-              <Typography
-                sx={{ fontSize: 12.5, color: "text.secondary", mb: 1 }}
-              >
-                {selected === "all"
-                  ? "Applies to every task. A task you set on its own keeps its own choice until you pick here again."
-                  : `Used for: ${AI_TASK_LABELS[selected]}.`}
-              </Typography>
-              <RadioGroup
-                value={selectedValue}
-                onChange={(event) =>
-                  void choose(
-                    selected === "all" ? [...AI_TASKS] : [selected],
-                    event.target.value as AiProviderId
-                  )
-                }
-              >
-                {providers.map((provider) => (
-                  <FormControlLabel
-                    key={provider.id}
-                    value={provider.id}
-                    disabled={!provider.isConfigured}
-                    control={<Radio size="small" />}
-                    label={
-                      <Box>
-                        <Box
-                          sx={{ display: "flex", gap: 1, alignItems: "center" }}
-                        >
-                          <span>{provider.label}</span>
-                          <Chip
-                            size="small"
-                            label={provider.isOnline ? "online" : "offline"}
-                            color={provider.isOnline ? "default" : "success"}
-                          />
-                          {!provider.isConfigured && (
+        {!isLanguage && (
+          <Box
+            component="aside"
+            aria-label="Provider"
+            sx={{
+              width: { xs: "auto", md: 340 },
+              flex: "none",
+              p: 2,
+              overflow: { xs: "visible", md: "auto" },
+              borderLeft: { md: `1px solid ${WORKSPACE_COLORS.border}` },
+              borderTop: {
+                xs: `1px solid ${WORKSPACE_COLORS.border}`,
+                md: "none",
+              },
+            }}
+          >
+            {status && isChoice && (
+              <Box role="group" aria-label={title}>
+                <Typography sx={{ fontWeight: 700, fontSize: 15 }}>
+                  Which AI
+                </Typography>
+                <Typography
+                  sx={{ fontSize: 12.5, color: "text.secondary", mb: 1 }}
+                >
+                  {selected === "all"
+                    ? "Applies to every task. A task you set on its own keeps its own choice until you pick here again."
+                    : `Used for: ${AI_TASK_LABELS[selected]}.`}
+                </Typography>
+                <RadioGroup
+                  value={selectedValue}
+                  onChange={(event) =>
+                    void choose(
+                      selected === "all" ? [...AI_TASKS] : [selected],
+                      event.target.value as AiProviderId
+                    )
+                  }
+                >
+                  {providers.map((provider) => (
+                    <FormControlLabel
+                      key={provider.id}
+                      value={provider.id}
+                      disabled={!provider.isConfigured}
+                      control={<Radio size="small" />}
+                      label={
+                        <Box>
+                          <Box
+                            sx={{
+                              display: "flex",
+                              gap: 1,
+                              alignItems: "center",
+                            }}
+                          >
+                            <span>{provider.label}</span>
                             <Chip
                               size="small"
-                              color="warning"
-                              label="not set up"
+                              label={provider.isOnline ? "online" : "offline"}
+                              color={provider.isOnline ? "default" : "success"}
                             />
-                          )}
+                            {!provider.isConfigured && (
+                              <Chip
+                                size="small"
+                                color="warning"
+                                label="not set up"
+                              />
+                            )}
+                          </Box>
+                          <Typography
+                            sx={{ fontSize: 12, color: "text.secondary" }}
+                          >
+                            {provider.detail}
+                          </Typography>
                         </Box>
-                        <Typography
-                          sx={{ fontSize: 12, color: "text.secondary" }}
-                        >
-                          {provider.detail}
-                        </Typography>
-                      </Box>
-                    }
-                    sx={{ alignItems: "flex-start", mb: 1 }}
-                  />
-                ))}
-              </RadioGroup>
-              {selected !== "all" && selectedInfo?.isConfigured && (
-                <Box sx={{ mt: 1, mb: 1.5 }}>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    label="Model for this task"
-                    placeholder={`Default for this task (${
-                      status?.usedModels?.[selected] ??
-                      providers.find((p) => p.id === selectedInfo.id)
-                        ?.defaultModel ??
-                      "its usual model"
-                    })`}
-                    value={modelDraft}
-                    helperText={`Empty uses the default for this task${
-                      selectedInfo.id === "claude"
-                        ? " (Haiku for small tasks, Sonnet for the rest)"
-                        : ""
-                    }. Applied when you leave the field or press Enter.`}
-                    onChange={(event) => setModelDraft(event.target.value)}
-                    onBlur={() => {
-                      if (modelDraft.trim() !== savedModel) {
-                        void applyModel(selected, modelDraft);
                       }
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter") {
-                        event.preventDefault();
+                      sx={{ alignItems: "flex-start", mb: 1 }}
+                    />
+                  ))}
+                </RadioGroup>
+                {selected !== "all" && selectedInfo?.isConfigured && (
+                  <Box sx={{ mt: 1, mb: 1.5 }}>
+                    <TextField
+                      fullWidth
+                      size="small"
+                      label="Model for this task"
+                      placeholder={`Default for this task (${
+                        status?.usedModels?.[selected] ??
+                        providers.find((p) => p.id === selectedInfo.id)
+                          ?.defaultModel ??
+                        "its usual model"
+                      })`}
+                      value={modelDraft}
+                      helperText={`Empty uses the default for this task${
+                        selectedInfo.id === "claude"
+                          ? " (Haiku for small tasks, Sonnet for the rest)"
+                          : ""
+                      }. Applied when you leave the field or press Enter.`}
+                      onChange={(event) => setModelDraft(event.target.value)}
+                      onBlur={() => {
                         if (modelDraft.trim() !== savedModel) {
                           void applyModel(selected, modelDraft);
                         }
-                      }
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") {
+                          event.preventDefault();
+                          if (modelDraft.trim() !== savedModel) {
+                            void applyModel(selected, modelDraft);
+                          }
+                        }
+                      }}
+                    />
+                    {savedModel && (
+                      <Button
+                        size="small"
+                        sx={{ mt: 0.5 }}
+                        onClick={() => void applyModel(selected, "")}
+                      >
+                        Use the default model
+                      </Button>
+                    )}
+                  </Box>
+                )}
+                {selected !== "all" && selectedInfo && (
+                  <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
+                    {destinationText(selected, status, selectedInfo.id)}
+                  </Typography>
+                )}
+                {selectedInfo?.warning && (
+                  <Typography
+                    sx={{ fontSize: 12.5, color: "var(--wrt)", mt: 0.5 }}
+                  >
+                    {selectedInfo.warning}
+                  </Typography>
+                )}
+                {providers.some((provider) => !provider.isConfigured) && (
+                  <Button
+                    size="small"
+                    sx={{ mt: 1 }}
+                    onClick={() => setSelected("setup")}
+                  >
+                    How to set up a provider
+                  </Button>
+                )}
+              </Box>
+            )}
+            {status && selected === "setup" && (
+              <Box role="group" aria-label="Providers">
+                <Typography sx={{ fontWeight: 700, fontSize: 15, mb: 1 }}>
+                  Providers
+                </Typography>
+                {providers.map((provider) => (
+                  <Box
+                    key={provider.id}
+                    sx={{
+                      display: "flex",
+                      gap: 1,
+                      alignItems: "center",
+                      mb: 1,
                     }}
-                  />
-                  {savedModel && (
-                    <Button
+                  >
+                    <span>{provider.label}</span>
+                    <Chip
                       size="small"
-                      sx={{ mt: 0.5 }}
-                      onClick={() => void applyModel(selected, "")}
-                    >
-                      Use the default model
-                    </Button>
-                  )}
-                </Box>
-              )}
-              {selected !== "all" && selectedInfo && (
-                <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
-                  {destinationText(selected, status, selectedInfo.id)}
-                </Typography>
-              )}
-              {selectedInfo?.warning && (
-                <Typography
-                  sx={{ fontSize: 12.5, color: "var(--wrt)", mt: 0.5 }}
-                >
-                  {selectedInfo.warning}
-                </Typography>
-              )}
-              {providers.some((provider) => !provider.isConfigured) && (
-                <Button
-                  size="small"
-                  sx={{ mt: 1 }}
-                  onClick={() => setSelected("setup")}
-                >
-                  How to set up a provider
-                </Button>
-              )}
-            </Box>
-          )}
-          {status && selected === "setup" && (
-            <Box role="group" aria-label="Providers">
-              <Typography sx={{ fontWeight: 700, fontSize: 15, mb: 1 }}>
-                Providers
-              </Typography>
-              {providers.map((provider) => (
-                <Box
-                  key={provider.id}
-                  sx={{ display: "flex", gap: 1, alignItems: "center", mb: 1 }}
-                >
-                  <span>{provider.label}</span>
-                  <Chip
-                    size="small"
-                    label={provider.isOnline ? "online" : "offline"}
-                    color={provider.isOnline ? "default" : "success"}
-                  />
-                  <Chip
-                    size="small"
-                    color={provider.isConfigured ? "success" : "warning"}
-                    variant="outlined"
-                    label={provider.isConfigured ? "set up" : "not set up"}
-                  />
-                </Box>
-              ))}
-            </Box>
-          )}
-        </Box>
+                      label={provider.isOnline ? "online" : "offline"}
+                      color={provider.isOnline ? "default" : "success"}
+                    />
+                    <Chip
+                      size="small"
+                      color={provider.isConfigured ? "success" : "warning"}
+                      variant="outlined"
+                      label={provider.isConfigured ? "set up" : "not set up"}
+                    />
+                  </Box>
+                ))}
+              </Box>
+            )}
+          </Box>
+        )}
       </Box>
       <Box
         sx={{
@@ -657,9 +677,11 @@ function AiSettingsDialog({
         <Typography
           sx={{ flex: 1, fontSize: 12, color: WORKSPACE_COLORS.muted }}
         >
-          {isBrowserMode()
-            ? "A provider choice applies at once. Keys and models are kept when you press Save, and stay in this browser."
-            : "Changes apply immediately. Keys stay in the .env file on this computer."}
+          {isLanguage
+            ? "Changes apply immediately and are saved with your CV data."
+            : isBrowserMode()
+              ? "A provider choice applies at once. Keys and models are kept when you press Save, and stay in this browser."
+              : "Changes apply immediately. Keys stay in the .env file on this computer."}
         </Typography>
         <Button variant="contained" onClick={onClose}>
           Close

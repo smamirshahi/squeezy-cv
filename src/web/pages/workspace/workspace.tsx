@@ -38,6 +38,7 @@ import {
   jobsSelector,
   templatesSelector,
 } from "@store/jobs/jobs-slice";
+import { useDocumentLanguage } from "@hooks/use-document-language";
 import { JobDetailsPage } from "@pages/workspace/job-details-page";
 import { ApplicationsPage } from "@pages/applications-page/applications-page";
 import { ApplicationView } from "@pages/applications-page/application-view";
@@ -117,6 +118,7 @@ export function Workspace({ route }: { route: ShellRoute }): JSX.Element {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   useSyncStructure();
+  useDocumentLanguage();
   useSyncActiveJob();
   usePersistence();
   useFolderWatch();

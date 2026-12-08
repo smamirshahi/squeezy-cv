@@ -8,6 +8,7 @@ import { migrateCvFile } from "@shared/vault/migrate-vault";
 import { splitVariant } from "@shared/variant/template-job";
 import { createVariant } from "@shared/variant/variant-utils";
 import { readPdf } from "@e2e/read-pdf";
+import { skipTutorials } from "@e2e/fixtures";
 
 /** A4 in points, with a little tolerance for rounding */
 const A4_PT = { width: 595.28, height: 841.89 };
@@ -157,5 +158,20 @@ describe("browser mode (real Chromium, no server)", () => {
     expect(pdf.text.replaceAll(/\s+/g, " ")).toContain(
       "Frontend Developer | React Developer"
     );
+  });
+
+  it("keeps the template's writing language and prints in it (#501)", async () => {
+    const page = await seededPage();
+    await skipTutorials(page);
+    await page.goto(`${webUrl}/templates/${template.id}/design`);
+    await page.getByRole("combobox", { name: "Writing language" }).click();
+    await page.getByRole("option", { name: "English (US)" }).click();
+    await page.locator('html[lang="en-US"]').waitFor();
+    await page.keyboard.press("ControlOrMeta+s");
+    await page.getByText("Saved", { exact: true }).first().waitFor();
+
+    await page.goto(`${webUrl}/print/${job.id}`);
+    await page.waitForSelector("[data-cv-ready]");
+    expect(await page.locator("html").getAttribute("lang")).toBe("en-US");
   });
 });

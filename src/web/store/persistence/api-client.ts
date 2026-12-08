@@ -1,3 +1,4 @@
+import { WritingLanguage } from "@custom-types/styles-types";
 import { JobFields, JobFieldsSchema } from "@custom-types/job-fields-types";
 import { RestoreSummary } from "@shared/backup/full-backup";
 import { gateAiFetch } from "@store/persistence/send-gate";
@@ -257,7 +258,8 @@ export interface ApiClient {
   rewordText: (request: RewordRequest) => Promise<RewordResult>;
   suggestAtsWording: (
     terms: string[],
-    reworded: string[]
+    reworded: string[],
+    language?: WritingLanguage
   ) => Promise<AtsWordingResult>;
 
   /** Reads an advert once: what it asks for. Sends only the advert text to the chosen provider. Nothing is changed. */
@@ -494,11 +496,12 @@ export function createApiClient(
         await request(fetchImpl, "POST", "/api/ai/reword", body)
       );
     },
-    async suggestAtsWording(terms, reworded) {
+    async suggestAtsWording(terms, reworded, language) {
       return AtsWordingResultSchema.check(
         await request(fetchImpl, "POST", "/api/ai/ats-wording", {
           terms,
           reworded,
+          language,
         })
       );
     },

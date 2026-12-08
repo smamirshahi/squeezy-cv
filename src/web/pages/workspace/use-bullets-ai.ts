@@ -6,6 +6,7 @@ import { generatedBulletsChange } from "@shared/variant/variant-utils";
 import { sortBulletsByVariant } from "@shared/variant/render";
 import { batch } from "@store/history/history";
 import { createApiClient } from "@store/persistence/api-client";
+import { writingLanguageSelector } from "@store/cv-data/cv-data-slice";
 import { useAppDispatch, useAppSelector } from "@store/store-helper";
 import {
   activeJobSelector,
@@ -49,6 +50,7 @@ export function useBulletsAi(item: Item, leanOn: string[] = []) {
   const hiddenFields = choice?.hiddenFields ?? [];
   const hasGenerated = (choice?.generated?.length ?? 0) > 0;
   const analysis = useAppSelector(activeJobSelector).analysis;
+  const language = useAppSelector(writingLanguageSelector);
   let requirements: string[] = [];
   if (variant.tailor) {
     requirements = [
@@ -74,6 +76,7 @@ export function useBulletsAi(item: Item, leanOn: string[] = []) {
       const result = await api.generateBullets({
         itemId: item.id,
         mode,
+        language,
         requirements,
         current: mode === "make" ? undefined : currentTexts,
         focus: focusFor(mode, focus, leanOn),

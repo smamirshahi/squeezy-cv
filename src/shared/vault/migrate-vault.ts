@@ -265,10 +265,20 @@ export const dropSkillYears: VaultMigration = (raw) => {
   };
 };
 
+/**
+ * Version 3 to 4 (#501): an optional `defaultWritingLanguage`. Nothing to rewrite; an older
+ * file has no choice made, so the browser's language is followed.
+ */
+const addDefaultWritingLanguage: VaultMigration = (raw) => ({
+  ...raw,
+  vault: { ...(isRecord(raw.vault) ? raw.vault : {}), version: 4 },
+});
+
 /** Key N migrates the vault from version N to N+1. */
 const VAULT_MIGRATIONS: Record<number, VaultMigration> = {
   1: foldBulletsIntoDescriptions,
   2: (raw) => dropSkillYears(awardDatesToDays(raw) as Record<string, unknown>),
+  3: addDefaultWritingLanguage,
 };
 
 /** A legacy file is converted to this vault version first, then the chain brings it up to date */

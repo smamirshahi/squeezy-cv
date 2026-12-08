@@ -10,6 +10,7 @@ import {
 import { InfoOutlined } from "@components/ui/icons";
 import { DropdownDateType } from "@pages/editor-page/sections/editor-style-settings/dropdown-date-type";
 import { DropdownMargin } from "@pages/editor-page/sections/editor-style-settings/dropdown-margin";
+import { DropdownWritingLanguage } from "@pages/editor-page/sections/editor-style-settings/dropdown-writing-language";
 import { DropdownBulletPointIcon } from "@pages/editor-page/sections/editor-style-settings/dropdown-bullet-point-icon";
 import { GAP_PX } from "@custom-styles/custom-styles";
 import { WORKSPACE_COLORS } from "@pages/workspace/workspace-tokens";
@@ -18,7 +19,9 @@ import {
   setHasHeadingLine,
   setShouldShowIcons,
   setSectionSpacing,
+  setWritingLanguage,
   styleSelector,
+  writingLanguageSelector,
 } from "@store/cv-data/cv-data-slice";
 import { useAppDispatch, useAppSelector } from "@store/store-helper";
 
@@ -46,13 +49,23 @@ export function PageSettings(): JSX.Element {
   const dispatch = useAppDispatch();
   const { sectionSpacing, hasHeadingLine, shouldShowIcons } =
     useAppSelector(styleSelector);
+  const writingLanguage = useAppSelector(writingLanguageSelector);
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
       <Typography sx={{ fontSize: 12.5, color: WORKSPACE_COLORS.muted }}>
-        What is the same everywhere. Settings of one section (the header,
-        publications, skills ...) are in Sections.
+        These apply to the whole CV made with this template. Settings for one
+        section (header, publications, skills …) are in Sections.
       </Typography>
+      <DropdownWritingLanguage
+        label="Writing language"
+        value={writingLanguage}
+        onChange={(language) => {
+          if (language) {
+            dispatch(setWritingLanguage(language));
+          }
+        }}
+      />
       <DropdownMargin />
       <DropdownDateType />
       <DropdownBulletPointIcon />
