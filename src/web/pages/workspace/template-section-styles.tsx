@@ -7,6 +7,7 @@ import { ZoomFrame } from "@pages/workspace/canvas-zoom";
 import { WORKSPACE_COLORS } from "@pages/workspace/workspace-tokens";
 import { render } from "@shared/variant/render";
 import { resolveVariant } from "@shared/variant/template-job";
+import { jobTitlesOf } from "@shared/vault/job-titles";
 import { appSelector } from "@store/app/app-slice";
 import { styleSelector } from "@store/cv-data/cv-data-slice";
 import {
@@ -25,8 +26,15 @@ const SAMPLE_PAGES = 2;
 const MM_TO_PX = 96 / 25.4;
 const EMPTY_SECTIONS: string[] = [];
 
-/** A job that shows every item; only sections removed from the active job (bin) are left out */
-function sampleJob(templateId: string, hiddenSections: string[]): Job {
+/**
+ * A job that shows every item and every job title of the vault; only sections removed from the
+ * active job (bin) are left out
+ */
+function sampleJob(
+  templateId: string,
+  hiddenSections: string[],
+  headlines: string[]
+): Job {
   return {
     id: "sample",
     version: CURRENT_JOB_VERSION,
@@ -35,6 +43,7 @@ function sampleJob(templateId: string, hiddenSections: string[]): Job {
     createdAt: "2000-01-01",
     tone: "neutral",
     selection: {},
+    headlines,
     ...(hiddenSections.length > 0 ? { hiddenSections } : {}),
   };
 }
@@ -80,7 +89,10 @@ export function TemplateSample({
   const rendered = useMemo(
     () =>
       render(vault, {
-        ...resolveVariant(template, sampleJob(template.id, hiddenSections)),
+        ...resolveVariant(
+          template,
+          sampleJob(template.id, hiddenSections, jobTitlesOf(vault.profile))
+        ),
         layout: structure,
         style,
       }),

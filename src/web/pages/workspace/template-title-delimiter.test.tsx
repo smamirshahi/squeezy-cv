@@ -30,10 +30,13 @@ function setup(headlineOptions: string[]): AppStore {
 }
 
 const card = (): HTMLElement | null =>
-  screen.queryByRole("radiogroup", { name: "Between job titles" });
+  screen.queryByRole("group", { name: "Between job titles" });
 
-const choice = (name: RegExp): HTMLInputElement =>
-  screen.getByRole<HTMLInputElement>("radio", { name });
+const choice = (name: string): HTMLElement =>
+  screen.getByRole("button", { name });
+
+const isChosen = (name: string): boolean =>
+  choice(name).getAttribute("aria-pressed") === "true";
 
 describe("the sign between job titles (#630)", () => {
   it("is not offered with one title; blanks and repeats do not count", () => {
@@ -45,35 +48,26 @@ describe("the sign between job titles (#630)", () => {
     expect(screen.queryByText("Job titles")).toBeNull();
   });
 
-  it("shows every title of the vault with each sign", () => {
+  it("says where the titles show and are chosen, with no preview of its own", () => {
     setup(["Designer", "Writer"]);
-    const labels = screen
-      .getAllByRole("radio")
-      .map((radio) =>
-        (radio.closest("label")?.textContent ?? "").replaceAll(" ", " ")
-      );
-    expect(labels).toEqual([
-      "Bar |Software Developer | Designer | Writer",
-      "Dot ·Software Developer · Designer · Writer",
-      "Slash /Software Developer / Designer / Writer",
-      "Comma ,Software Developer, Designer, Writer",
-    ]);
     expect(
-      screen.getByText(/You decide later which titles suit each job/)
+      screen.getByText(/You decide later\s+which titles suit each job/)
     ).toBeTruthy();
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.queryByText(/Designer/)).toBeNull();
   });
 
   it("is a bar until the template says otherwise", () => {
     const store = setup(["Designer"]);
-    expect(choice(/^Bar/).checked).toBe(true);
-    fireEvent.click(choice(/^Dot/));
+    expect(isChosen("Bar |")).toBe(true);
+    fireEvent.click(choice("Dot ·"));
     expect(styleSelector(store.getState()).titleDelimiter).toBe("·");
-    expect(choice(/^Dot/).checked).toBe(true);
+    expect(isChosen("Dot ·")).toBe(true);
   });
 
   it("keeps the saved sign while there is only one title", () => {
     const store = setup(["Designer"]);
-    fireEvent.click(choice(/^Slash/));
+    fireEvent.click(choice("Slash /"));
     act(() => {
       store.dispatch(updateProfile({ headlineOptions: [] }));
     });
@@ -82,6 +76,6 @@ describe("the sign between job titles (#630)", () => {
     act(() => {
       store.dispatch(updateProfile({ headlineOptions: ["Designer"] }));
     });
-    expect(choice(/^Slash/).checked).toBe(true);
+    expect(isChosen("Slash /")).toBe(true);
   });
 });

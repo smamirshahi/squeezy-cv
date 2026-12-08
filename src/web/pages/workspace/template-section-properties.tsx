@@ -1,10 +1,7 @@
 import { ReactNode } from "react";
 import {
   Box,
-  FormControlLabel,
   MenuItem,
-  Radio,
-  RadioGroup,
   Switch,
   TextField,
   ToggleButton,
@@ -21,8 +18,6 @@ import { ENTRY_DETAILS, isDetailShown } from "@shared/style/entry-details";
 import {
   DEFAULT_TITLE_DELIMITER,
   MIN_TITLES_TO_CHOOSE,
-  TitleDelimiter,
-  jobTitleLine,
   jobTitlesOf,
 } from "@shared/vault/job-titles";
 import {
@@ -198,58 +193,30 @@ const TITLE_DELIMITER_OPTIONS = [
 ] as const;
 
 /**
- * The sign between job titles, each choice drawn with all the vault's titles so the difference
- * shows. Only offered when there is more than one title; the saved sign is kept while hidden.
+ * The sign between job titles; the sample CV next to it shows all the vault's titles with it.
+ * Only offered when there is more than one title; the saved sign is kept while hidden.
  */
 function JobTitlesCard(): JSX.Element | null {
   const dispatch = useAppDispatch();
-  const { titleDelimiter } = useAppSelector(styleSelector);
+  const { titleDelimiter = DEFAULT_TITLE_DELIMITER } =
+    useAppSelector(styleSelector);
   const { profile } = useAppSelector(vaultSelector);
-  const titles = jobTitlesOf(profile);
-
-  if (titles.length < MIN_TITLES_TO_CHOOSE) {
+  if (jobTitlesOf(profile).length < MIN_TITLES_TO_CHOOSE) {
     return null;
   }
 
   return (
     <PropertyCard title="Job titles">
       <Typography sx={{ fontSize: 12.5, color: WORKSPACE_COLORS.muted }}>
-        A preview with all the job titles in your vault. You decide later which
-        titles suit each job, and their order, in Apply.
+        The CV preview shows all the job titles in your vault. You decide later
+        which titles suit each job, and their order, in Apply.
       </Typography>
-      <RadioGroup
-        aria-label="Between job titles"
-        value={titleDelimiter ?? DEFAULT_TITLE_DELIMITER}
-        onChange={(event) =>
-          dispatch(setTitleDelimiter(event.target.value as TitleDelimiter))
-        }
-        sx={{ gap: 1 }}
-      >
-        {TITLE_DELIMITER_OPTIONS.map((option) => (
-          <FormControlLabel
-            key={option.value}
-            value={option.value}
-            control={<Radio size="small" sx={{ py: 0 }} />}
-            sx={{ alignItems: "flex-start", mr: 0 }}
-            label={
-              <Box sx={{ minWidth: 0 }}>
-                <Typography sx={{ fontWeight: 600, fontSize: 14 }}>
-                  {option.label}
-                </Typography>
-                <Typography
-                  sx={{
-                    fontSize: 12.5,
-                    color: WORKSPACE_COLORS.muted,
-                    overflowWrap: "anywhere",
-                  }}
-                >
-                  {jobTitleLine(profile, titles, option.value)}
-                </Typography>
-              </Box>
-            }
-          />
-        ))}
-      </RadioGroup>
+      <Choice
+        label="Between job titles"
+        value={titleDelimiter}
+        options={[...TITLE_DELIMITER_OPTIONS]}
+        onChange={(next) => dispatch(setTitleDelimiter(next))}
+      />
     </PropertyCard>
   );
 }
