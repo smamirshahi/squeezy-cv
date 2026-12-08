@@ -118,7 +118,7 @@ describe("template 1 to 2 (#477)", () => {
       version: number;
       style: Record<string, unknown>;
     };
-    expect(upgraded.version).toBe(3);
+    expect(upgraded.version).toBe(4);
     expect(upgraded.style).toMatchObject({
       citationStyle: "ieee",
       publicationLinks: "end",
@@ -128,6 +128,6 @@ describe("template 1 to 2 (#477)", () => {
       experienceOrder: "newest",
       educationOrder: "newest",
     });
-    expect(notice).toMatchObject({ fromFormat: 1, toFormat: 3 });
+    expect(notice).toMatchObject({ fromFormat: 1, toFormat: 4 });
   });
 });
