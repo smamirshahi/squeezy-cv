@@ -9,6 +9,17 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-08
+
+### Added
+
+- A CV can show several job titles under the name (#630), e.g. "Frontend developer | React developer": tick them in Apply (Header and links) and order them with the arrows. With none ticked, the main title shows, as before.
+- The template's header settings choose the sign between titles: `|` (default), `·`, `/` or `,`.
+
+### Changed
+
+- Saved formats: job 3 to 4 (one `headline` becomes the list `headlines`), template 2 to 3 (optional `style.titleDelimiter`) and application 2 to 3 (the same list on the frozen variant). Older files, backups and restore points are upgraded when read.
+
 ## [0.28.3] - 2026-12-07
 
 ### Changed
@@ -811,7 +822,8 @@ refer to GitHub issues.
 - Chat: streaming replies (#136) and compound requests (#135) are open.
 - Gemini and Groq have not been tried against the real services (#134).
 
-[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.28.3...HEAD
+[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.29.0...HEAD
+[0.29.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.28.3...v0.29.0
 [0.28.3]: https://github.com/smamirshahi/squeezy-cv/compare/v0.28.2...v0.28.3
 [0.28.2]: https://github.com/smamirshahi/squeezy-cv/compare/v0.28.1...v0.28.2
 [0.28.1]: https://github.com/smamirshahi/squeezy-cv/compare/v0.28.0...v0.28.1

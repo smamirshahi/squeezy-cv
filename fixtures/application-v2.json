@@ -1,0 +1,154 @@
+{
+  "id": "2026-12-01-example-frontend-abc",
+  "version": 2,
+  "company": "Example Ltd",
+  "role": "Frontend Developer",
+  "appliedAt": "2026-12-01",
+  "status": "applied",
+  "history": [
+    {
+      "status": "applied",
+      "at": "2026-12-01"
+    }
+  ],
+  "submitted": {
+    "document": {
+      "tone": "neutral",
+      "pageLimit": 2,
+      "style": {
+        "shouldShowFullContactLinks": true,
+        "ratingIcon": "star",
+        "dateFormat": "MMM/YYYY",
+        "paperMargin": "narrow",
+        "typography": {
+          "headingLg": {
+            "fontSize": "18pt",
+            "fontWeight": "700",
+            "color": "#222222"
+          },
+          "headingMd": {
+            "fontSize": "13pt",
+            "fontWeight": "700",
+            "color": "#333333"
+          },
+          "headingSm": {
+            "fontSize": "11pt",
+            "fontWeight": "700",
+            "color": "#222222"
+          },
+          "bodyLg": {
+            "fontSize": "13pt",
+            "fontWeight": "400",
+            "color": "#444444"
+          },
+          "bodyMd": {
+            "fontSize": "10pt",
+            "fontWeight": "400",
+            "color": "#555555"
+          },
+          "bodySm": {
+            "fontSize": "9pt",
+            "fontWeight": "400",
+            "color": "#777777"
+          },
+          "bulletText": {
+            "fontSize": "9pt",
+            "fontWeight": "400",
+            "color": "#333333"
+          },
+          "icon": {
+            "fontSize": "20pt",
+            "fontWeight": "400",
+            "color": "#1976d2"
+          }
+        },
+        "bulletPointIcon": "disc"
+      },
+      "columns": {
+        "fullWidth": [
+          {
+            "kind": "personalInfo",
+            "id": "personalInfo",
+            "profile": {
+              "fullName": "Jane Doe",
+              "headline": "Frontend developer"
+            }
+          }
+        ],
+        "left": [],
+        "right": []
+      }
+    },
+    "variant": {
+      "id": "old-job",
+      "version": 1,
+      "name": "Old job",
+      "tone": "neutral",
+      "pageLimit": 2,
+      "layout": {
+        "fullWidth": [
+          "personalInfo"
+        ],
+        "left": [],
+        "right": []
+      },
+      "selection": {},
+      "style": {
+        "shouldShowFullContactLinks": true,
+        "ratingIcon": "star",
+        "dateFormat": "MMM/YYYY",
+        "paperMargin": "narrow",
+        "typography": {
+          "headingLg": {
+            "fontSize": "18pt",
+            "fontWeight": "700",
+            "color": "#222222"
+          },
+          "headingMd": {
+            "fontSize": "13pt",
+            "fontWeight": "700",
+            "color": "#333333"
+          },
+          "headingSm": {
+            "fontSize": "11pt",
+            "fontWeight": "700",
+            "color": "#222222"
+          },
+          "bodyLg": {
+            "fontSize": "13pt",
+            "fontWeight": "400",
+            "color": "#444444"
+          },
+          "bodyMd": {
+            "fontSize": "10pt",
+            "fontWeight": "400",
+            "color": "#555555"
+          },
+          "bodySm": {
+            "fontSize": "9pt",
+            "fontWeight": "400",
+            "color": "#777777"
+          },
+          "bulletText": {
+            "fontSize": "9pt",
+            "fontWeight": "400",
+            "color": "#333333"
+          },
+          "icon": {
+            "fontSize": "20pt",
+            "fontWeight": "400",
+            "color": "#1976d2"
+          }
+        },
+        "bulletPointIcon": "disc"
+      },
+      "headline": "Frontend developer"
+    }
+  },
+  "meta": {
+    "appVersion": "0.28.3",
+    "formatVersion": 2,
+    "exportedAt": "2026-12-01T10:00:00.000Z",
+    "kind": "application"
+  }
+}

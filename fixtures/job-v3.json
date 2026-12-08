@@ -1,0 +1,16 @@
+{
+  "id": "old-job",
+  "version": 3,
+  "name": "Frontend Developer · Example Ltd",
+  "templateId": "old-template",
+  "createdAt": "2026-12-01",
+  "tone": "neutral",
+  "selection": {},
+  "headline": "Frontend developer",
+  "meta": {
+    "appVersion": "0.28.3",
+    "formatVersion": 3,
+    "exportedAt": "2026-12-01T10:00:00.000Z",
+    "kind": "job"
+  }
+}

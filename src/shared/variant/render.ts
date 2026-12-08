@@ -1,3 +1,4 @@
+import { jobTitleLine } from "@shared/vault/job-titles";
 import { Side } from "@custom-types/styles-types";
 import {
   Emphasis,
@@ -276,8 +277,13 @@ export function render(vault: Vault, variant: Variant): RenderedDocument {
 
   function renderPart(id: string): RenderedPart[] {
     if (id === "personalInfo") {
-      const profile = variant.headline?.trim()
-        ? { ...vault.profile, headline: variant.headline }
+      const line = jobTitleLine(
+        vault.profile,
+        variant.headlines,
+        variant.style.titleDelimiter
+      );
+      const profile = line
+        ? { ...vault.profile, headline: line }
         : vault.profile;
       return [
         {

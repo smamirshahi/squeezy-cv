@@ -15,6 +15,7 @@ import { DropdownCitationStyle } from "@pages/editor-page/sections/editor-style-
 import { DropdownSkillIcon } from "@pages/editor-page/sections/editor-style-settings/dropdown-skill-icon";
 import { WORKSPACE_COLORS } from "@pages/workspace/workspace-tokens";
 import { ENTRY_DETAILS, isDetailShown } from "@shared/style/entry-details";
+import { DEFAULT_TITLE_DELIMITER } from "@shared/vault/job-titles";
 import {
   DEFAULT_MAX_AUTHORS,
   DEFAULT_PUBLICATION_LINKS,
@@ -42,6 +43,7 @@ import {
   setShouldShowReferenceContacts,
   setRightToWorkPosition,
   setShouldShowRightToWork,
+  setTitleDelimiter,
   styleSelector,
 } from "@store/cv-data/cv-data-slice";
 import { useAppDispatch, useAppSelector } from "@store/store-helper";
@@ -176,6 +178,13 @@ function Note({ children }: { children: ReactNode }): JSX.Element {
   );
 }
 
+const TITLE_DELIMITER_OPTIONS = [
+  { value: "|", label: "Bar |" },
+  { value: "·", label: "Dot ·" },
+  { value: "/", label: "Slash /" },
+  { value: ",", label: "Comma ," },
+] as const;
+
 const PER_JOB_NOTE =
   "Which entries show is decided per job, in Apply › Template & content.";
 
@@ -226,6 +235,18 @@ function PersonalInfoProperties(): JSX.Element {
             onChange={(next) => dispatch(setRightToWorkPosition(next))}
           />
         )}
+      </PropertyCard>
+      <PropertyCard title="Job titles">
+        <Choice
+          label="Between job titles"
+          value={style.titleDelimiter ?? DEFAULT_TITLE_DELIMITER}
+          options={[...TITLE_DELIMITER_OPTIONS]}
+          onChange={(next) => dispatch(setTitleDelimiter(next))}
+        />
+        <Typography sx={{ fontSize: 12.5, color: WORKSPACE_COLORS.muted }}>
+          Used when a CV shows more than one title. The titles are picked per
+          CV, in Apply.
+        </Typography>
       </PropertyCard>
       <Note>
         Most UK CVs leave out nationality, marital status and gender. Turn them
