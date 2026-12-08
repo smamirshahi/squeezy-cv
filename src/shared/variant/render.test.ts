@@ -579,10 +579,10 @@ describe("job title", () => {
   it("uses the vault's job title unless the job picked another", () => {
     const variant = createDefaultVariant(file, "title");
     expect(headlineOf(variant)).toBe(vault.profile.headline);
-    expect(headlineOf({ ...variant, headline: "Frontend Engineer" })).toBe(
+    expect(headlineOf({ ...variant, headlines: ["Frontend Engineer"] })).toBe(
       "Frontend Engineer"
     );
-    expect(headlineOf({ ...variant, headline: "  " })).toBe(
+    expect(headlineOf({ ...variant, headlines: ["  "] })).toBe(
       vault.profile.headline
     );
     // the vault itself is not changed
