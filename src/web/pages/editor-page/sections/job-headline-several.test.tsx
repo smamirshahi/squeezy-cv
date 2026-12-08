@@ -11,7 +11,11 @@ import {
 import { Provider } from "react-redux";
 import { JobHeadline } from "@pages/editor-page/sections/job-headline";
 import { sampleStore, stubAiServer } from "@pages/workspace/ai-test-helpers";
-import { activeVariantSelector, setJobHeadlines } from "@store/jobs/jobs-slice";
+import {
+  activeVariantSelector,
+  setJobHeadlines,
+  setTitleScores,
+} from "@store/jobs/jobs-slice";
 import { setVault, vaultSelector } from "@store/vault/vault-slice";
 import { AppStore } from "@store/store-helper";
 
