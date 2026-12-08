@@ -8,24 +8,12 @@ import {
   removeUnreadable,
   saveToServer,
 } from "@store/persistence/persistence-actions";
-import { isDirty, toSavedState } from "@store/persistence/persistence-logic";
-import { savableOf } from "@store/jobs/jobs-slice";
+import { selectHasUnsavedChanges } from "@store/persistence/unsaved-selector";
 import { AppDispatch, RootState, useAppSelector } from "@store/store-helper";
 
 /** True if the editor holds changes that are not saved on the server */
 export function useHasUnsavedChanges(): boolean {
-  const vault = useAppSelector((s) => s.vault);
-  const metaData = useAppSelector((s) => s.cvData.metaData);
-  const style = useAppSelector((s) => s.cvData.style);
-  const jobsState = useAppSelector((s) => s.jobs);
-  const saved = useAppSelector((s) => s.persistence.saved);
-  return useMemo(() => {
-    const { templates, jobs } = savableOf(jobsState);
-    return isDirty(
-      saved,
-      toSavedState(vault, metaData, style, templates, jobs)
-    );
-  }, [vault, metaData, style, jobsState, saved]);
+  return useAppSelector(selectHasUnsavedChanges);
 }
 
 interface SaveActions {
