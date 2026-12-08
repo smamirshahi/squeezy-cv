@@ -35,8 +35,7 @@ jobs:
       - run: pnpm lint:check
       - run: pnpm format-check
       - run: pnpm knip
-      # TESTS PAUSED: only UI changes for now. Re-enable once the UI work is done.
-      # - run: pnpm test
+      - run: pnpm test
       # Real browser: the PDF and the editor end to end (see src/e2e)
       - uses: actions/cache@v6
         with:
