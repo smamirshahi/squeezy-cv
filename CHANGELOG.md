@@ -14,7 +14,7 @@ How to release: see "Versioning" in `CLAUDE.md`.
 ### Added
 
 - A CV can show several job titles under the name (#630), e.g. "Frontend developer | React developer": tick them in Apply (Header and links) and order them with the arrows. With none ticked, the main title shows, as before.
-- The template's header settings choose the sign between titles: `|` (default), `·`, `/` or `,`.
+- The template's header settings choose the sign between titles: `|` (default), `·`, `/` or `,`. The choice appears once the vault has two or more job titles, and shows each sign with all of them.
 
 ### Changed
 
