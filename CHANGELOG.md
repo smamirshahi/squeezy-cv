@@ -20,6 +20,7 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 - Saved formats: template 3 to 4 (optional `style.writingLanguage`; without one a template is British English, as before). Older files, backups and restore points are upgraded when read.
 - PDFs from the server version are tagged PDFs, so they say their language and structure.
+- Clearer note at the top of Templates, Design, Page: these settings apply to the whole CV made with this template.
 
 ## [0.29.0] - 2026-12-08
 

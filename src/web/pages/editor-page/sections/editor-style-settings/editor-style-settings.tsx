@@ -54,8 +54,8 @@ export function PageSettings(): JSX.Element {
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
       <Typography sx={{ fontSize: 12.5, color: WORKSPACE_COLORS.muted }}>
-        What is the same everywhere. Settings of one section (the header,
-        publications, skills ...) are in Sections.
+        These apply to the whole CV made with this template. Settings for one
+        section (header, publications, skills …) are in Sections.
       </Typography>
       <DropdownWritingLanguage
         label="Writing language"
