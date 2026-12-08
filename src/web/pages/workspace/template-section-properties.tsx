@@ -15,7 +15,11 @@ import { DropdownCitationStyle } from "@pages/editor-page/sections/editor-style-
 import { DropdownSkillIcon } from "@pages/editor-page/sections/editor-style-settings/dropdown-skill-icon";
 import { WORKSPACE_COLORS } from "@pages/workspace/workspace-tokens";
 import { ENTRY_DETAILS, isDetailShown } from "@shared/style/entry-details";
-import { DEFAULT_TITLE_DELIMITER } from "@shared/vault/job-titles";
+import {
+  DEFAULT_TITLE_DELIMITER,
+  MIN_TITLES_TO_CHOOSE,
+  jobTitlesOf,
+} from "@shared/vault/job-titles";
 import {
   DEFAULT_MAX_AUTHORS,
   DEFAULT_PUBLICATION_LINKS,
@@ -178,6 +182,9 @@ function Note({ children }: { children: ReactNode }): JSX.Element {
   );
 }
 
+const PER_JOB_NOTE =
+  "Which entries show is decided per job, in Apply › Template & content.";
+
 const TITLE_DELIMITER_OPTIONS = [
   { value: "|", label: "Bar |" },
   { value: "·", label: "Dot ·" },
@@ -185,8 +192,34 @@ const TITLE_DELIMITER_OPTIONS = [
   { value: ",", label: "Comma ," },
 ] as const;
 
-const PER_JOB_NOTE =
-  "Which entries show is decided per job, in Apply › Template & content.";
+/**
+ * The sign between job titles; the sample CV next to it shows all the vault's titles with it.
+ * Only offered when there is more than one title; the saved sign is kept while hidden.
+ */
+function JobTitlesCard(): JSX.Element | null {
+  const dispatch = useAppDispatch();
+  const { titleDelimiter = DEFAULT_TITLE_DELIMITER } =
+    useAppSelector(styleSelector);
+  const { profile } = useAppSelector(vaultSelector);
+  if (jobTitlesOf(profile).length < MIN_TITLES_TO_CHOOSE) {
+    return null;
+  }
+
+  return (
+    <PropertyCard title="Job titles">
+      <Typography sx={{ fontSize: 12.5, color: WORKSPACE_COLORS.muted }}>
+        The CV preview shows all the job titles in your vault. You decide later
+        which titles suit each job, and their order, in Apply.
+      </Typography>
+      <Choice
+        label="Between job titles"
+        value={titleDelimiter}
+        options={[...TITLE_DELIMITER_OPTIONS]}
+        onChange={(next) => dispatch(setTitleDelimiter(next))}
+      />
+    </PropertyCard>
+  );
+}
 
 function PersonalInfoProperties(): JSX.Element {
   const dispatch = useAppDispatch();
@@ -236,18 +269,7 @@ function PersonalInfoProperties(): JSX.Element {
           />
         )}
       </PropertyCard>
-      <PropertyCard title="Job titles">
-        <Choice
-          label="Between job titles"
-          value={style.titleDelimiter ?? DEFAULT_TITLE_DELIMITER}
-          options={[...TITLE_DELIMITER_OPTIONS]}
-          onChange={(next) => dispatch(setTitleDelimiter(next))}
-        />
-        <Typography sx={{ fontSize: 12.5, color: WORKSPACE_COLORS.muted }}>
-          Used when a CV shows more than one title. The titles are picked per
-          CV, in Apply.
-        </Typography>
-      </PropertyCard>
+      <JobTitlesCard />
       <Note>
         Most UK CVs leave out nationality, marital status and gender. Turn them
         on only if the job asks.
