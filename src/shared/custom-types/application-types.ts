@@ -22,7 +22,7 @@ import {
 } from "@custom-types/vault-types";
 
 /** The current version of the application format. Bump it together with a migration. */
-export const CURRENT_APPLICATION_VERSION = 2;
+export const CURRENT_APPLICATION_VERSION = 3;
 
 /** Application ids become folder names, so only these characters are allowed */
 export const APPLICATION_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;

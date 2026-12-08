@@ -69,7 +69,7 @@ describe("JobHeadline table", () => {
     ).toBeTruthy();
   });
 
-  it("shows the AI relevance with its reason and puts the best title first", () => {
+  it("shows the AI relevance with its reason and lists the unticked titles best first", () => {
     const store = setup();
     act(() => {
       store.dispatch(
@@ -87,8 +87,9 @@ describe("JobHeadline table", () => {
         })
       );
     });
-    expect(titles()[0]).toContain("Frontend developer");
-    expect(titles()[0]).toContain("Exact match");
+    expect(titles()[0]).toContain("Software Developer");
+    expect(titles()[1]).toContain("Frontend developer");
+    expect(titles()[1]).toContain("Exact match");
     expect(titles()[2]).toContain("Designer");
     expect(screen.getByText("Relevancy 92%")).toBeTruthy();
     expect(
@@ -96,20 +97,22 @@ describe("JobHeadline table", () => {
     ).toBeTruthy();
   });
 
-  it("picking a row sets the title this job shows; the vault's own title is the default", () => {
+  it("picking a row adds the title to this job; the vault's own title is the default", () => {
     const store = setup();
-    const headline = (): string | undefined =>
-      activeVariantSelector(store.getState()).headline;
-    expect(
-      screen.getByLabelText<HTMLInputElement>("Show Software Developer").checked
-    ).toBe(true);
+    const headlines = (): string[] | undefined =>
+      activeVariantSelector(store.getState()).headlines;
+    const isTicked = (title: string): boolean =>
+      screen.getByLabelText<HTMLInputElement>(`Show ${title}`).checked;
+    expect(isTicked("Software Developer")).toBe(true);
     fireEvent.click(screen.getByLabelText("Show Frontend developer"));
-    expect(headline()).toBe("Frontend developer");
-    expect(
-      screen.getByLabelText<HTMLInputElement>("Show Frontend developer").checked
-    ).toBe(true);
+    expect(headlines()).toEqual(["Software Developer", "Frontend developer"]);
+    expect(isTicked("Software Developer")).toBe(true);
+    expect(isTicked("Frontend developer")).toBe(true);
     fireEvent.click(screen.getByLabelText("Show Software Developer"));
-    expect(headline()).toBeUndefined();
+    expect(headlines()).toEqual(["Frontend developer"]);
+    fireEvent.click(screen.getByLabelText("Show Frontend developer"));
+    expect(headlines()).toBeUndefined();
+    expect(isTicked("Software Developer")).toBe(true);
   });
 
   it("is not shown when there is nothing to choose between", () => {

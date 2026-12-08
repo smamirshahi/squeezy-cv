@@ -16,6 +16,14 @@ const TOLERANCE_PT = 1.5;
 const file = migrateCvFile(sample);
 const variant = createVariant(file.vault, file.style, "short", "Short");
 const { template, job } = splitVariant(variant, "tpl-short", "2026-11-07");
+const twoTitles = splitVariant(
+  {
+    ...createVariant(file.vault, file.style, "titles", "Titles"),
+    headlines: ["Frontend Developer", "React Developer"],
+  },
+  "tpl-titles",
+  "2026-11-07"
+);
 const application = createApplication(
   { company: "Acme", role: "Developer" },
   file.vault,
@@ -33,6 +41,16 @@ const RECORDS: Record<string, unknown> = {
     template.version
   ),
   [`jobs/${job.id}.json`]: withExportMeta(job, "job", job.version),
+  [`templates/${twoTitles.template.id}.json`]: withExportMeta(
+    twoTitles.template,
+    "template",
+    twoTitles.template.version
+  ),
+  [`jobs/${twoTitles.job.id}.json`]: withExportMeta(
+    twoTitles.job,
+    "job",
+    twoTitles.job.version
+  ),
   [`applications/${application.id}/application.json`]: withExportMeta(
     application,
     "application",
@@ -125,6 +143,19 @@ describe("browser mode (real Chromium, no server)", () => {
     expect(sent.text).toContain(file.vault.profile.fullName);
     expect(Math.abs(sent.pageSize.height - A4_PT.height)).toBeLessThan(
       TOLERANCE_PT
+    );
+  });
+
+  it("prints several job titles with a bar between them (#630)", async () => {
+    const page = await seededPage();
+    await page.goto(`${webUrl}/print/${twoTitles.job.id}`);
+    await page.waitForSelector("[data-cv-ready]");
+
+    const pdf = await readPdf(
+      await page.pdf({ preferCSSPageSize: true, printBackground: true })
+    );
+    expect(pdf.text.replaceAll(/\s+/g, " ")).toContain(
+      "Frontend Developer | React Developer"
     );
   });
 });

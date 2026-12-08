@@ -75,6 +75,31 @@ const JOB_V2_TO_V3: MigrationStep = {
   toVersion: 3,
   migrate: (json) => ({ ...json }),
 };
+/** The one job title of an old job or variant (`headline`) becomes the list `headlines` (#630) */
+function withTitleList(json: Record<string, unknown>): Record<string, unknown> {
+  const { headline, ...rest } = json;
+  return typeof headline === "string" && headline.trim() !== ""
+    ? { ...rest, headlines: [headline] }
+    : rest;
+}
+
+/** Job 3 to 4 (#630): a job can show several titles */
+const JOB_V3_TO_V4: MigrationStep = {
+  kind: "job",
+  fromVersion: 3,
+  toVersion: 4,
+  migrate: withTitleList,
+};
+/**
+ * Template 2 to 3 (#630): an optional `style.titleDelimiter`. Nothing to rewrite; a missing
+ * value means "|".
+ */
+const TEMPLATE_V2_TO_V3: MigrationStep = {
+  kind: "template",
+  fromVersion: 2,
+  toVersion: 3,
+  migrate: (json) => ({ ...json }),
+};
 const APPLICATION_V1_TO_V2: MigrationStep = {
   kind: "application",
   fromVersion: 1,
@@ -83,15 +108,43 @@ const APPLICATION_V1_TO_V2: MigrationStep = {
 };
 
 /**
+ * Application 2 to 3 (#630): the frozen variant gets the title list too, so a copy made from it
+ * keeps its title. The drawn document already holds the finished line and is not touched.
+ */
+const APPLICATION_V2_TO_V3: MigrationStep = {
+  kind: "application",
+  fromVersion: 2,
+  toVersion: 3,
+  migrate: (json) => {
+    const { submitted } = json;
+    return isPlainObject(submitted) && isPlainObject(submitted.variant)
+      ? {
+          ...json,
+          submitted: {
+            ...submitted,
+            variant: withTitleList(submitted.variant),
+          },
+        }
+      : { ...json };
+  },
+};
+
+/**
  * The single place where the migration chains of the simple file kinds are registered. Every chain starts
  * empty at version 1. `migration-guard.test.ts` fails when `current` has no step from the version before.
  */
 export const MIGRATION_CHAINS: Record<ChainKind, Chain> = {
-  job: { current: CURRENT_JOB_VERSION, steps: [JOB_V1_TO_V2, JOB_V2_TO_V3] },
-  template: { current: CURRENT_TEMPLATE_VERSION, steps: [TEMPLATE_V1_TO_V2] },
+  job: {
+    current: CURRENT_JOB_VERSION,
+    steps: [JOB_V1_TO_V2, JOB_V2_TO_V3, JOB_V3_TO_V4],
+  },
+  template: {
+    current: CURRENT_TEMPLATE_VERSION,
+    steps: [TEMPLATE_V1_TO_V2, TEMPLATE_V2_TO_V3],
+  },
   application: {
     current: CURRENT_APPLICATION_VERSION,
-    steps: [APPLICATION_V1_TO_V2],
+    steps: [APPLICATION_V1_TO_V2, APPLICATION_V2_TO_V3],
   },
   candidate: { current: CURRENT_CANDIDATE_VERSION, steps: [] },
 };

@@ -3,6 +3,7 @@ import { nanoid } from "@reduxjs/toolkit";
 import { useStore } from "react-redux";
 import { Job } from "@custom-types/job-types";
 import { Template } from "@custom-types/template-types";
+import { upgradeFile } from "@shared/migration/migration-chains";
 import { migrateCvFile } from "@shared/vault/migrate-vault";
 import { savableOf } from "@store/jobs/jobs-slice";
 import { loadCvFileIntoStore } from "@store/persistence/persistence-actions";
@@ -109,12 +110,13 @@ export function useRestorePoints(isOpen: boolean): RestorePointActions {
     async (point: RestorePoint): Promise<void> => {
       await capture("Before going back", "before-restore");
       const file = migrateCvFile(JSON.parse(point.state.vault));
+      // A point taken by an older version holds older formats
       loadCvFileIntoStore(dispatch, file, {
         templates: Object.values(point.state.templates).map(
-          (text) => JSON.parse(text) as Template
+          (text) => upgradeFile(JSON.parse(text), "template").file as Template
         ),
         jobs: Object.values(point.state.jobs).map(
-          (text) => JSON.parse(text) as Job
+          (text) => upgradeFile(JSON.parse(text), "job").file as Job
         ),
       });
     },

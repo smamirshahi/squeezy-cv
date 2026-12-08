@@ -1,3 +1,4 @@
+import { jobTitleLine } from "@shared/vault/job-titles";
 import { isGeneralCv } from "@custom-types/job-types";
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import {
@@ -156,7 +157,11 @@ export function useAts(): AtsState {
       scoreAts({
         document: render(vault, variant),
         profile: vault.profile,
-        headline: variant.headline ?? vault.profile.headline,
+        headline: jobTitleLine(
+          vault.profile,
+          variant.headlines,
+          variant.style.titleDelimiter
+        ),
         pageCount: fit.pageCount,
         pageLimit: variant.pageLimit,
         linesOver: fit.linesOver,

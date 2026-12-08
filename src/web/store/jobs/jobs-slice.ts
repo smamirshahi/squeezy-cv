@@ -605,16 +605,19 @@ const jobsSlice = createSlice({
       });
     },
 
-    /** The job title one job shows; undefined goes back to the vault's Job Title */
-    setJobHeadline(
+    /** The job titles one job shows, in order; undefined goes back to the vault's Job Title */
+    setJobHeadlines(
       state,
-      action: PayloadAction<{ jobId: string; headline: string | undefined }>
+      action: PayloadAction<{ jobId: string; headlines: string[] | undefined }>
     ) {
       editJob(state, action.payload.jobId, (job) => {
-        if (action.payload.headline === undefined) {
-          delete job.headline;
+        if (
+          action.payload.headlines === undefined ||
+          action.payload.headlines.length === 0
+        ) {
+          delete job.headlines;
         } else {
-          job.headline = action.payload.headline;
+          job.headlines = action.payload.headlines;
         }
       });
     },
@@ -873,7 +876,7 @@ export const {
   setSectionShown,
   setLinkOrder,
   setLinkShown,
-  setJobHeadline,
+  setJobHeadlines,
   setTitleScores,
   setPageLimit,
   setSkillStyle,

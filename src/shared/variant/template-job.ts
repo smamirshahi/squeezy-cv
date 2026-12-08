@@ -26,7 +26,7 @@ const TEMPLATE_KEYS = [
 const JOB_OPTIONAL_KEYS = [
   "pageLimit",
   "hiddenSections",
-  "headline",
+  "headlines",
   "linkOrder",
   "hiddenLinks",
   "tuning",

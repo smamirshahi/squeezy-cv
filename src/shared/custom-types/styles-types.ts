@@ -111,6 +111,14 @@ export const StyleSchema = Object({
   /** Where the right-to-work line goes: under the name ("header", default) or at the bottom, under "Additional information" */
   rightToWorkPosition: Union(Literal("header"), Literal("bottom")).optional(),
 
+  /** What goes between several job titles under the name; missing = "|" */
+  titleDelimiter: Union(
+    Literal("|"),
+    Literal("·"),
+    Literal("/"),
+    Literal(",")
+  ).optional(),
+
   /** Whether the small icons (link, date, location, email, phone ...) show before details; missing = shown */
   shouldShowIcons: Boolean.optional(),
 

@@ -22,7 +22,7 @@ import {
 export const JOB_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 
 /** The current version of the job format. Bump it together with a migration. */
-export const CURRENT_JOB_VERSION = 3;
+export const CURRENT_JOB_VERSION = 4;
 
 /** The page limit of a job that has none of its own */
 export const DEFAULT_PAGE_LIMIT = 1;
@@ -122,8 +122,8 @@ export const JobSchema = Object({
   /** Ids of vault sections this job leaves out of the CV. Missing = every section is shown. */
   hiddenSections: Array(String).optional(),
 
-  /** The job title this job shows (one of the vault's Job Title and options). Missing = the vault's Job Title. */
-  headline: String.optional(),
+  /** The job titles this job shows under the name, in this order. Missing = the vault's Job Title. */
+  headlines: Array(String).optional(),
 
   /** How well each job title fits this job (0-100, from "Score job titles"), by the title's text */
   titleScores: Record(

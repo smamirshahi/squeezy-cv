@@ -22,7 +22,7 @@ import {
   setPageLimit,
   setSectionShown,
   setLinkOrder,
-  setJobHeadline,
+  setJobHeadlines,
   setSkillStyle,
   setTitleScores,
   setTuning,
@@ -593,22 +593,22 @@ describe("setLinkOrder", () => {
   });
 });
 
-describe("setJobHeadline", () => {
+describe("setJobHeadlines", () => {
   it("sets and clears the job title of one job only", () => {
     const base = withTwo();
     const set = jobsReducer(
       base,
-      setJobHeadline({ jobId: "second", headline: "Frontend Engineer" })
+      setJobHeadlines({ jobId: "second", headlines: ["Frontend Engineer"] })
     );
-    expect(set.jobs.find((j) => j.id === "second")?.headline).toBe(
-      "Frontend Engineer"
-    );
+    expect(set.jobs.find((j) => j.id === "second")?.headlines).toEqual([
+      "Frontend Engineer",
+    ]);
     expect(set.jobs[0]).toBe(base.jobs[0]);
     const cleared = jobsReducer(
       set,
-      setJobHeadline({ jobId: "second", headline: undefined })
+      setJobHeadlines({ jobId: "second", headlines: undefined })
     );
-    expect(cleared.jobs.find((j) => j.id === "second")?.headline).toBe(
+    expect(cleared.jobs.find((j) => j.id === "second")?.headlines).toBe(
       undefined
     );
   });
