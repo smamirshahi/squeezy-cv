@@ -27,7 +27,8 @@ interface BackupApplication {
 
 /**
  * Everything the app stores, in one JSON file: the vault, templates, jobs, candidates and
- * applications (with their PDFs). It never holds settings or AI keys.
+ * applications (with their PDFs). The writing-language default is in the vault, so it is
+ * included; AI keys and browser preferences never are.
  */
 export interface FullBackup {
   vault?: CvFile;

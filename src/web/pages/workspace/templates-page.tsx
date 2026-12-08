@@ -67,6 +67,7 @@ import {
   renameTemplate,
   templatesSelector,
 } from "@store/jobs/jobs-slice";
+import { defaultWritingLanguageSelector } from "@store/vault/vault-slice";
 import { sectionsSelector } from "@store/vault/vault-slice";
 import { PREMADE_TEMPLATES } from "@shared/vault/premade-templates";
 import { nanoid } from "@reduxjs/toolkit";
@@ -409,6 +410,7 @@ export function TemplatesPage(): JSX.Element {
   const jobs = isJobPlaceholder ? [] : allJobs;
   const activeJob = useAppSelector(activeJobSelector);
   const vaultSections = useAppSelector(sectionsSelector);
+  const defaultLanguage = useAppSelector(defaultWritingLanguageSelector);
   const [form, setForm] = useState<InlineForm>(null);
   const [draftName, setDraftName] = useState<string>("");
   const [draftSubtitle, setDraftSubtitle] = useState<string>("");
@@ -501,6 +503,7 @@ export function TemplatesPage(): JSX.Element {
           id,
           name: draftName.trim() || nextTemplateName(templates),
           subtitle: draftSubtitle.trim() || defaultSubtitle,
+          writingLanguage: defaultLanguage,
         })
       );
       setPickedId(id);
@@ -530,6 +533,7 @@ export function TemplatesPage(): JSX.Element {
         subtitle: premade.description,
         layout: premade.buildLayout(vaultSections),
         colors: premade.colors,
+        writingLanguage: defaultLanguage,
       })
     );
     setPickedId(id);

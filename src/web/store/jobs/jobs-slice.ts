@@ -38,7 +38,6 @@ import {
 import { clampFitLimits } from "@shared/layout/fit";
 import { createDefaultVault } from "@shared/vault/default-vault";
 import { initialState as initialStyleState } from "@store/cv-data/cv-data-slice";
-import { readDefaultWritingLanguage } from "@store/persistence/writing-language-preference";
 
 /** Longest id of a template made for a job */
 const MAX_TEMPLATE_ID_LENGTH = 64;
@@ -327,17 +326,10 @@ const jobsSlice = createSlice({
         sourceId?: string;
         layout?: VariantLayout;
         colors?: { text: string; secondary: string; accent?: string };
+        /** The default from Settings for a new template; leave out to keep the source's */
+        writingLanguage?: WritingLanguage;
       }) {
-        return {
-          payload: {
-            ...input,
-            id: input.id ?? nanoid(),
-            // a new template gets the language from Settings; a duplicate keeps its source's
-            writingLanguage: input.sourceId
-              ? undefined
-              : readDefaultWritingLanguage(),
-          },
-        };
+        return { payload: { ...input, id: input.id ?? nanoid() } };
       },
     },
 

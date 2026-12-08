@@ -678,7 +678,7 @@ function AiSettingsDialog({
           sx={{ flex: 1, fontSize: 12, color: WORKSPACE_COLORS.muted }}
         >
           {isLanguage
-            ? "Changes apply immediately and are remembered in this browser."
+            ? "Changes apply immediately and are saved with your CV data."
             : isBrowserMode()
               ? "A provider choice applies at once. Keys and models are kept when you press Save, and stay in this browser."
               : "Changes apply immediately. Keys stay in the .env file on this computer."}

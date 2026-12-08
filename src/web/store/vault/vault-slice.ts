@@ -19,6 +19,8 @@ import {
   sortedSection,
   withDatedSectionsSorted,
 } from "@shared/vault/vault-utils";
+import { writingLanguageFor } from "@shared/style/writing-language";
+import { WritingLanguage } from "@custom-types/styles-types";
 
 /** State of the vault slice: the facts, independent of any one CV */
 export type VaultState = Vault;
@@ -54,6 +56,18 @@ const vaultSlice = createSlice({
   name: "vault",
   initialState,
   reducers: {
+    /** The writing language new templates get; undefined = not chosen, follow the browser */
+    setDefaultWritingLanguage(
+      state,
+      action: PayloadAction<WritingLanguage | undefined>
+    ) {
+      if (action.payload) {
+        state.defaultWritingLanguage = action.payload;
+      } else {
+        delete state.defaultWritingLanguage;
+      }
+    },
+
     setVault(_state, action: PayloadAction<Vault>) {
       // Work experience and education are always in date order
       return withDatedSectionsSorted(action.payload);
@@ -432,14 +446,22 @@ const vaultSlice = createSlice({
   },
   selectors: {
     vaultSelector: (state: VaultState) => state,
+    /** What new templates get: the choice from Settings, else the browser's language */
+    defaultWritingLanguageSelector: (state: VaultState) =>
+      state.defaultWritingLanguage ?? writingLanguageFor(navigator.language),
     sectionsSelector: (state: VaultState) => state.sections,
   },
 });
 
-export const { vaultSelector, sectionsSelector } = vaultSlice.selectors;
+export const {
+  vaultSelector,
+  sectionsSelector,
+  defaultWritingLanguageSelector,
+} = vaultSlice.selectors;
 
 export const {
   setVault,
+  setDefaultWritingLanguage,
   setSection,
   addSection,
   removeSection,

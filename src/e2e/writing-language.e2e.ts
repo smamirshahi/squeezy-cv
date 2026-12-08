@@ -71,4 +71,36 @@ describe("the writing language of a template (#501)", () => {
     expect(field).toEqual({ lang: "en-GB", isSpellChecked: true });
     await page.close();
   });
+
+  it("keeps the default chosen in Settings in the saved data", async () => {
+    // a browser in a language that is not offered, so the default starts as UK
+    const page = await browser.newPage({ locale: "nl-NL" });
+    await skipTutorials(page);
+    const choose = async (): Promise<void> => {
+      await page.goto(`${app.webUrl}/vault`);
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await page
+        .getByRole("button", { name: "Writing language", exact: true })
+        .click();
+    };
+    const field = page.getByRole("combobox", {
+      name: "Writing language for new templates",
+    });
+    const stored = async (): Promise<unknown> => {
+      const response = await page.request.get(`${app.webUrl}/api/vault`);
+      return (await response.json()).vault.defaultWritingLanguage;
+    };
+
+    await choose();
+    await field.getByText("Browser language: English (UK)").waitFor();
+    expect(await stored()).toBeUndefined();
+
+    await field.click();
+    await page.getByRole("option", { name: "English (US)" }).click();
+    await expect.poll(stored, { timeout: 15_000 }).toBe("en-US");
+
+    await choose();
+    await field.getByText("English (US)", { exact: true }).waitFor();
+    await page.close();
+  });
 });

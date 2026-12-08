@@ -60,7 +60,11 @@ export function PageSettings(): JSX.Element {
       <DropdownWritingLanguage
         label="Writing language"
         value={writingLanguage}
-        onChange={(language) => dispatch(setWritingLanguage(language))}
+        onChange={(language) => {
+          if (language) {
+            dispatch(setWritingLanguage(language));
+          }
+        }}
       />
       <DropdownMargin />
       <DropdownDateType />

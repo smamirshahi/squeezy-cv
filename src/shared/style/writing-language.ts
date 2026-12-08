@@ -15,6 +15,17 @@ export const WRITING_LANGUAGES: {
   { code: "en-US", label: "English (US)", spelling: "American" },
 ];
 
+/** The supported language a browser language (`navigator.language`) stands for, else the fallback */
+export function writingLanguageFor(
+  browserLanguage: string | undefined
+): WritingLanguage {
+  const wanted = browserLanguage?.toLowerCase();
+  return (
+    WRITING_LANGUAGES.find((entry) => entry.code.toLowerCase() === wanted)
+      ?.code ?? FALLBACK_WRITING_LANGUAGE
+  );
+}
+
 /** The part of an AI task that says how to spell; nothing when the request names no language */
 export function spellingInput(language: WritingLanguage | undefined): {
   spelling?: string;

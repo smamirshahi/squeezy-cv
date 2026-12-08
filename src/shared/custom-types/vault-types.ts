@@ -10,10 +10,10 @@ import {
   Union,
 } from "runtypes";
 import { MetaDataSchema } from "@custom-types/json-types";
-import { StyleSchema } from "@custom-types/styles-types";
+import { StyleSchema, WritingLanguageSchema } from "@custom-types/styles-types";
 
 /** The current version of the vault format. Bump it together with a new migration. */
-export const CURRENT_VAULT_VERSION = 3;
+export const CURRENT_VAULT_VERSION = 4;
 
 export const LinkItemSchema = Object({
   /** Stable id */
@@ -152,6 +152,13 @@ export const VaultSchema = Object({
   links: Array(LinkItemSchema),
 
   sections: Array(SectionSchema),
+
+  /**
+   * The writing language chosen in Settings for new templates (#501). Not a fact of the CV, but
+   * it is kept here so every export, backup and restore point carries it. Missing = not chosen,
+   * and the browser's language is followed.
+   */
+  defaultWritingLanguage: WritingLanguageSchema.optional(),
 });
 
 /** What is saved to and loaded from disk. `style` moves into the variant later. */
