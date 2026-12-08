@@ -409,6 +409,6 @@ describe("version 2 to 3: award dates are days, skills have no years", () => {
     const again = awardDatesToDays(
       dropSkillYears(raw) as Record<string, unknown>
     ) as { vault: unknown };
-    expect(again.vault).toEqual(migrated.vault);
+    expect(again.vault).toEqual({ ...migrated.vault, version: 3 });
   });
 });
