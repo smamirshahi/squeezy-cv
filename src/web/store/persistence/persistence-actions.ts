@@ -8,7 +8,8 @@ import { resolveVariant, splitVariant } from "@shared/variant/template-job";
 import { createDefaultVariant } from "@shared/variant/variant-utils";
 import { createCvFile } from "@shared/vault/cv-file";
 import { initialState as initialAppState } from "@store/app/app-slice";
-import { setMetaData } from "@store/cv-data/cv-data-slice";
+import { setMetaData, setWritingLanguage } from "@store/cv-data/cv-data-slice";
+import { readDefaultWritingLanguage } from "@store/persistence/writing-language-preference";
 import { ApiClient, ApiError } from "@store/persistence/api-client";
 import {
   SavedState,
@@ -68,7 +69,19 @@ export function loadCvFileIntoStore(
     dispatch(markJobPlaceholder());
     first = resolveVariant(loaded.templates[0], job);
   } else {
-    first = createDefaultVariant(file, nanoid(), initialAppState.structure);
+    const standIn = createDefaultVariant(
+      file,
+      nanoid(),
+      initialAppState.structure
+    );
+    // no template is saved yet, so the first one gets the language from Settings
+    first = {
+      ...standIn,
+      style: {
+        ...standIn.style,
+        writingLanguage: readDefaultWritingLanguage(),
+      },
+    };
     dispatch(setVariants([first]));
     dispatch(markPlaceholder());
   }
@@ -190,6 +203,8 @@ async function readFromServer(
     dispatch(setStorageStatus({ status: "ready" }));
   } catch (error) {
     if (error instanceof ApiError && error.code === "not_found") {
+      // nothing is saved yet: the template on screen gets the language from Settings
+      dispatch(setWritingLanguage(readDefaultWritingLanguage()));
       await showFallback();
       dispatch(setSavedState(null));
       dispatch(setStorageStatus({ status: "ready" }));

@@ -9,6 +9,18 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-08
+
+### Added
+
+- Writing language (#501): each template is written in English (UK) or English (US), chosen under Templates, Design, Page. Settings has the language new templates start with.
+- Fields, the preview and the PDF carry that language, and AI rewording, bullets, ATS wording and chat spell that way. Browsers that choose their own spell-check or dictation language (Chrome among them) still do.
+
+### Changed
+
+- Saved formats: template 3 to 4 (optional `style.writingLanguage`; without one a template is British English, as before). Older files, backups and restore points are upgraded when read.
+- PDFs from the server version are tagged PDFs, so they say their language and structure.
+
 ## [0.29.0] - 2026-12-08
 
 ### Added
@@ -822,7 +834,8 @@ refer to GitHub issues.
 - Chat: streaming replies (#136) and compound requests (#135) are open.
 - Gemini and Groq have not been tried against the real services (#134).
 
-[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.29.0...HEAD
+[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.30.0...HEAD
+[0.30.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.28.3...v0.29.0
 [0.28.3]: https://github.com/smamirshahi/squeezy-cv/compare/v0.28.2...v0.28.3
 [0.28.2]: https://github.com/smamirshahi/squeezy-cv/compare/v0.28.1...v0.28.2

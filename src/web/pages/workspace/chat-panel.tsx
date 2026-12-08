@@ -39,6 +39,7 @@ import {
   createApiClient,
   taskProvider,
 } from "@store/persistence/api-client";
+import { writingLanguageSelector } from "@store/cv-data/cv-data-slice";
 import { useAppDispatch, useAppSelector } from "@store/store-helper";
 import { activeVariantSelector } from "@store/jobs/jobs-slice";
 import { vaultSelector } from "@store/vault/vault-slice";
@@ -86,6 +87,7 @@ function ChatConversation({ jobId }: { jobId: string }): JSX.Element {
   const dispatch = useAppDispatch();
   const store = useStore<RootState>();
   const api = useMemo(() => createApiClient(), []);
+  const language = useAppSelector(writingLanguageSelector);
   const vault = useAppSelector(vaultSelector);
   const variant = useAppSelector(activeVariantSelector);
   const structure = useAppSelector((s) => s.app.structure);
@@ -137,6 +139,7 @@ function ChatConversation({ jobId }: { jobId: string }): JSX.Element {
     try {
       const answer = await api.chat({
         message,
+        language,
         context: buildChatContext(vault, variant, structure),
         history: before
           .slice(-MAX_SENT_TURNS)

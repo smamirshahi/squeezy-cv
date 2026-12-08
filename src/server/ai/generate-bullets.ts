@@ -1,6 +1,7 @@
 import { stripBulletMarkers } from "@shared/vault/description-bullets";
 import { personalOf } from "@shared/ai/redact-personal";
 import { checkRewrite, describeFlags } from "@shared/ai/guardrails";
+import { spellingInput } from "@shared/style/writing-language";
 import {
   BulletsRequest,
   BulletsResult,
@@ -64,6 +65,7 @@ export async function generateBullets(
       ...(request.focus && request.focus.length > 0
         ? { focus: request.focus }
         : {}),
+      ...spellingInput(request.language),
     }),
     schema: RawBulletsSchema,
     personal: personalOf(vault, options.isMaskingOrganisations === true),

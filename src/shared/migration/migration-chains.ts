@@ -100,6 +100,16 @@ const TEMPLATE_V2_TO_V3: MigrationStep = {
   toVersion: 3,
   migrate: (json) => ({ ...json }),
 };
+/**
+ * Template 3 to 4 (#501): an optional `style.writingLanguage`. Nothing to rewrite; a missing
+ * value means "en-GB", the spelling the app used before.
+ */
+const TEMPLATE_V3_TO_V4: MigrationStep = {
+  kind: "template",
+  fromVersion: 3,
+  toVersion: 4,
+  migrate: (json) => ({ ...json }),
+};
 const APPLICATION_V1_TO_V2: MigrationStep = {
   kind: "application",
   fromVersion: 1,
@@ -140,7 +150,7 @@ export const MIGRATION_CHAINS: Record<ChainKind, Chain> = {
   },
   template: {
     current: CURRENT_TEMPLATE_VERSION,
-    steps: [TEMPLATE_V1_TO_V2, TEMPLATE_V2_TO_V3],
+    steps: [TEMPLATE_V1_TO_V2, TEMPLATE_V2_TO_V3, TEMPLATE_V3_TO_V4],
   },
   application: {
     current: CURRENT_APPLICATION_VERSION,

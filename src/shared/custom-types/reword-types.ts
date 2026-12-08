@@ -1,4 +1,5 @@
 import { Array, Literal, Object, Static, String, Union } from "runtypes";
+import { WritingLanguageSchema } from "@custom-types/styles-types";
 
 /** Ready-made requests for the wording of one text (a summary, a description): shorter, longer, or fitted to the job's keywords */
 const RewordModeSchema = Union(
@@ -20,6 +21,9 @@ export const RewordRequestSchema = Object({
 
   /** "emphasise": the requirement(s) to lean on */
   focus: Union(String, Array(String)).optional(),
+
+  /** The writing language of the template, so the answer is spelled that way */
+  language: WritingLanguageSchema.optional(),
 });
 
 /** What the model sends back (loose) */

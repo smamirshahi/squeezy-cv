@@ -1,5 +1,6 @@
 import { personalOf } from "@shared/ai/redact-personal";
 import { checkRewrite, describeFlags } from "@shared/ai/guardrails";
+import { spellingInput } from "@shared/style/writing-language";
 import {
   AtsWordingRequest,
   AtsWordingResult,
@@ -90,6 +91,7 @@ export async function suggestAtsWording(
         text: entry.text,
         item: entry.context,
       })),
+      ...spellingInput(request.language),
     }),
     schema: RawAtsWordingSchema,
     personal: personalOf(vault, options.isMaskingOrganisations === true),

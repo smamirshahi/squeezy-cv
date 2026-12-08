@@ -22,6 +22,7 @@ import { useBulletsAi } from "@pages/workspace/use-bullets-ai";
 import { WORKSPACE_COLORS } from "@pages/workspace/workspace-tokens";
 import { batch } from "@store/history/history";
 import { createApiClient } from "@store/persistence/api-client";
+import { writingLanguageSelector } from "@store/cv-data/cv-data-slice";
 import { useAppDispatch, useAppSelector } from "@store/store-helper";
 import {
   activeJobSelector,
@@ -79,6 +80,7 @@ function TextActions({
   const variant = useAppSelector(activeVariantSelector);
   const job = useAppSelector(activeJobSelector);
   const isGeneral = isGeneralCv(job);
+  const language = useAppSelector(writingLanguageSelector);
   const choice = variant.selection[item.id];
   const isReworded = choice?.fieldText?.[field] !== undefined;
   const [busy, setBusy] = useState<RewordMode | null>(null);
@@ -99,6 +101,7 @@ function TextActions({
           itemId: item.id,
           field,
           mode,
+          language,
           requirements: keywords,
           focus: leanOn.length > 0 ? leanOn : undefined,
         })

@@ -75,6 +75,9 @@ const ColorsSchema = Object({
   accent: String.optional(),
 });
 
+/** The languages a CV can be written in, as BCP-47 codes (#501) */
+export const WritingLanguageSchema = Union(Literal("en-GB"), Literal("en-US"));
+
 export const StyleSchema = Object({
   /** Whether to show full URL for contact or just the ID */
   shouldShowFullContactLinks: Boolean,
@@ -118,6 +121,9 @@ export const StyleSchema = Object({
     Literal("/"),
     Literal(",")
   ).optional(),
+
+  /** The language the CV is written in: spell check, AI wording and the PDF; missing = "en-GB" */
+  writingLanguage: WritingLanguageSchema.optional(),
 
   /** Whether the small icons (link, date, location, email, phone ...) show before details; missing = shown */
   shouldShowIcons: Boolean.optional(),
@@ -226,3 +232,4 @@ export type Colors = Static<typeof ColorsSchema>;
 export type FontStyle = Static<typeof FontStyleSchema>;
 export type Style = Static<typeof StyleSchema>;
 export type Side = Static<typeof SideSchema>;
+export type WritingLanguage = Static<typeof WritingLanguageSchema>;

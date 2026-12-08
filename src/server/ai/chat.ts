@@ -11,6 +11,7 @@ import { Vault } from "@custom-types/vault-types";
 import { AiClient } from "@server/ai/ai-types";
 import { CvRefs, buildRefs, describeCv } from "@server/ai/tailor";
 import { checkRewrite, describeFlags } from "@shared/ai/guardrails";
+import { spellingInput } from "@shared/style/writing-language";
 
 /** How much of a reworded text is quoted in a warning */
 const WARNING_TEXT_CHARS = 40;
@@ -255,6 +256,7 @@ export async function chat(
         sectionOrder: toRefs(refs.sections, request.context.sectionOrder),
       },
       cv: describeCv(vault, refs),
+      ...spellingInput(request.language),
     }),
     schema: RawChatAnswerSchema,
     personal: personalOf(vault, options.isMaskingOrganisations === true),

@@ -1,5 +1,6 @@
 import { personalOf } from "@shared/ai/redact-personal";
 import { checkRewrite, describeFlags } from "@shared/ai/guardrails";
+import { spellingInput } from "@shared/style/writing-language";
 import {
   MAX_REWORD_REQUIREMENTS,
   RawRewordSchema,
@@ -60,6 +61,7 @@ export async function rewordText(
       ...(request.focus && request.focus.length > 0
         ? { focus: request.focus }
         : {}),
+      ...spellingInput(request.language),
     }),
     schema: RawRewordSchema,
     personal: personalOf(vault, options.isMaskingOrganisations === true),

@@ -1,4 +1,5 @@
 import { Array, Object, Static, String } from "runtypes";
+import { WritingLanguageSchema } from "@custom-types/styles-types";
 
 /** Most terms and texts one request carries (the model sees a short, focused task) */
 export const MAX_ATS_TERMS = 30;
@@ -14,6 +15,9 @@ export const AtsWordingRequestSchema = Object({
    * listed here is one the CV lacks, and putting it in is flagged.
    */
   reworded: Array(String).optional(),
+
+  /** The writing language of the template, so the answer is spelled that way */
+  language: WritingLanguageSchema.optional(),
 });
 
 /** What the model sends back (loose): new wording for some texts, and the terms it could not place honestly */

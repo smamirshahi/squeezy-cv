@@ -50,9 +50,13 @@ export class PlaywrightPdfRenderer implements PdfRenderer {
         const message = await page.locator(ERROR_SELECTOR).first().innerText();
         throw new Error(`The print page failed: ${message}`);
       }
-      // The page sets its own @page size and margin
-
-      return await page.pdf({ preferCSSPageSize: true, printBackground: true });
+      // The page sets its own @page size and margin. Tagged, so the file says what language it
+      // is in (the page's `<html lang>`, #501) and screen readers get its structure
+      return await page.pdf({
+        preferCSSPageSize: true,
+        printBackground: true,
+        tagged: true,
+      });
     } finally {
       await page.close();
     }

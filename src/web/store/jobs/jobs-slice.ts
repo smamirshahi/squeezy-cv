@@ -7,7 +7,7 @@ import {
 } from "@reduxjs/toolkit";
 import { Job } from "@custom-types/job-types";
 import { Requirements } from "@custom-types/requirements-types";
-import { Style } from "@custom-types/styles-types";
+import { Style, WritingLanguage } from "@custom-types/styles-types";
 import { Template } from "@custom-types/template-types";
 import {
   BulletSelection,
@@ -38,6 +38,7 @@ import {
 import { clampFitLimits } from "@shared/layout/fit";
 import { createDefaultVault } from "@shared/vault/default-vault";
 import { initialState as initialStyleState } from "@store/cv-data/cv-data-slice";
+import { readDefaultWritingLanguage } from "@store/persistence/writing-language-preference";
 
 /** Longest id of a template made for a job */
 const MAX_TEMPLATE_ID_LENGTH = 64;
@@ -280,6 +281,7 @@ const jobsSlice = createSlice({
           sourceId?: string;
           layout?: VariantLayout;
           colors?: { text: string; secondary: string; accent?: string };
+          writingLanguage?: WritingLanguage;
         }>
       ) {
         const source =
@@ -304,6 +306,9 @@ const jobsSlice = createSlice({
         if (action.payload.colors) {
           created.style.colors = { ...action.payload.colors };
         }
+        if (action.payload.writingLanguage) {
+          created.style.writingLanguage = action.payload.writingLanguage;
+        }
         if (state.isTemplatePlaceholder) {
           // the first real template replaces the stand-in; the stand-in job moves to it
           state.templates = [created];
@@ -323,7 +328,16 @@ const jobsSlice = createSlice({
         layout?: VariantLayout;
         colors?: { text: string; secondary: string; accent?: string };
       }) {
-        return { payload: { ...input, id: input.id ?? nanoid() } };
+        return {
+          payload: {
+            ...input,
+            id: input.id ?? nanoid(),
+            // a new template gets the language from Settings; a duplicate keeps its source's
+            writingLanguage: input.sourceId
+              ? undefined
+              : readDefaultWritingLanguage(),
+          },
+        };
       },
     },
 

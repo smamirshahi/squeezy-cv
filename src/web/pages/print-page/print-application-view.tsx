@@ -11,6 +11,7 @@ import { loadCvFileIntoStore } from "@store/persistence/persistence-actions";
 import { useAppDispatch, useAppSelector } from "@store/store-helper";
 import { activeVariantSelector } from "@store/jobs/jobs-slice";
 import { activateVariant } from "@hooks/use-sync-active-job";
+import { useDocumentLanguage } from "@hooks/use-document-language";
 
 type LoadState =
   | { status: "loading" }
@@ -32,6 +33,7 @@ export function PrintApplicationView({
 }): JSX.Element | null {
   const dispatch = useAppDispatch();
   const variant = useAppSelector(activeVariantSelector);
+  useDocumentLanguage();
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const contentRef = useRef<HTMLDivElement | null>(null);
   const api = useMemo(() => createApiClient(), []);

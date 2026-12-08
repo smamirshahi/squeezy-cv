@@ -1,5 +1,6 @@
 import { personalOf } from "@shared/ai/redact-personal";
 import { checkRewrite, describeFlags } from "@shared/ai/guardrails";
+import { spellingInput } from "@shared/style/writing-language";
 import {
   REWRITE_WORDING,
   RawRewriteSchema,
@@ -43,6 +44,7 @@ export async function rewriteBullet(
           .map((b) => b.text),
       },
       requirements: request.requirements ?? [],
+      ...spellingInput(request.language),
     }),
     schema: RawRewriteSchema,
     personal: personalOf(vault, options.isMaskingOrganisations === true),

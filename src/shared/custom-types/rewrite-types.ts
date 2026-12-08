@@ -1,4 +1,5 @@
 import { Array, Literal, Object, Static, String, Union } from "runtypes";
+import { WritingLanguageSchema } from "@custom-types/styles-types";
 
 const RewriteModeSchema = Union(
   Literal("shorten"),
@@ -20,6 +21,9 @@ export const RewriteRequestSchema = Object({
 
   /** What the job asks for (from the job's tailor record), so a rewording can lean on it */
   requirements: Array(String).optional(),
+
+  /** The writing language of the template, so the answer is spelled that way */
+  language: WritingLanguageSchema.optional(),
 });
 
 /** What the model sends back (loose) */

@@ -1,12 +1,14 @@
 import { PayloadAction, createSlice } from "@reduxjs/toolkit";
 import { TypographyVariant } from "@custom-styles/custom-styles";
 import { DEFAULT_COLORS } from "@shared/style/resolve-style";
+import { FALLBACK_WRITING_LANGUAGE } from "@shared/style/writing-language";
 import { MetaData } from "@custom-types/json-types";
 import {
   AvailableFonts,
   Colors,
   FontStyle,
   Style,
+  WritingLanguage,
 } from "@custom-types/styles-types";
 
 /** State of the current CV file apart from its content (that lives in the vault slice) */
@@ -57,6 +59,10 @@ const cvDataSlice = createSlice({
 
     setTitleDelimiter(state, action: PayloadAction<Style["titleDelimiter"]>) {
       state.style.titleDelimiter = action.payload;
+    },
+
+    setWritingLanguage(state, action: PayloadAction<WritingLanguage>) {
+      state.style.writingLanguage = action.payload;
     },
 
     setShouldShowPhoto(state, action: PayloadAction<boolean>) {
@@ -233,10 +239,14 @@ const cvDataSlice = createSlice({
   selectors: {
     metaDataSelector: (state: CvDataState) => state.metaData,
     styleSelector: (state: CvDataState) => state.style,
+    /** The language of the CV being edited or shown (its template's) */
+    writingLanguageSelector: (state: CvDataState) =>
+      state.style.writingLanguage ?? FALLBACK_WRITING_LANGUAGE,
   },
 });
 
-export const { metaDataSelector, styleSelector } = cvDataSlice.selectors;
+export const { metaDataSelector, styleSelector, writingLanguageSelector } =
+  cvDataSlice.selectors;
 
 export const {
   setMetaData,
@@ -245,6 +255,7 @@ export const {
   setShouldShowRightToWork,
   setRightToWorkPosition,
   setTitleDelimiter,
+  setWritingLanguage,
   setShouldShowPhoto,
   setShouldShowReferenceContacts,
   setIsReferencesOnRequest,

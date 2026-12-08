@@ -8,6 +8,7 @@ import {
   String,
   Union,
 } from "runtypes";
+import { WritingLanguageSchema } from "@custom-types/styles-types";
 import { ToneSchema } from "@custom-types/variant-types";
 
 const WordingKind = Union(Literal("short"), Literal("long"), Literal("formal"));
@@ -101,6 +102,9 @@ export const ChatRequestSchema = Object({
 
   /** The last few messages, so "and the one before it" can be understood */
   history: Array(ChatMessageSchema).optional(),
+
+  /** The writing language of the template, so the answer is spelled that way */
+  language: WritingLanguageSchema.optional(),
 });
 
 export const ChatResponseSchema = Object({

@@ -12,6 +12,7 @@ import { RewriteMode, RewriteResult } from "@custom-types/rewrite-types";
 import { WORKSPACE_COLORS } from "@pages/workspace/workspace-tokens";
 import { batch } from "@store/history/history";
 import { createApiClient } from "@store/persistence/api-client";
+import { writingLanguageSelector } from "@store/cv-data/cv-data-slice";
 import { useAppDispatch, useAppSelector } from "@store/store-helper";
 import {
   activeVariantSelector,
@@ -41,6 +42,7 @@ export function BulletAiActions({ item, bullet }: Props): JSX.Element {
   const api = useMemo(() => createApiClient(), []);
   const vault = useAppSelector(vaultSelector);
   const variant = useAppSelector(activeVariantSelector);
+  const language = useAppSelector(writingLanguageSelector);
   const [busy, setBusy] = useState<RewriteMode | null>(null);
   const [error, setError] = useState<string>("");
   const [proposal, setProposal] = useState<RewriteResult | null>(null);
@@ -61,6 +63,7 @@ export function BulletAiActions({ item, bullet }: Props): JSX.Element {
         itemId: item.id,
         bulletId: bullet.id,
         mode,
+        language,
         requirements,
       });
       setProposal(result);

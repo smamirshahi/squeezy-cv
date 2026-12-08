@@ -86,10 +86,10 @@ export type TextFieldProps = Narrow<
   { variant?: "outlined" | "standard"; size?: ControlSize }
 >;
 
-/** A text input: outlined, small or medium. */
+/** A text input: outlined, small or medium. Spell checked, in the language of `<html lang>` (#501). */
 export const TextField = forwardRef<HTMLDivElement, TextFieldProps>(
   function TextField(props, ref) {
-    return <MuiTextField ref={ref} {...props} />;
+    return <MuiTextField ref={ref} spellCheck {...props} />;
   }
 );
 

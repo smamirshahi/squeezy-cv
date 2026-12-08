@@ -22,6 +22,7 @@ import {
   setItemSelection,
 } from "@store/jobs/jobs-slice";
 import { createApiClient } from "@store/persistence/api-client";
+import { writingLanguageSelector } from "@store/cv-data/cv-data-slice";
 import { useAppDispatch, useAppSelector } from "@store/store-helper";
 
 /**
@@ -47,6 +48,7 @@ export function AtsWording({
 }): JSX.Element {
   const terms = [...missing, ...reworded];
   const api = useMemo(() => createApiClient(), []);
+  const language = useAppSelector(writingLanguageSelector);
   const dispatch = useAppDispatch();
   const variant = useAppSelector(activeVariantSelector);
   const isPhone = useViewport() === "phone";
@@ -59,7 +61,7 @@ export function AtsWording({
     setIsBusy(true);
     setError("");
     try {
-      const result = await api.suggestAtsWording(terms, reworded);
+      const result = await api.suggestAtsWording(terms, reworded, language);
       setProposal(result);
       // a suggestion that adds something the CV does not say starts unticked
       setTicked(result.suggestions.map((entry) => entry.flags.length === 0));
