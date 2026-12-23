@@ -2,6 +2,7 @@ import { MouseEvent, useState } from "react";
 import { Box, ButtonBase, Tooltip, Typography } from "@components/ui";
 import {
   BackupOutlined as BackupOutlinedIcon,
+  BusinessOutlined as BusinessIcon,
   DarkModeOutlined as DarkModeOutlinedIcon,
   DescriptionOutlined as DescriptionOutlinedIcon,
   FolderOpenOutlined as FolderOpenIcon,
@@ -49,6 +50,12 @@ const ITEMS: RailItem[] = [
     to: () => ({ kind: "templates", tab: "templates" }),
   },
   {
+    label: "Companies",
+    icon: <BusinessIcon fontSize="small" />,
+    kind: "companies",
+    to: () => ({ kind: "companies" }),
+  },
+  {
     label: "Apply",
     icon: <WorkOutlineIcon fontSize="small" />,
     kind: "jobs",
@@ -68,7 +75,7 @@ export function ToolRail(): JSX.Element {
   const activeJobId = useAppSelector((s) => s.jobs.activeJobId);
   const { mode, toggle } = useThemeMode();
   const [isAboutOpen, setIsAboutOpen] = useState<boolean>(false);
-  // On a phone the rail is a bottom tab bar with the four tools; the rest is in the top bar's menu
+  // On a phone the rail is a bottom tab bar with the five tools; the rest is in the top bar's menu
   const isPhone = useViewport() === "phone";
 
   return (

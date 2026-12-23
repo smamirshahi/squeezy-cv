@@ -7,7 +7,12 @@ import { SavedState } from "@store/persistence/persistence-logic";
  */
 export type RestorePointKind = "session" | "manual" | "before-restore";
 
-/** A copy of everything the user can edit (vault, templates, jobs) at one moment */
+/** What a restore point holds: what is saved, plus the companies (missing in older points) */
+export type PointState = SavedState & {
+  companies?: Record<string, string>;
+};
+
+/** A copy of everything the user can edit (vault, templates, jobs, companies) at one moment */
 export interface RestorePoint {
   id: string;
   name: string;
@@ -16,7 +21,7 @@ export interface RestorePoint {
   /** When it was taken (milliseconds since 1970) */
   at: number;
 
-  state: SavedState;
+  state: PointState;
 }
 
 /** How many restore points are kept */
@@ -38,7 +43,7 @@ export function pointsToDrop(
 }
 
 /** True when both states hold exactly the same data */
-export function isSameState(a: SavedState, b: SavedState): boolean {
+export function isSameState(a: PointState, b: PointState): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
@@ -184,8 +189,8 @@ function filesLine(
  * (empty when the two are the same).
  */
 export function describeLoss(
-  current: SavedState,
-  point: SavedState
+  current: PointState,
+  point: PointState
 ): LossLine[] {
   const lines: LossLine[] = [];
   const now = sectionsOf(current.vault);
@@ -223,7 +228,11 @@ export function describeLoss(
   }
   const templates = filesLine("Templates", current.templates, point.templates);
   const jobs = filesLine("Jobs", current.jobs, point.jobs);
-  return [...lines, ...(templates ? [templates] : []), ...(jobs ? [jobs] : [])];
+  // A point from before companies existed leaves them as they are
+  const companies = point.companies
+    ? filesLine("Companies", current.companies ?? {}, point.companies)
+    : null;
+  return [...lines, ...[templates, jobs, companies].filter((l) => l !== null)];
 }
 
 const MS_PER_MINUTE = 60_000;

@@ -9,6 +9,13 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-23
+
+### Added
+
+- Companies (#641): a new item in the sidebar for the companies you would like to apply to, with website, career page, why you are interested, notes, interest, location, work mode, tags and when you last checked the career page. Search and sort the list, start a job for a company, and see the jobs and applications with the same company name.
+- Companies are part of data backup and restore, restore points and "Delete all my data". They are never part of a CV.
+
 ## [0.30.0] - 2026-12-08
 
 ### Added
@@ -841,7 +848,8 @@ refer to GitHub issues.
 - Chat: streaming replies (#136) and compound requests (#135) are open.
 - Gemini and Groq have not been tried against the real services (#134).
 
-[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.30.0...HEAD
+[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.31.0...HEAD
+[0.31.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.28.4...v0.29.0
 [0.28.4]: https://github.com/smamirshahi/squeezy-cv/compare/v0.28.3...v0.28.4

@@ -37,6 +37,7 @@ function describeRestore(summary: RestoreSummary): string {
     `${summary.jobs} job(s)`,
     `${summary.applications} application(s)`,
     `${summary.candidates} saved job(s)`,
+    `${summary.companies} company(ies)`,
   ].filter(Boolean);
   const skipped =
     summary.skipped.length > 0

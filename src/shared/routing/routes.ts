@@ -16,6 +16,7 @@ export type Route =
   | { kind: "ai" }
   | { kind: "applications"; search: string }
   | { kind: "application"; id: string }
+  | { kind: "companies"; id?: string }
   | { kind: "print"; jobId: string }
   | { kind: "printApplication"; id: string }
   | { kind: "notFound"; path: string };
@@ -28,15 +29,17 @@ export type WorkspaceRoute = Extract<
   { kind: "vault" | "jobs" | "templates" | "chat" | "ai" }
 >;
 
-/** Everything that is drawn inside the workspace shell: the tools and the applications pages */
+/** Everything drawn inside the workspace shell: tools, applications and companies pages */
 export type ShellRoute =
-  WorkspaceRoute | Extract<Route, { kind: "applications" | "application" }>;
+  | WorkspaceRoute
+  | Extract<Route, { kind: "applications" | "application" | "companies" }>;
 
 export function isShellRoute(route: Route): route is ShellRoute {
   return (
     isWorkspaceRoute(route) ||
     route.kind === "applications" ||
-    route.kind === "application"
+    route.kind === "application" ||
+    route.kind === "companies"
   );
 }
 
@@ -111,6 +114,8 @@ export function parseRoute(pathname: string, search = ""): Route {
       return second === undefined
         ? { kind: "applications", search }
         : { kind: "application", id: second };
+    case "companies":
+      return third === undefined ? { kind: "companies", id: second } : notFound;
     case "print":
       return second !== undefined && third === undefined
         ? { kind: "print", jobId: second }
@@ -157,6 +162,8 @@ export function formatRoute(route: Route): string {
       return `/applications${route.search}`;
     case "application":
       return `/applications/${encodeURIComponent(route.id)}`;
+    case "companies":
+      return `/companies${segment(route.id)}`;
     case "print":
       return `/print/${encodeURIComponent(route.jobId)}`;
     case "printApplication":

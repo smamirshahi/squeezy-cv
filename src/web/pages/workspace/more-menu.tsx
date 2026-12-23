@@ -26,7 +26,7 @@ import { WORKSPACE_COLORS } from "@pages/workspace/workspace-tokens";
 
 /**
  * Phone only: About, Settings, the theme switch and the version, which sit in the tool rail on
- * larger screens. The rail on a phone is a bottom tab bar with room for the four tools only.
+ * larger screens. The rail on a phone is a bottom tab bar with room for the five tools only.
  */
 export function MoreMenu(): JSX.Element {
   const { mode, toggle } = useThemeMode();

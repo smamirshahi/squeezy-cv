@@ -185,3 +185,21 @@ describe("isWorkspaceRoute", () => {
     expect(isWorkspaceRoute({ kind: "print", jobId: "a" })).toBe(false);
   });
 });
+
+describe("companies addresses", () => {
+  it("reads and writes the list and one company", () => {
+    expect(parseRoute("/companies")).toEqual({
+      kind: "companies",
+      id: undefined,
+    });
+    expect(parseRoute("/companies/abc")).toEqual({
+      kind: "companies",
+      id: "abc",
+    });
+    expect(parseRoute("/companies/a/b").kind).toBe("notFound");
+    expect(formatRoute({ kind: "companies" })).toBe("/companies");
+    expect(formatRoute({ kind: "companies", id: "a b" })).toBe(
+      "/companies/a%20b"
+    );
+  });
+});

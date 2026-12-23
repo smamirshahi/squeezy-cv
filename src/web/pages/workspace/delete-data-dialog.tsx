@@ -78,8 +78,8 @@ export function DeleteDataDialog({
           This permanently removes everything Squeezy CV keeps in this browser:
           <ul>
             <li>
-              your CV, templates, jobs, saved jobs and applications, with the
-              PDFs that were sent
+              your CV, templates, jobs, saved jobs, companies and applications,
+              with the PDFs that were sent
             </li>
             <li>the earlier versions kept for safety</li>
             <li>your settings, AI keys and AI choices</li>

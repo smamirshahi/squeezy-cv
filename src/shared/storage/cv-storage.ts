@@ -4,6 +4,7 @@ import {
 } from "@custom-types/application-types";
 import { CvFile } from "@custom-types/vault-types";
 import { Candidate } from "@custom-types/candidate-types";
+import { Company } from "@custom-types/company-types";
 import { Job } from "@custom-types/job-types";
 import { Template } from "@custom-types/template-types";
 
@@ -86,4 +87,11 @@ export interface CvStorage {
   saveCandidate(candidate: Candidate): Promise<void>;
   /** Throws StorageError "not_found" if there is no such candidate */
   deleteCandidate(id: string): Promise<void>;
+
+  /** Companies to apply to. A damaged file is skipped in the list. */
+  listCompanies(): Promise<Company[]>;
+  loadCompany(id: string): Promise<Company>;
+  saveCompany(company: Company): Promise<void>;
+  /** Throws StorageError "not_found" if there is no such company */
+  deleteCompany(id: string): Promise<void>;
 }

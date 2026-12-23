@@ -3,6 +3,7 @@ import {
   ApplicationSchema,
 } from "@custom-types/application-types";
 import { Candidate, CandidateSchema } from "@custom-types/candidate-types";
+import { Company, CompanySchema } from "@custom-types/company-types";
 import { CvFile } from "@custom-types/vault-types";
 import { Job, JobSchema } from "@custom-types/job-types";
 import { Template, TemplateSchema } from "@custom-types/template-types";
@@ -26,7 +27,7 @@ interface BackupApplication {
 }
 
 /**
- * Everything the app stores, in one JSON file: the vault, templates, jobs, candidates and
+ * Everything the app stores, in one JSON file: the vault, templates, jobs, candidates, companies and
  * applications (with their PDFs). The writing-language default is in the vault, so it is
  * included; AI keys and browser preferences never are.
  */
@@ -35,6 +36,7 @@ export interface FullBackup {
   templates: Template[];
   jobs: Job[];
   candidates: Candidate[];
+  companies: Company[];
   applications: BackupApplication[];
 }
 
@@ -44,6 +46,7 @@ export interface RestoreSummary {
   templates: number;
   jobs: number;
   candidates: number;
+  companies: number;
   applications: number;
   /** Records in the file that could not be read and were skipped */
   skipped: string[];
@@ -126,12 +129,14 @@ export async function buildBackup(
     });
   }
   const candidates = await storage.listCandidates();
+  const companies = await storage.listCompanies();
 
   const content: FullBackup = {
     ...(vault ? { vault } : {}),
     templates,
     jobs,
     candidates,
+    companies,
     applications,
   };
   return {
@@ -168,6 +173,7 @@ export async function restoreBackup(
     templates: 0,
     jobs: 0,
     candidates: 0,
+    companies: 0,
     applications: 0,
     skipped: [],
   };
@@ -190,6 +196,7 @@ export async function restoreBackup(
   const templates: Template[] = [];
   const jobs: Job[] = [];
   const candidates: Candidate[] = [];
+  const companies: Company[] = [];
   const applications: { application: Application; pdf?: Uint8Array }[] = [];
   function collect<T extends object>(
     key: string,
@@ -209,6 +216,7 @@ export async function restoreBackup(
   collect("templates", "template", TemplateSchema.guard, templates);
   collect("jobs", "job", JobSchema.guard, jobs);
   collect("candidates", "candidate", CandidateSchema.guard, candidates);
+  collect("companies", "company", CompanySchema.guard, companies);
   listOf(raw, "applications").forEach((entry, index) => {
     const application = isRecord(entry)
       ? upgraded("application", entry.application, ApplicationSchema.guard)
@@ -245,6 +253,10 @@ export async function restoreBackup(
   for (const candidate of candidates) {
     await storage.saveCandidate(candidate);
     summary.candidates += 1;
+  }
+  for (const company of companies) {
+    await storage.saveCompany(company);
+    summary.companies += 1;
   }
   for (const { application, pdf } of applications) {
     await storage.saveApplication(application, pdf);

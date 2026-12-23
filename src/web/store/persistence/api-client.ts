@@ -61,6 +61,12 @@ import {
   NewCandidate,
 } from "@custom-types/candidate-types";
 import {
+  Company,
+  CompanyPatch,
+  CompanySchema,
+  NewCompany,
+} from "@custom-types/company-types";
+import {
   Application,
   ApplicationPatch,
   ApplicationSchema,
@@ -298,6 +304,13 @@ export interface ApiClient {
   createCandidate: (input: NewCandidate) => Promise<Candidate>;
   updateCandidate: (id: string, patch: CandidatePatch) => Promise<Candidate>;
   deleteCandidate: (id: string) => Promise<void>;
+
+  listCompanies: () => Promise<Company[]>;
+  createCompany: (input: NewCompany) => Promise<Company>;
+  updateCompany: (id: string, patch: CompanyPatch) => Promise<Company>;
+  /** Writes a whole record back (restore points) */
+  saveCompany: (company: Company) => Promise<void>;
+  deleteCompany: (id: string) => Promise<void>;
 }
 
 /**
@@ -621,6 +634,40 @@ export function createApiClient(
         fetchImpl,
         "DELETE",
         `/api/candidates/${encodeURIComponent(id)}`
+      );
+    },
+    async listCompanies() {
+      const raw = await request(fetchImpl, "GET", "/api/companies");
+      return Array.isArray(raw) ? raw.map((c) => CompanySchema.check(c)) : [];
+    },
+    async createCompany(input) {
+      return CompanySchema.check(
+        await request(fetchImpl, "POST", "/api/companies", input)
+      );
+    },
+    async updateCompany(id, patch) {
+      return CompanySchema.check(
+        await request(
+          fetchImpl,
+          "PATCH",
+          `/api/companies/${encodeURIComponent(id)}`,
+          patch
+        )
+      );
+    },
+    async saveCompany(company) {
+      await request(
+        fetchImpl,
+        "PUT",
+        `/api/companies/${encodeURIComponent(company.id)}`,
+        company
+      );
+    },
+    async deleteCompany(id) {
+      await request(
+        fetchImpl,
+        "DELETE",
+        `/api/companies/${encodeURIComponent(id)}`
       );
     },
   };

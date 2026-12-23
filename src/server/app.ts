@@ -39,6 +39,16 @@ import {
   updateCandidate,
 } from "@shared/candidate/candidate-utils";
 import {
+  CompanyInputError,
+  createCompany,
+  updateCompany,
+} from "@shared/company/company-utils";
+import {
+  CompanyPatchSchema,
+  CompanySchema,
+  NewCompanySchema,
+} from "@custom-types/company-types";
+import {
   CandidatePatchSchema,
   NewCandidateSchema,
 } from "@custom-types/candidate-types";
@@ -198,7 +208,8 @@ export function buildServer({
     }
     if (
       error instanceof ApplicationInputError ||
-      error instanceof CandidateInputError
+      error instanceof CandidateInputError ||
+      error instanceof CompanyInputError
     ) {
       return sendError(reply, HTTP_BAD_REQUEST, "invalid", error.message);
     }
@@ -711,6 +722,50 @@ export function buildServer({
     "/api/candidates/:id",
     async (request) => {
       await storage.deleteCandidate(request.params.id);
+      return { status: "deleted" };
+    }
+  );
+
+  // Companies to apply to (#641)
+  app.get("/api/companies", () => storage.listCompanies());
+
+  app.post("/api/companies", async (request) => {
+    const company = createCompany(
+      NewCompanySchema.check(request.body),
+      randomBytes(ID_SUFFIX_BYTES).toString("hex"),
+      toIsoDay(now())
+    );
+    await storage.saveCompany(company);
+    return company;
+  });
+
+  app.patch<{ Params: { id: string } }>(
+    "/api/companies/:id",
+    async (request) => {
+      const patch = CompanyPatchSchema.check(request.body);
+      const updated = updateCompany(
+        await storage.loadCompany(request.params.id),
+        patch
+      );
+      await storage.saveCompany(updated);
+      return updated;
+    }
+  );
+
+  // Writes a whole record back, as going back to a restore point does
+  app.put<{ Params: { id: string } }>("/api/companies/:id", async (request) => {
+    const company = CompanySchema.check(request.body);
+    if (company.id !== request.params.id) {
+      throw new CompanyInputError("The ids do not match.");
+    }
+    await storage.saveCompany(company);
+    return company;
+  });
+
+  app.delete<{ Params: { id: string } }>(
+    "/api/companies/:id",
+    async (request) => {
+      await storage.deleteCompany(request.params.id);
       return { status: "deleted" };
     }
   );
