@@ -68,6 +68,7 @@ describe("full backup", () => {
     expect(Object.keys(backup).sort()).toEqual([
       "applications",
       "candidates",
+      "companies",
       "jobs",
       "meta",
       "templates",
