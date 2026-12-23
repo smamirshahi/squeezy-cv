@@ -44,14 +44,14 @@ describe("companies", () => {
     await page.getByText("Saved", { exact: true }).waitFor();
 
     await page.getByRole("link", { name: "Companies" }).click();
-    await page.getByRole("link", { name: "Acme Ltd" }).click();
+    await page.getByRole("link", { name: "Acme Ltd", exact: true }).click();
     await page.getByRole("link", { name: "Job: Acme Ltd" }).waitFor();
   });
 
   it("fits a phone, with Companies in the bottom bar", async () => {
     await page.setViewportSize({ width: 375, height: 700 });
     await page.goto(`${app.webUrl}/companies`);
-    await page.getByRole("link", { name: "Acme Ltd" }).waitFor();
+    await page.getByRole("link", { name: "Acme Ltd", exact: true }).waitFor();
     await page.getByRole("link", { name: "Companies" }).waitFor();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth
