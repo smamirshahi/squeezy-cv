@@ -1,0 +1,61 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { Browser, chromium, Page } from "playwright";
+import { createDefaultVariant } from "@shared/variant/variant-utils";
+import { RunningApp, startApp } from "@e2e/start-app";
+import { sampleFile, skipTutorials } from "@e2e/fixtures";
+
+let app: RunningApp;
+let browser: Browser;
+let page: Page;
+
+beforeAll(async () => {
+  app = await startApp();
+  const file = sampleFile();
+  await app.seed(file, [createDefaultVariant(file, "main")]);
+  browser = await chromium.launch();
+  page = await browser.newPage();
+  await skipTutorials(page);
+});
+
+afterAll(async () => {
+  await browser?.close();
+  await app?.close();
+});
+
+describe("companies", () => {
+  it("adds a company from the rail, keeps edits over a reload and starts a job", async () => {
+    await page.goto(`${app.webUrl}/vault`);
+    await page.getByRole("link", { name: "Companies" }).click();
+    await page.getByRole("button", { name: "Add company" }).click();
+    await page.getByRole("textbox", { name: /Company name/ }).fill("Acme Ltd");
+    await page.getByRole("textbox", { name: "Career page" }).fill("acme.test");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await page.getByRole("heading", { name: "Acme Ltd" }).waitFor();
+
+    await page.getByRole("textbox", { name: "Notes" }).fill("Ask Sam");
+    await page.waitForResponse((r) => r.request().method() === "PATCH");
+    await page.reload();
+    expect(
+      await page.getByRole("textbox", { name: "Notes" }).inputValue()
+    ).toBe("Ask Sam");
+
+    await page.getByRole("button", { name: "Create job" }).click();
+    await page.waitForURL(/\/jobs\//);
+    await page.getByText("Saved", { exact: true }).waitFor();
+
+    await page.getByRole("link", { name: "Companies" }).click();
+    await page.getByRole("link", { name: "Acme Ltd", exact: true }).click();
+    await page.getByRole("link", { name: "Job: Acme Ltd" }).waitFor();
+  });
+
+  it("fits a phone, with Companies in the bottom bar", async () => {
+    await page.setViewportSize({ width: 375, height: 700 });
+    await page.goto(`${app.webUrl}/companies`);
+    await page.getByRole("link", { name: "Acme Ltd", exact: true }).waitFor();
+    await page.getByRole("link", { name: "Companies" }).waitFor();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+});

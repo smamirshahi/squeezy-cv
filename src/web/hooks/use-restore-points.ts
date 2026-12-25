@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { nanoid } from "@reduxjs/toolkit";
 import { useStore } from "react-redux";
+import { CompanySchema } from "@custom-types/company-types";
 import { Job } from "@custom-types/job-types";
 import { Template } from "@custom-types/template-types";
 import { upgradeFile } from "@shared/migration/migration-chains";
 import { migrateCvFile } from "@shared/vault/migrate-vault";
 import { savableOf } from "@store/jobs/jobs-slice";
 import { loadCvFileIntoStore } from "@store/persistence/persistence-actions";
-import { SavedState, toSavedState } from "@store/persistence/persistence-logic";
+import { toSavedState } from "@store/persistence/persistence-logic";
 import {
+  PointState,
   RestorePoint,
   RestorePointKind,
   isSameState,
@@ -18,6 +20,7 @@ import {
   loadRestorePoints,
   removeRestorePoints,
 } from "@store/restore-points/restore-points-db";
+import { createApiClient } from "@store/persistence/api-client";
 import { RootState, useAppDispatch, useAppSelector } from "@store/store-helper";
 
 interface RestorePointActions {
@@ -28,7 +31,7 @@ interface RestorePointActions {
   error: string;
 
   /** What is on screen right now, in the same form as a restore point */
-  currentState: () => SavedState;
+  currentState: () => PointState;
 
   /** Keeps a copy of what is on screen now */
   capture: (name: string, kind: RestorePointKind) => Promise<void>;
@@ -42,6 +45,34 @@ interface RestorePointActions {
 
 const UNAVAILABLE = "Restore points are not available in this browser.";
 
+/** The companies are not in the Redux store, so they are read when a point is taken */
+async function readCompanies(): Promise<Record<string, string>> {
+  const companies = await createApiClient().listCompanies();
+  return Object.fromEntries(
+    companies
+      .sort((a, b) => a.id.localeCompare(b.id))
+      .map((company) => [company.id, JSON.stringify(company)])
+  );
+}
+
+/** Writes the companies of a point back and removes the ones added since */
+async function restoreCompanies(
+  companies: Record<string, string>
+): Promise<void> {
+  const api = createApiClient();
+  const current = await readCompanies();
+  for (const [id, text] of Object.entries(companies)) {
+    if (current[id] !== text) {
+      await api.saveCompany(CompanySchema.check(JSON.parse(text)));
+    }
+  }
+  for (const id of Object.keys(current)) {
+    if (!(id in companies)) {
+      await api.deleteCompany(id);
+    }
+  }
+}
+
 /** The restore points of this browser, with the two things to do with them */
 export function useRestorePoints(isOpen: boolean): RestorePointActions {
   const store = useStore<RootState>();
@@ -49,7 +80,11 @@ export function useRestorePoints(isOpen: boolean): RestorePointActions {
   const [points, setPoints] = useState<RestorePoint[]>([]);
   const [error, setError] = useState<string>("");
 
+  const companies = useRef<Record<string, string> | undefined>(undefined);
+
   const refresh = useCallback(async (): Promise<void> => {
+    // Without the server the companies are left out; the rest still works
+    companies.current = await readCompanies().catch(() => undefined);
     try {
       setPoints(await loadRestorePoints());
       setError("");
@@ -64,21 +99,25 @@ export function useRestorePoints(isOpen: boolean): RestorePointActions {
     }
   }, [isOpen, refresh]);
 
-  const currentState = useCallback((): SavedState => {
+  const currentState = useCallback((): PointState => {
     const state = store.getState();
     const { templates, jobs } = savableOf(state.jobs);
-    return toSavedState(
+    const saved = toSavedState(
       state.vault,
       state.cvData.metaData,
       state.cvData.style,
       templates,
       jobs
     );
+    return companies.current
+      ? { ...saved, companies: companies.current }
+      : saved;
   }, [store]);
 
   const capture = useCallback(
     async (name: string, kind: RestorePointKind): Promise<void> => {
       try {
+        companies.current = await readCompanies().catch(() => undefined);
         await addRestorePoint({
           id: nanoid(),
           name,
@@ -119,6 +158,13 @@ export function useRestorePoints(isOpen: boolean): RestorePointActions {
           (text) => upgradeFile(JSON.parse(text), "job").file as Job
         ),
       });
+      if (point.state.companies) {
+        try {
+          await restoreCompanies(point.state.companies);
+        } catch {
+          setError("The companies could not be restored.");
+        }
+      }
     },
     [capture, dispatch]
   );
@@ -142,8 +188,10 @@ export function useSessionRestorePoint(): void {
     isDone.current = true;
     void (async () => {
       try {
+        const companies = await readCompanies().catch(() => undefined);
+        const state: PointState = companies ? { ...saved, companies } : saved;
         const [newest] = await loadRestorePoints();
-        if (newest && isSameState(newest.state, saved)) {
+        if (newest && isSameState(newest.state, state)) {
           return;
         }
         await addRestorePoint({
@@ -151,7 +199,7 @@ export function useSessionRestorePoint(): void {
           name: "Session start",
           kind: "session",
           at: Date.now(),
-          state: saved,
+          state,
         });
       } catch {
         // No restore points in this browser (private window, blocked storage): the CV works as before

@@ -11,6 +11,11 @@ import {
   Candidate,
   CandidateSchema,
 } from "@custom-types/candidate-types";
+import {
+  COMPANY_ID_PATTERN,
+  Company,
+  CompanySchema,
+} from "@custom-types/company-types";
 import { CvFile } from "@custom-types/vault-types";
 import { Job, JobSchema, JOB_ID_PATTERN } from "@custom-types/job-types";
 import {
@@ -54,6 +59,7 @@ const TEMPLATES_DIR = "templates";
 const JOBS_DIR = "jobs";
 const LEGACY_TEMPLATE_PREFIX = "template-";
 const CANDIDATES_DIR = "candidates";
+const COMPANIES_DIR = "companies";
 const APPLICATIONS_DIR = "applications";
 const APPLICATION_FILE = "application.json";
 const APPLICATION_PDF = "cv.pdf";
@@ -93,6 +99,10 @@ function isReadableApplication(raw: unknown): boolean {
 
 function isReadableCandidate(raw: unknown): boolean {
   return CandidateSchema.guard(raw);
+}
+
+function isReadableCompany(raw: unknown): boolean {
+  return CompanySchema.guard(raw);
 }
 
 /** Always readable: an upgrade copies the old file to `.bak` whatever it looks like */
@@ -707,6 +717,78 @@ export class FileCvStorage implements CvStorage {
     await this.queue.run(filePath, async () => {
       if (!(await fileExists(filePath))) {
         throw new StorageError("not_found", `There is no candidate ${id}.`);
+      }
+      await fs.copyFile(filePath, `${filePath}.deleted`);
+      await fs.rm(filePath);
+    });
+  }
+
+  private companyPath(id: string): string {
+    if (!COMPANY_ID_PATTERN.test(id)) {
+      throw new StorageError(
+        "invalid_id",
+        "A company id may only contain letters, digits, - and _ (at most 64)."
+      );
+    }
+    return path.join(this.dataDir, COMPANIES_DIR, `${id}.json`);
+  }
+
+  async listCompanies(): Promise<Company[]> {
+    const result: Company[] = [];
+    for (const id of await this.idsIn(COMPANIES_DIR, COMPANY_ID_PATTERN)) {
+      try {
+        result.push(await this.loadCompany(id));
+      } catch (error) {
+        if (error instanceof StorageError) {
+          // a damaged or vanished file is left untouched and not listed
+          continue;
+        }
+        throw error;
+      }
+    }
+    return result;
+  }
+
+  async loadCompany(id: string): Promise<Company> {
+    const filePath = this.companyPath(id);
+    let raw: unknown;
+    try {
+      raw = await readJsonFile(filePath);
+    } catch (error) {
+      throw new StorageError(
+        "corrupt",
+        `Company ${id} cannot be read: ${describe(error)}. The file was left untouched.`
+      );
+    }
+    if (raw === undefined) {
+      throw new StorageError("not_found", `There is no company ${id}.`);
+    }
+    raw = await this.upgradeOnDisk("company", raw, filePath, `Company ${id}`);
+    if (!CompanySchema.guard(raw) || raw.id !== id) {
+      throw new StorageError(
+        "corrupt",
+        `Company ${id} is not a valid company file. The file was left untouched.`
+      );
+    }
+    return withoutExportMeta(raw);
+  }
+
+  async saveCompany(company: Company): Promise<void> {
+    const filePath = this.companyPath(company.id);
+    await this.queue.run(filePath, () =>
+      writeJsonAtomic(
+        filePath,
+        withExportMeta(company, "company", company.version),
+        isReadableCompany
+      )
+    );
+  }
+
+  async deleteCompany(id: string): Promise<void> {
+    const filePath = this.companyPath(id);
+    await this.queue.run(filePath, async () => {
+      if (!(await fileExists(filePath))) {
+        throw new StorageError("not_found", `There is no company ${id}.`);
       }
       await fs.copyFile(filePath, `${filePath}.deleted`);
       await fs.rm(filePath);

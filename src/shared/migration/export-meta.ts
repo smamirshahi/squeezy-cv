@@ -8,6 +8,7 @@ export type FileKind =
   | "template"
   | "application"
   | "candidate"
+  | "company"
   | "backup";
 
 /** Format version of the full backup file (the records inside carry their own versions) */

@@ -22,6 +22,16 @@ import {
   createCandidate,
   updateCandidate,
 } from "@shared/candidate/candidate-utils";
+import {
+  CompanyInputError,
+  createCompany,
+  updateCompany,
+} from "@shared/company/company-utils";
+import {
+  CompanyPatchSchema,
+  CompanySchema,
+  NewCompanySchema,
+} from "@custom-types/company-types";
 import { aiErrorResult } from "@server/ai/ai-routes";
 import { AiError } from "@server/ai/ai-types";
 import { AI_USAGE_HEADER } from "@shared/ai/pricing";
@@ -397,6 +407,41 @@ export function createLocalFetch(
       }
     }
 
+    if (area === "companies") {
+      if (!id && method === "GET") {
+        return json(HTTP_OK, await storage.listCompanies());
+      }
+      if (!id && method === "POST") {
+        const company = createCompany(
+          NewCompanySchema.check(body),
+          randomHex(),
+          toIsoDay(now())
+        );
+        await storage.saveCompany(company);
+        return json(HTTP_OK, company);
+      }
+      if (id && method === "PATCH") {
+        const updated = updateCompany(
+          await storage.loadCompany(id),
+          CompanyPatchSchema.check(body)
+        );
+        await storage.saveCompany(updated);
+        return json(HTTP_OK, updated);
+      }
+      if (id && method === "PUT") {
+        const company = CompanySchema.check(body);
+        if (company.id !== id) {
+          throw new CompanyInputError("The ids do not match.");
+        }
+        await storage.saveCompany(company);
+        return json(HTTP_OK, company);
+      }
+      if (id && method === "DELETE") {
+        await storage.deleteCompany(id);
+        return json(HTTP_OK, { status: "deleted" });
+      }
+    }
+
     return unavailable();
   }
 
@@ -439,7 +484,8 @@ export function createLocalFetch(
       if (
         error instanceof ValidationError ||
         error instanceof ApplicationInputError ||
-        error instanceof CandidateInputError
+        error instanceof CandidateInputError ||
+        error instanceof CompanyInputError
       ) {
         return failure(HTTP_BAD_REQUEST, "invalid", error.message);
       }

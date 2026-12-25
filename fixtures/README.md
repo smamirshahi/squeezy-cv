@@ -12,3 +12,4 @@ Put your real CV in `data/` (git-ignored). `data.example/` shows the layout.
 - `job-v3.json`, `template-v2.json`, `application-v2.json` — the formats before several job titles (#630): one `headline` string on the job and on an application's frozen variant, no title delimiter in the template.
 - `template-v3.json` — a template in format 3 (before the writing language of #501).
 - `vault-v3.json` — a CV file with a format 3 vault (before the default writing language of #501).
+- `company-v1.json` — a company to apply to, format 1 (#641).

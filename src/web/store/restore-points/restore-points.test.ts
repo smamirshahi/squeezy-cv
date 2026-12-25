@@ -137,3 +137,21 @@ describe("describeAge and isSameState", () => {
     expect(isSameState(state([]), state([], {}, {}, "B"))).toBe(false);
   });
 });
+
+describe("companies in restore points", () => {
+  const base = { vault: "{}", templates: {}, jobs: {} };
+  const acme = { a: JSON.stringify({ name: "Acme" }) };
+
+  it("says which companies go away or come back", () => {
+    expect(
+      describeLoss({ ...base, companies: acme }, { ...base, companies: {} })
+    ).toEqual([{ area: "Companies", text: "“Acme” goes away" }]);
+    expect(
+      describeLoss({ ...base, companies: {} }, { ...base, companies: acme })
+    ).toEqual([{ area: "Companies", text: "“Acme” comes back" }]);
+  });
+
+  it("leaves companies alone for a point from before they existed", () => {
+    expect(describeLoss({ ...base, companies: acme }, base)).toEqual([]);
+  });
+});

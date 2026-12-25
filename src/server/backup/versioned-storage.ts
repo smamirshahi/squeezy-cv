@@ -1,3 +1,4 @@
+import { Company } from "@custom-types/company-types";
 import { Candidate } from "@custom-types/candidate-types";
 import {
   Application,
@@ -110,5 +111,23 @@ export class VersionedCvStorage implements CvStorage {
   async deleteCandidate(id: string): Promise<void> {
     await this.inner.deleteCandidate(id);
     await this.backup.commit(`Delete: candidate ${id}`);
+  }
+
+  listCompanies(): Promise<Company[]> {
+    return this.inner.listCompanies();
+  }
+
+  loadCompany(id: string): Promise<Company> {
+    return this.inner.loadCompany(id);
+  }
+
+  async saveCompany(company: Company): Promise<void> {
+    await this.inner.saveCompany(company);
+    await this.backup.commit(`Save: company ${company.id}`);
+  }
+
+  async deleteCompany(id: string): Promise<void> {
+    await this.inner.deleteCompany(id);
+    await this.backup.commit(`Delete: company ${id}`);
   }
 }

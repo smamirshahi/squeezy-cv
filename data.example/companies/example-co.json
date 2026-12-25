@@ -1,0 +1,20 @@
+{
+  "id": "example-co",
+  "version": 1,
+  "name": "Example Robotics",
+  "website": "https://example.com",
+  "careerUrl": "https://example.com/careers",
+  "why": "Works on accessible hardware.",
+  "interest": "high",
+  "location": "Leeds",
+  "workMode": "hybrid",
+  "tags": ["robotics"],
+  "lastChecked": "2026-12-01",
+  "createdAt": "2026-11-20",
+  "meta": {
+    "appVersion": "0.31.0",
+    "formatVersion": 1,
+    "exportedAt": "2026-11-20T10:00:00.000Z",
+    "kind": "company"
+  }
+}

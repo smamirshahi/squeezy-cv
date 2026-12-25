@@ -13,6 +13,7 @@ export { default as AutoAwesomeOutlined } from "@mui/icons-material/AutoAwesomeO
 export { default as BackupOutlined } from "@mui/icons-material/BackupOutlined";
 export { default as BookmarkBorderOutlined } from "@mui/icons-material/BookmarkBorderOutlined";
 export { default as BugReportOutlined } from "@mui/icons-material/BugReportOutlined";
+export { default as BusinessOutlined } from "@mui/icons-material/BusinessOutlined";
 export { default as CalendarMonthOutlined } from "@mui/icons-material/CalendarMonthOutlined";
 export { default as BlockOutlined } from "@mui/icons-material/BlockOutlined";
 export { default as CheckCircleOutlined } from "@mui/icons-material/CheckCircleOutlined";

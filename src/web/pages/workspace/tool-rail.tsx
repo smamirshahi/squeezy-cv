@@ -2,6 +2,7 @@ import { MouseEvent, useState } from "react";
 import { Box, ButtonBase, Tooltip, Typography } from "@components/ui";
 import {
   BackupOutlined as BackupOutlinedIcon,
+  BusinessOutlined as BusinessIcon,
   DarkModeOutlined as DarkModeOutlinedIcon,
   DescriptionOutlined as DescriptionOutlinedIcon,
   FolderOpenOutlined as FolderOpenIcon,
@@ -35,7 +36,11 @@ interface RailItem {
   kind: Route["kind"];
 }
 
-const ITEMS: RailItem[] = [
+/**
+ * The tools in the order of the CV process, then, after a divider, what is not a step of it
+ * (#641: Companies)
+ */
+const ITEMS: (RailItem | "divider")[] = [
   {
     label: "Vault",
     icon: <FolderOpenIcon fontSize="small" />,
@@ -60,6 +65,13 @@ const ITEMS: RailItem[] = [
     kind: "applications",
     to: () => ({ kind: "applications", search: "" }),
   },
+  "divider",
+  {
+    label: "Companies",
+    icon: <BusinessIcon fontSize="small" />,
+    kind: "companies",
+    to: () => ({ kind: "companies" }),
+  },
 ];
 
 /** The left rail: switches between the tools of the workspace */
@@ -68,7 +80,7 @@ export function ToolRail(): JSX.Element {
   const activeJobId = useAppSelector((s) => s.jobs.activeJobId);
   const { mode, toggle } = useThemeMode();
   const [isAboutOpen, setIsAboutOpen] = useState<boolean>(false);
-  // On a phone the rail is a bottom tab bar with the four tools; the rest is in the top bar's menu
+  // On a phone the rail is a bottom tab bar with the five tools; the rest is in the top bar's menu
   const isPhone = useViewport() === "phone";
 
   return (
@@ -104,6 +116,25 @@ export function ToolRail(): JSX.Element {
       ).map((item) => {
         if (item === null) {
           return <Box key="spacer" sx={{ flex: 1 }} />;
+        }
+        if (item === "divider") {
+          // Upright between the tabs of a phone's bottom bar, flat in the rail
+          return (
+            <Box
+              key="divider"
+              role="separator"
+              aria-orientation={isPhone ? "vertical" : "horizontal"}
+              sx={{
+                flex: "none",
+                alignSelf: { xs: "stretch", sm: "center" },
+                width: { xs: "1px", sm: 48 },
+                height: { xs: "auto", sm: "1px" },
+                mx: { xs: 0.5, sm: 0 },
+                my: { xs: 0.5, sm: 0.75 },
+                bgcolor: WORKSPACE_COLORS.border,
+              }}
+            />
+          );
         }
         if (item === "about") {
           return (

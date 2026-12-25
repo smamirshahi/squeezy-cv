@@ -42,6 +42,7 @@ import { useDocumentLanguage } from "@hooks/use-document-language";
 import { JobDetailsPage } from "@pages/workspace/job-details-page";
 import { ApplicationsPage } from "@pages/applications-page/applications-page";
 import { ApplicationView } from "@pages/applications-page/application-view";
+import { CompaniesPage } from "@pages/companies-page/companies-page";
 import { ContentPanel } from "@pages/workspace/content-panel";
 import { ResizableAside } from "@pages/workspace/resizable-aside";
 import { TemplateBar } from "@pages/workspace/template-bar";
@@ -287,6 +288,9 @@ export function Workspace({ route }: { route: ShellRoute }): JSX.Element {
           {!missing && isEmpty && <NoJobs />}
           {!missing && tool === "vault" && <VaultPage />}
           {!missing && route.kind === "applications" && <ApplicationsPage />}
+          {!missing && route.kind === "companies" && (
+            <CompaniesPage companyId={route.id} />
+          )}
           {!missing && route.kind === "application" && (
             <Box sx={{ flex: 1, minWidth: 0, overflow: "auto" }}>
               <ApplicationView applicationId={route.id} />
@@ -401,6 +405,8 @@ function titleOf(route: ShellRoute, jobName: string): string {
     case "applications":
     case "application":
       return "Applications";
+    case "companies":
+      return "Companies";
   }
 }
 

@@ -1,6 +1,7 @@
 import { CURRENT_APPLICATION_VERSION } from "@custom-types/application-types";
 import { CURRENT_CANDIDATE_VERSION } from "@custom-types/candidate-types";
 import { CURRENT_JOB_VERSION } from "@custom-types/job-types";
+import { CURRENT_COMPANY_VERSION } from "@custom-types/company-types";
 import { CURRENT_TEMPLATE_VERSION } from "@custom-types/template-types";
 import { CURRENT_VAULT_VERSION } from "@custom-types/vault-types";
 import {
@@ -16,7 +17,8 @@ import {
 import { APP_VERSION } from "@shared/version";
 
 /** The kinds that are one JSON object with a `version` field (the vault chain lives in `migrate-vault.ts`) */
-export type ChainKind = "job" | "template" | "application" | "candidate";
+export type ChainKind =
+  "job" | "template" | "application" | "candidate" | "company";
 
 interface Chain {
   /** The format version this app writes and reads */
@@ -157,6 +159,7 @@ export const MIGRATION_CHAINS: Record<ChainKind, Chain> = {
     steps: [APPLICATION_V1_TO_V2, APPLICATION_V2_TO_V3],
   },
   candidate: { current: CURRENT_CANDIDATE_VERSION, steps: [] },
+  company: { current: CURRENT_COMPANY_VERSION, steps: [] },
 };
 
 /** Every file kind with the current format version, for the guard test and for documentation */
@@ -167,6 +170,7 @@ export const CURRENT_FORMAT_VERSIONS: Record<FileKind, number> = {
   template: CURRENT_TEMPLATE_VERSION,
   application: CURRENT_APPLICATION_VERSION,
   candidate: CURRENT_CANDIDATE_VERSION,
+  company: CURRENT_COMPANY_VERSION,
   backup: CURRENT_BACKUP_VERSION,
 };
 

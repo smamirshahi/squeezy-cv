@@ -9,6 +9,11 @@ import {
   Candidate,
   CandidateSchema,
 } from "@custom-types/candidate-types";
+import {
+  COMPANY_ID_PATTERN,
+  Company,
+  CompanySchema,
+} from "@custom-types/company-types";
 import { CURRENT_VAULT_VERSION, CvFile } from "@custom-types/vault-types";
 import { Job, JobSchema, JOB_ID_PATTERN } from "@custom-types/job-types";
 import {
@@ -35,6 +40,7 @@ const VAULT_KEY = "vault.json";
 const TEMPLATES = "templates/";
 const JOBS = "jobs/";
 const CANDIDATES = "candidates/";
+const COMPANIES = "companies/";
 const APPLICATIONS = "applications/";
 const APPLICATION_FILE = "application.json";
 const APPLICATION_PDF = "cv.pdf";
@@ -59,7 +65,7 @@ function checkId(label: string, pattern: RegExp, id: string): void {
 
 /**
  * Browser mode: the same data as the `data/` folder, in IndexedDB. Keys are the file paths
- * (`vault.json`, `templates/<id>.json`, `jobs/<id>.json`, `candidates/<id>.json`,
+ * (`vault.json`, `templates/<id>.json`, `jobs/<id>.json`, `candidates/<id>.json`, `companies/<id>.json`,
  * `applications/<id>/application.json` and `cv.pdf`). Every save keeps the previous version
  * at `<key>.bak` and every delete keeps a copy at `<key>.deleted`, like the file storage.
  * Reads validate against the shared schemas and run the migration chains.
@@ -430,5 +436,46 @@ export class IdbCvStorage implements CvStorage {
   async deleteCandidate(id: string): Promise<void> {
     checkId("A candidate", CANDIDATE_ID_PATTERN, id);
     await this.deleteRecord(`${CANDIDATES}${id}.json`, `candidate ${id}`);
+  }
+
+  async listCompanies(): Promise<Company[]> {
+    const result: Company[] = [];
+    for (const id of await this.idsIn(COMPANIES, COMPANY_ID_PATTERN)) {
+      try {
+        result.push(await this.loadCompany(id));
+      } catch (error) {
+        if (error instanceof StorageError) {
+          continue;
+        }
+        throw error;
+      }
+    }
+    return result;
+  }
+
+  async loadCompany(id: string): Promise<Company> {
+    checkId("A company", COMPANY_ID_PATTERN, id);
+    return this.loadRecord(
+      "company",
+      `${COMPANIES}${id}.json`,
+      id,
+      `company ${id}`,
+      CompanySchema.guard
+    );
+  }
+
+  async saveCompany(company: Company): Promise<void> {
+    checkId("A company", COMPANY_ID_PATTERN, company.id);
+    await this.saveRecord(
+      "company",
+      `${COMPANIES}${company.id}.json`,
+      company,
+      CompanySchema.guard(company)
+    );
+  }
+
+  async deleteCompany(id: string): Promise<void> {
+    checkId("A company", COMPANY_ID_PATTERN, id);
+    await this.deleteRecord(`${COMPANIES}${id}.json`, `company ${id}`);
   }
 }
