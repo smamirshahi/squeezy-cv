@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import { TopBar } from "@pages/workspace/top-bar";
@@ -73,4 +79,24 @@ describe("phone shell", () => {
       screen.getByRole("navigation", { name: "How the app works" })
     ).toBeTruthy();
   });
+});
+
+describe("companies in the rail", () => {
+  it.each([
+    ["phone", 390, "vertical"],
+    ["desktop", 1440, "horizontal"],
+  ])(
+    "come last, apart from the CV tools, on a %s",
+    (_name, width, orientation) => {
+      useWidth(width);
+      showBoth();
+      const rail = screen.getByRole("navigation", { name: "Tools" });
+      const separator = within(rail).getByRole("separator");
+      expect(separator.getAttribute("aria-orientation")).toBe(orientation);
+      expect(separator.previousElementSibling?.textContent).toBe(
+        "Applications"
+      );
+      expect(separator.nextElementSibling?.textContent).toBe("Companies");
+    }
+  );
 });

@@ -9,11 +9,11 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 ## [Unreleased]
 
-## [0.31.0] - 2026-12-23
+## [0.31.0] - 2026-12-25
 
 ### Added
 
-- Companies (#641): a new item in the sidebar for the companies you would like to apply to, with website, career page, why you are interested, notes, interest, location, work mode, tags and when you last checked the career page. Search and sort the list, start a job for a company, and see the jobs and applications with the same company name.
+- Companies (#641): a new item in the sidebar, below Applications and apart from the CV steps, for the companies you would like to apply to, with website, career page, why you are interested, notes, interest, location, work mode, tags and when you last checked the career page. Search and sort the list, start a job for a company, and see the jobs and applications with the same company name.
 - Companies are part of data backup and restore, restore points and "Delete all my data". They are never part of a CV.
 
 ## [0.30.0] - 2026-12-08

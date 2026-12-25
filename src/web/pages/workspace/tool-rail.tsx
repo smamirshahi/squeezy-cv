@@ -36,7 +36,11 @@ interface RailItem {
   kind: Route["kind"];
 }
 
-const ITEMS: RailItem[] = [
+/**
+ * The tools in the order of the CV process, then, after a divider, what is not a step of it
+ * (#641: Companies)
+ */
+const ITEMS: (RailItem | "divider")[] = [
   {
     label: "Vault",
     icon: <FolderOpenIcon fontSize="small" />,
@@ -50,12 +54,6 @@ const ITEMS: RailItem[] = [
     to: () => ({ kind: "templates", tab: "templates" }),
   },
   {
-    label: "Companies",
-    icon: <BusinessIcon fontSize="small" />,
-    kind: "companies",
-    to: () => ({ kind: "companies" }),
-  },
-  {
     label: "Apply",
     icon: <WorkOutlineIcon fontSize="small" />,
     kind: "jobs",
@@ -66,6 +64,13 @@ const ITEMS: RailItem[] = [
     icon: <DescriptionOutlinedIcon fontSize="small" />,
     kind: "applications",
     to: () => ({ kind: "applications", search: "" }),
+  },
+  "divider",
+  {
+    label: "Companies",
+    icon: <BusinessIcon fontSize="small" />,
+    kind: "companies",
+    to: () => ({ kind: "companies" }),
   },
 ];
 
@@ -111,6 +116,25 @@ export function ToolRail(): JSX.Element {
       ).map((item) => {
         if (item === null) {
           return <Box key="spacer" sx={{ flex: 1 }} />;
+        }
+        if (item === "divider") {
+          // Upright between the tabs of a phone's bottom bar, flat in the rail
+          return (
+            <Box
+              key="divider"
+              role="separator"
+              aria-orientation={isPhone ? "vertical" : "horizontal"}
+              sx={{
+                flex: "none",
+                alignSelf: { xs: "stretch", sm: "center" },
+                width: { xs: "1px", sm: 48 },
+                height: { xs: "auto", sm: "1px" },
+                mx: { xs: 0.5, sm: 0 },
+                my: { xs: 0.5, sm: 0.75 },
+                bgcolor: WORKSPACE_COLORS.border,
+              }}
+            />
+          );
         }
         if (item === "about") {
           return (
