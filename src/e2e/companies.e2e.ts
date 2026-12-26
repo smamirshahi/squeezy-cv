@@ -48,7 +48,7 @@ describe("companies", () => {
     await page.getByRole("link", { name: "Job: Acme Ltd" }).waitFor();
   });
 
-  it("keeps the links at the right end of the name row, also with a long name", async () => {
+  it("keeps Checked today and the links at the right end of the name row", async () => {
     await page.goto(`${app.webUrl}/companies`);
     await page.getByRole("link", { name: "Acme Ltd", exact: true }).click();
     const heading = page.getByRole("heading", { level: 1 });
@@ -65,6 +65,12 @@ describe("companies", () => {
         Math.abs((await middle(action)) - (await middle(heading)))
       ).toBeLessThan(4);
     }
+    // Checked today is directly left of the first icon
+    const checkedBox = await checked.boundingBox();
+    const gap =
+      (await career.boundingBox())!.x - (checkedBox!.x + checkedBox!.width);
+    expect(gap).toBeGreaterThanOrEqual(0);
+    expect(gap).toBeLessThanOrEqual(8);
     // The right end of the row lines up with the fields below
     const rightEdge = async (target: typeof heading): Promise<number> => {
       const box = await target.boundingBox();
@@ -80,14 +86,16 @@ describe("companies", () => {
     await page.getByRole("heading", { name }).waitFor();
     const headingBox = await heading.boundingBox();
     const careerBox = await career.boundingBox();
-    // Still at the top right, with the name wrapping beside it
-    expect(careerBox!.x).toBeGreaterThanOrEqual(
-      headingBox!.x + headingBox!.width
-    );
-    expect(Math.abs(careerBox!.y - headingBox!.y)).toBeLessThan(8);
-    expect((await checked.boundingBox())!.y).toBeGreaterThanOrEqual(
-      headingBox!.y + headingBox!.height
-    );
+    // The actions move under the name, together and still at the right end
+    const bottom = headingBox!.y + headingBox!.height;
+    expect(careerBox!.y).toBeGreaterThanOrEqual(bottom);
+    expect((await checked.boundingBox())!.y).toBeGreaterThanOrEqual(bottom);
+    expect(
+      Math.abs((await middle(checked)) - (await middle(career)))
+    ).toBeLessThan(4);
+    expect(
+      Math.abs((await rightEdge(last)) - (await rightEdge(field.locator(".."))))
+    ).toBeLessThan(4);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth
     );
