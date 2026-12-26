@@ -24,6 +24,7 @@ import { SortingIcons } from "@pages/editor-page/accordion/sorting-icons";
 import { SectionTitleField } from "@pages/editor-page/sections/section-title-field";
 import { UnsortedPlacement } from "@pages/workspace/unsorted-placement";
 import { WORKSPACE_COLORS } from "@pages/workspace/workspace-tokens";
+import { wideFrom } from "@pages/workspace/narrow-tables";
 import { requestFocusOnNewItem } from "@pages/workspace/new-item-focus";
 import { useDraftFields, withDraft } from "@pages/workspace/draft-fields";
 import { navigate, onAppLinkClick, useRoute } from "@hooks/navigation";
@@ -254,6 +255,9 @@ interface TableColumn {
   /** Drawn smaller and grey, like a date */
   isMuted?: boolean;
 }
+
+/** From this width of the list the cells of an item are side by side; below it they are stacked */
+const WIDE = wideFrom(560);
 
 const THREE_COLUMNS = "minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.9fr)";
 
@@ -495,218 +499,227 @@ export function SectionItems({ section }: { section: Section }): JSX.Element {
     <>
       <SectionTitleField key={`title-${section.id}`} section={section} />
       {section.type === "unsorted" && <UnsortedPlacement section={section} />}
-      {table && section.items.length > 0 && (
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: {
-              xs: `minmax(0, 1fr) ${lastColumn.xs}px`,
-              sm: `minmax(0, 1fr) ${lastColumn.sm}px`,
-            },
-            borderBottom: `1px solid ${WORKSPACE_COLORS.border}`,
-            borderLeft: "3px solid transparent",
-          }}
-        >
+      <Box sx={{ containerType: "inline-size" }}>
+        {table && section.items.length > 0 && (
           <Box
             sx={{
-              display: { xs: "flex", sm: "grid" },
-              flexWrap: "wrap",
-              gridTemplateColumns: table?.template,
-              columnGap: 1.5,
-              px: 1.5,
+              display: "grid",
+              gridTemplateColumns: {
+                xs: `minmax(0, 1fr) ${lastColumn.xs}px`,
+                sm: `minmax(0, 1fr) ${lastColumn.sm}px`,
+              },
+              borderBottom: `1px solid ${WORKSPACE_COLORS.border}`,
+              borderLeft: "3px solid transparent",
             }}
           >
-            {table?.columns.map((column) => {
-              const option = options.find((entry) => entry.key === column.key);
-              const isActive = option !== undefined && option === sort;
-              const isDescending =
-                option?.kind === "date" ? !isReversed : isReversed;
-              // Sorting needs at least two items; with fewer the header is only a heading
-              if (!option || section.items.length < MIN_ITEMS_TO_SORT) {
+            <Box
+              sx={{
+                display: "flex",
+                flexWrap: "wrap",
+                [WIDE]: { display: "grid" },
+                gridTemplateColumns: table?.template,
+                columnGap: 1.5,
+                px: 1.5,
+              }}
+            >
+              {table?.columns.map((column) => {
+                const option = options.find(
+                  (entry) => entry.key === column.key
+                );
+                const isActive = option !== undefined && option === sort;
+                const isDescending =
+                  option?.kind === "date" ? !isReversed : isReversed;
+                // Sorting needs at least two items; with fewer the header is only a heading
+                if (!option || section.items.length < MIN_ITEMS_TO_SORT) {
+                  return (
+                    <Box
+                      key={column.key}
+                      sx={{
+                        py: 1,
+                        fontSize: 11,
+                        fontWeight: 600,
+                        letterSpacing: "0.06em",
+                        textTransform: "uppercase",
+                        color: WORKSPACE_COLORS.muted,
+                      }}
+                    >
+                      {column.label}
+                    </Box>
+                  );
+                }
                 return (
-                  <Box
+                  <ButtonBase
                     key={column.key}
+                    aria-label={`Sort by ${column.label}${
+                      isActive
+                        ? ` (now ${SORT_DIRECTION_HINTS[option.kind][isReversed ? 1 : 0]})`
+                        : ""
+                    }`}
+                    onClick={() => {
+                      if (isActive) {
+                        setIsReversed((value) => !value);
+                      } else {
+                        setSortKey(column.key);
+                        setIsReversed(false);
+                      }
+                    }}
                     sx={{
+                      justifyContent: "flex-start",
+                      gap: 0.5,
                       py: 1,
+                      minWidth: 0,
                       fontSize: 11,
                       fontWeight: 600,
                       letterSpacing: "0.06em",
                       textTransform: "uppercase",
-                      color: WORKSPACE_COLORS.muted,
+                      color: isActive
+                        ? WORKSPACE_COLORS.text
+                        : WORKSPACE_COLORS.muted,
+                      "&:hover": { color: WORKSPACE_COLORS.text },
                     }}
                   >
-                    {column.label}
-                  </Box>
+                    <span>{column.label}</span>
+                    {isActive &&
+                      (isDescending ? (
+                        <ArrowDownwardOutlinedIcon sx={{ fontSize: 14 }} />
+                      ) : (
+                        <ArrowUpwardOutlinedIcon sx={{ fontSize: 14 }} />
+                      ))}
+                  </ButtonBase>
                 );
-              }
-              return (
-                <ButtonBase
-                  key={column.key}
-                  aria-label={`Sort by ${column.label}${
-                    isActive
-                      ? ` (now ${SORT_DIRECTION_HINTS[option.kind][isReversed ? 1 : 0]})`
-                      : ""
-                  }`}
-                  onClick={() => {
-                    if (isActive) {
-                      setIsReversed((value) => !value);
-                    } else {
-                      setSortKey(column.key);
-                      setIsReversed(false);
-                    }
-                  }}
-                  sx={{
-                    justifyContent: "flex-start",
-                    gap: 0.5,
-                    py: 1,
-                    minWidth: 0,
-                    fontSize: 11,
-                    fontWeight: 600,
-                    letterSpacing: "0.06em",
-                    textTransform: "uppercase",
-                    color: isActive
-                      ? WORKSPACE_COLORS.text
-                      : WORKSPACE_COLORS.muted,
-                    "&:hover": { color: WORKSPACE_COLORS.text },
-                  }}
-                >
-                  <span>{column.label}</span>
-                  {isActive &&
-                    (isDescending ? (
-                      <ArrowDownwardOutlinedIcon sx={{ fontSize: 14 }} />
-                    ) : (
-                      <ArrowUpwardOutlinedIcon sx={{ fontSize: 14 }} />
-                    ))}
-                </ButtonBase>
-              );
-            })}
+              })}
+            </Box>
+            <span />
           </Box>
-          <span />
-        </Box>
-      )}
-      <Box
-        component="ul"
-        aria-label="Items"
-        sx={{ listStyle: "none", m: 0, p: 0 }}
-      >
-        {viewItems.map((item, index) => {
-          const isSelected = selected?.id === item.id;
-          const shown = withDraft(item, draftFields);
-          const title =
-            datedTitle(
-              getItemLabel(shown, Infinity),
-              shown.fields.startDate,
-              shown.fields.endDate,
-              (day) => dayjs(day).format(dateFormat)
-            ) || "(untitled)";
-          const columns = entryColumns(shown, (day) =>
-            dayjs(day).format(dateFormat)
-          );
-          return (
-            <Box
-              component="li"
-              key={item.id}
-              data-selected={isSelected}
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                borderBottom: `1px solid ${WORKSPACE_COLORS.border}`,
-                borderLeft: `3px solid ${
-                  isSelected ? WORKSPACE_COLORS.accent : "transparent"
-                }`,
-                bgcolor: isSelected
-                  ? WORKSPACE_COLORS.accentSoft
-                  : "transparent",
-              }}
-            >
+        )}
+        <Box
+          component="ul"
+          aria-label="Items"
+          sx={{ listStyle: "none", m: 0, p: 0 }}
+        >
+          {viewItems.map((item, index) => {
+            const isSelected = selected?.id === item.id;
+            const shown = withDraft(item, draftFields);
+            const title =
+              datedTitle(
+                getItemLabel(shown, Infinity),
+                shown.fields.startDate,
+                shown.fields.endDate,
+                (day) => dayjs(day).format(dateFormat)
+              ) || "(untitled)";
+            const columns = entryColumns(shown, (day) =>
+              dayjs(day).format(dateFormat)
+            );
+            return (
               <Box
-                component="a"
-                href={formatRoute({
-                  kind: "vault",
-                  sectionId: section.id,
-                  itemId: item.id,
-                })}
-                aria-current={isSelected}
-                onClick={(event: MouseEvent<HTMLElement>) =>
-                  onAppLinkClick(event, {
+                component="li"
+                key={item.id}
+                data-selected={isSelected}
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  borderBottom: `1px solid ${WORKSPACE_COLORS.border}`,
+                  borderLeft: `3px solid ${
+                    isSelected ? WORKSPACE_COLORS.accent : "transparent"
+                  }`,
+                  bgcolor: isSelected
+                    ? WORKSPACE_COLORS.accentSoft
+                    : "transparent",
+                }}
+              >
+                <Box
+                  component="a"
+                  href={formatRoute({
                     kind: "vault",
                     sectionId: section.id,
                     itemId: item.id,
-                  })
-                }
-                sx={{
-                  flex: 1,
-                  minWidth: 0,
-                  color: "inherit",
-                  textDecoration: "none",
-                  px: 1.5,
-                  py: 1.5,
-                  fontWeight: isSelected ? 600 : 400,
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: { xs: "normal", sm: "nowrap" },
-                  ...(table && {
-                    display: "grid",
-                    gridTemplateColumns: {
-                      xs: "minmax(0, 1fr)",
-                      sm: table.template,
-                    },
-                    rowGap: { xs: 0.25, sm: 0 },
-                    columnGap: 1.5,
-                    alignItems: "center",
-                  }),
-                }}
-              >
-                {table
-                  ? table.columns.map((column, position) => (
-                      <Box
-                        key={column.key}
-                        component="span"
-                        sx={{
-                          minWidth: 0,
-                          overflow: "hidden",
-                          textOverflow: { xs: "clip", sm: "ellipsis" },
-                          overflowWrap: { xs: "anywhere", sm: "normal" },
-                          ...(position > 0 && { fontWeight: 400 }),
-                          ...(column.isMuted && {
-                            fontSize: 13,
-                            color: WORKSPACE_COLORS.muted,
-                          }),
-                        }}
-                      >
-                        {column.value(columns, shown)}
-                      </Box>
-                    ))
-                  : title}
-              </Box>
-              {canReorder && (
-                <SortingIcons
-                  index={index}
-                  swapFunction={(_from, toIndex) =>
-                    dispatch(
-                      moveItem({
-                        sectionId: section.id,
-                        itemId: item.id,
-                        toIndex,
-                      })
-                    )
+                  })}
+                  aria-current={isSelected}
+                  onClick={(event: MouseEvent<HTMLElement>) =>
+                    onAppLinkClick(event, {
+                      kind: "vault",
+                      sectionId: section.id,
+                      itemId: item.id,
+                    })
                   }
-                  isLastEntity={index === viewItems.length - 1}
-                />
-              )}
-              <IconButton
-                aria-label={`Delete ${title}`}
-                onClick={() => setRemovingId(item.id)}
-                sx={{
-                  minWidth: { xs: 44, sm: 0 },
-                  minHeight: { xs: 44, sm: 0 },
-                }}
-              >
-                <DeleteIcon />
-              </IconButton>
-            </Box>
-          );
-        })}
+                  sx={{
+                    flex: 1,
+                    minWidth: 0,
+                    color: "inherit",
+                    textDecoration: "none",
+                    px: 1.5,
+                    py: 1.5,
+                    fontWeight: isSelected ? 600 : 400,
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: { xs: "normal", sm: "nowrap" },
+                    ...(table && {
+                      display: "grid",
+                      whiteSpace: "normal",
+                      gridTemplateColumns: "minmax(0, 1fr)",
+                      rowGap: 0.25,
+                      columnGap: 1.5,
+                      alignItems: "center",
+                      [WIDE]: {
+                        gridTemplateColumns: table.template,
+                        rowGap: 0,
+                        whiteSpace: "nowrap",
+                      },
+                    }),
+                  }}
+                >
+                  {table
+                    ? table.columns.map((column, position) => (
+                        <Box
+                          key={column.key}
+                          component="span"
+                          sx={{
+                            minWidth: 0,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            overflowWrap: "anywhere",
+                            [WIDE]: { overflowWrap: "normal" },
+                            ...(position > 0 && { fontWeight: 400 }),
+                            ...(column.isMuted && {
+                              fontSize: 13,
+                              color: WORKSPACE_COLORS.muted,
+                            }),
+                          }}
+                        >
+                          {column.value(columns, shown)}
+                        </Box>
+                      ))
+                    : title}
+                </Box>
+                {canReorder && (
+                  <SortingIcons
+                    index={index}
+                    swapFunction={(_from, toIndex) =>
+                      dispatch(
+                        moveItem({
+                          sectionId: section.id,
+                          itemId: item.id,
+                          toIndex,
+                        })
+                      )
+                    }
+                    isLastEntity={index === viewItems.length - 1}
+                  />
+                )}
+                <IconButton
+                  aria-label={`Delete ${title}`}
+                  onClick={() => setRemovingId(item.id)}
+                  sx={{
+                    minWidth: { xs: 44, sm: 0 },
+                    minHeight: { xs: 44, sm: 0 },
+                  }}
+                >
+                  <DeleteIcon />
+                </IconButton>
+              </Box>
+            );
+          })}
+        </Box>
       </Box>
       <Button
         startIcon={<AddIcon />}

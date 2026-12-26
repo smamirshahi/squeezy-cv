@@ -123,7 +123,10 @@ export function JobHeadline({
               </Box>
             </TableCell>
             <TableCell>Title</TableCell>
-            <TableCell sx={{ width: 150 }}>Relevance</TableCell>
+            {/* Only as wide as its badges, so the titles get the room */}
+            <TableCell sx={{ width: "1%", whiteSpace: "nowrap" }}>
+              Relevance
+            </TableCell>
             {chosen.length > 1 && <TableCell>Order</TableCell>}
           </TableRow>
         </TableHead>
