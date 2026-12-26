@@ -9,6 +9,10 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 ## [Unreleased]
 
+### Changed
+
+- The GitHub link moved from the sidebar to the top left of the top bar (#643). On a phone it stays in the More menu.
+
 ## [0.31.0] - 2026-12-25
 
 ### Added

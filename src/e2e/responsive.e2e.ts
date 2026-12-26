@@ -177,6 +177,42 @@ describe("navigation follows the size", () => {
   });
 });
 
+describe("the GitHub link", () => {
+  const NAME = "Squeezy CV on GitHub (opens in a new tab)";
+
+  for (const width of [1440, 1200, 900, 600]) {
+    it(`is at the top left of the top bar at ${width}`, async () => {
+      await page.setViewportSize({ width, height: 900 });
+      await open("/vault");
+      const link = page.getByRole("link", { name: NAME });
+      await expect(link.count()).resolves.toBe(1);
+      const box = await page
+        .getByRole("banner")
+        .getByRole("link", {
+          name: NAME,
+        })
+        .boundingBox();
+      expect((box?.x ?? width) + (box?.width ?? 0)).toBeLessThan(width / 3);
+      expect(box?.y ?? 100).toBeLessThan(48);
+      expect(await pageOverflow()).toBeLessThanOrEqual(0);
+      expect(await unreachableControls()).toEqual([]);
+    });
+  }
+
+  it("is in the More menu on a phone", async () => {
+    await page.setViewportSize({ width: PHONE_WIDTH, height: 844 });
+    await open("/vault");
+    await expect(page.getByRole("link", { name: NAME }).count()).resolves.toBe(
+      0
+    );
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    const item = page.getByRole("menuitem", { name: NAME });
+    await expect(item.count()).resolves.toBe(1);
+    await expect(item.isVisible()).resolves.toBe(true);
+    await page.keyboard.press("Escape");
+  });
+});
+
 describe("the CV paper does not depend on the window size", () => {
   it("has the same layout size at every width", async () => {
     const sizes: { width: number; height: number }[] = [];
