@@ -106,3 +106,33 @@ export function twoColumnLayout(
       .map((s) => s.id),
   };
 }
+
+/**
+ * The sections a CV can show: placed by the template's `layout` and not removed from the job
+ * (`hiddenSections`), in the order given. What a job lists, and sends to AI, is only these.
+ */
+export function sectionsOnPage<T extends { id: string }>(
+  sections: T[],
+  layout: SectionColumns,
+  hiddenSections: string[] = []
+): T[] {
+  const placed = new Set(SIDES.flatMap((side) => layout[side]));
+  return sections.filter(
+    (section) => placed.has(section.id) && !hiddenSections.includes(section.id)
+  );
+}
+
+/**
+ * `sectionsOnPage` in the order the page draws them: full width, then the left column, then
+ * the right. The order the Outline, the Apply steps and "Score all sections" share.
+ */
+export function sectionsInPageOrder<T extends { id: string }>(
+  sections: T[],
+  layout: SectionColumns,
+  hiddenSections: string[] = []
+): T[] {
+  const order = SIDES.flatMap((side) => layout[side]);
+  return sectionsOnPage(sections, layout, hiddenSections).sort(
+    (a, b) => order.indexOf(a.id) - order.indexOf(b.id)
+  );
+}

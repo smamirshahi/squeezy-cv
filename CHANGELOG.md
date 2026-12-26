@@ -9,6 +9,13 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 ## [Unreleased]
 
+## [0.34.1] - 2026-12-26
+
+### Fixed
+
+- A section the selected template does not include is no longer a step in Apply or General CV, and its text is no longer sent to AI (score all sections, ATS wording suggestions, chat) (#646).
+- The section steps in Apply and General CV, and the order "Score all sections" goes through them, now follow the template and the CV page instead of the Vault; with columns, full width comes first, then left, then right, as in the Outline (#646).
+
 ## [0.34.0] - 2026-12-26
 
 ### Fixed
@@ -866,7 +873,8 @@ refer to GitHub issues.
 - Chat: streaming replies (#136) and compound requests (#135) are open.
 - Gemini and Groq have not been tried against the real services (#134).
 
-[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.34.0...HEAD
+[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.34.1...HEAD
+[0.34.1]: https://github.com/smamirshahi/squeezy-cv/compare/v0.34.0...v0.34.1
 [0.34.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.31.0...v0.32.0

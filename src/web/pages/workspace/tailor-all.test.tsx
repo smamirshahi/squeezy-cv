@@ -19,6 +19,8 @@ import {
   activeJobSelector,
   setItemSelection,
   setJobAnalysis,
+  activeVariantSelector,
+  setTemplateLook,
 } from "@store/jobs/jobs-slice";
 import { setVault, vaultSelector } from "@store/vault/vault-slice";
 import { JOB_TITLES_SECTION } from "@shared/vault/job-titles";
@@ -129,5 +131,60 @@ describe("TailorAll (Score all sections)", () => {
     );
     await screen.findByText(/^Scored 0 entries/);
     expect(asked).not.toContain(JOB_TITLES_SECTION);
+  });
+});
+
+describe("TailorAll with a template that leaves out a section", () => {
+  it("never sends that section to the AI", async () => {
+    const { store, asked } = setup(false);
+    const left = vaultSelector(store.getState()).sections.find(
+      (section) => section.items.length > 0
+    )!;
+    const variant = activeVariantSelector(store.getState());
+    const without = (ids: string[]) => ids.filter((id) => id !== left.id);
+    act(() => {
+      store.dispatch(
+        setTemplateLook({
+          templateId: activeJobSelector(store.getState()).templateId,
+          layout: {
+            fullWidth: without(variant.layout.fullWidth),
+            left: without(variant.layout.left),
+            right: without(variant.layout.right),
+          },
+          style: variant.style,
+        })
+      );
+    });
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Score all sections" })
+    );
+    await waitFor(() =>
+      expect(screen.getByText(/^Scored 0 entries/)).toBeTruthy()
+    );
+    expect(asked.length).toBeGreaterThan(0);
+    expect(asked).not.toContain(left.id);
+  });
+
+  it("scores the sections in the template's order, not the Vault's", async () => {
+    const { store, asked } = setup(false);
+    const reversed = vaultSelector(store.getState())
+      .sections.filter((section) => section.items.length > 0)
+      .map((section) => section.id)
+      .reverse();
+    act(() => {
+      store.dispatch(
+        setTemplateLook({
+          templateId: activeJobSelector(store.getState()).templateId,
+          layout: { fullWidth: reversed, left: [], right: [] },
+          style: activeVariantSelector(store.getState()).style,
+        })
+      );
+    });
+    const button = screen.getByRole("button", { name: "Score all sections" });
+    await waitFor(() =>
+      expect((button as HTMLButtonElement).disabled).toBe(false)
+    );
+    fireEvent.click(button);
+    await waitFor(() => expect(asked).toEqual(reversed));
   });
 });

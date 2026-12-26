@@ -232,7 +232,7 @@ function toRefs(map: Map<string, string>, ids: string[]): string[] {
 }
 
 /**
- * One chat turn: the CV (short names, no profile), how the variant is now, the recent
+ * One chat turn: the CV (short names, no profile, only the template's sections), how the variant is now, the recent
  * messages and what the user asked; the answer is a short reply plus typed operations that
  * the user ticks before anything is applied. Nothing is applied here.
  */
@@ -242,7 +242,13 @@ export async function chat(
   request: ChatRequest,
   options: { isMaskingOrganisations?: boolean } = {}
 ): Promise<ChatResponse> {
-  const refs = buildRefs(vault);
+  // Only what the template places: no other section is sent, or changed by the answer
+  const placed = new Set(request.context.sectionOrder);
+  const shown = {
+    ...vault,
+    sections: vault.sections.filter((section) => placed.has(section.id)),
+  };
+  const refs = buildRefs(shown);
   const raw = await ai.generate({
     promptName: "chat-edit",
     input: JSON.stringify({
@@ -255,13 +261,13 @@ export async function chat(
         highlightedItems: toRefs(refs.items, request.context.emphasisedItemIds),
         sectionOrder: toRefs(refs.sections, request.context.sectionOrder),
       },
-      cv: describeCv(vault, refs),
+      cv: describeCv(shown, refs),
       ...spellingInput(request.language),
     }),
     schema: RawChatAnswerSchema,
     personal: personalOf(vault, options.isMaskingOrganisations === true),
   });
-  const { operations, warnings } = toOperations(vault, refs, raw);
+  const { operations, warnings } = toOperations(shown, refs, raw);
   const reply =
     raw.reply?.trim() ||
     (operations.length > 0

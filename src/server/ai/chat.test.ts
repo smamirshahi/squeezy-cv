@@ -206,6 +206,27 @@ describe("chat", () => {
     ]);
   });
 
+  it("sends and changes only the sections the template places", async () => {
+    const left = vault.sections.find((s) => s.items.includes(job))!;
+    const ai = new FakeAi({
+      operations: [{ op: "hideItem", item: job.id }],
+    });
+    const result = await chat(ai, vault, {
+      ...baseRequest,
+      context: {
+        ...baseRequest.context,
+        sectionOrder: sectionIds.filter((id) => id !== left.id),
+      },
+    });
+    const sent = JSON.parse(ai.sent);
+    expect(
+      sent.cv.sections.map((s: { title: string }) => s.title)
+    ).not.toContain(left.title);
+    expect(sent.cv.sections.length).toBeGreaterThan(0);
+    expect(result.operations).toEqual([]);
+    expect(result.warnings).toHaveLength(1);
+  });
+
   it("has a sensible reply when the model gives none", async () => {
     const some = await chat(
       new FakeAi({ operations: [{ op: "hideItem", item: "i1" }] }),

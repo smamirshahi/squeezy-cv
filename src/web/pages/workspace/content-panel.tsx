@@ -11,18 +11,17 @@ import { GeneralStep } from "@pages/workspace/general-step";
 import { SectionTailor } from "@pages/workspace/section-tailor";
 import { Inspector } from "@pages/workspace/inspector";
 import { useViewport } from "@hooks/use-viewport";
+import { useJobSections } from "@hooks/use-job-sections";
 import { ResizableAside } from "@pages/workspace/resizable-aside";
 import { WORKSPACE_COLORS } from "@pages/workspace/workspace-tokens";
 import { OPEN_GENERAL_EVENT } from "@pages/workspace/general-settings-event";
 import { JOB_TITLES_SECTION } from "@shared/vault/job-titles";
 import {
-  activeVariantSelector,
   isPlaceholderSelector,
   jobsSelector,
   setJobDetails,
 } from "@store/jobs/jobs-slice";
 import { useAppDispatch, useAppSelector } from "@store/store-helper";
-import { sectionsSelector } from "@store/vault/vault-slice";
 
 const GENERAL_STEP = "general";
 const HEADER_STEP = "header";
@@ -36,8 +35,7 @@ const HEADER_STEP = "header";
 export function ContentPanel(): JSX.Element {
   const viewport = useViewport();
   const block = useAppSelector((s) => s.app.selectedBlock);
-  const sections = useAppSelector(sectionsSelector);
-  const hidden = useAppSelector(activeVariantSelector).hiddenSections ?? [];
+  const sections = useJobSections();
   const dispatch = useAppDispatch();
   const jobs = useAppSelector(jobsSelector);
   const activeJobId = useAppSelector((s) => s.jobs.activeJobId);
@@ -52,9 +50,7 @@ export function ContentPanel(): JSX.Element {
   const steps = [
     { id: GENERAL_STEP, label: "General" },
     { id: HEADER_STEP, label: "Header and links" },
-    ...sections
-      .filter((section) => !hidden.includes(section.id))
-      .map((section) => ({ id: section.id, label: section.title })),
+    ...sections.map((section) => ({ id: section.id, label: section.title })),
   ];
   const found = steps.findIndex((entry) => entry.id === step);
   const index = found === -1 ? 0 : found;

@@ -4,6 +4,7 @@ import { Alert, Box, Button, LinearProgress, Typography } from "@components/ui";
 import { CheckCircleOutlined as CheckCircleOutlinedIcon } from "@components/ui/icons";
 import { cssVar } from "@custom-styles/theme";
 import { navigate } from "@hooks/navigation";
+import { useJobSections } from "@hooks/use-job-sections";
 import { WORKSPACE_COLORS } from "@pages/workspace/workspace-tokens";
 import {
   AiStatus,
@@ -14,7 +15,6 @@ import {
 import { withOneApproval } from "@store/persistence/send-gate";
 import {
   activeJobSelector,
-  activeVariantSelector,
   setSectionScores,
   setTitleScores,
 } from "@store/jobs/jobs-slice";
@@ -24,12 +24,12 @@ import {
   MIN_TITLES_TO_CHOOSE,
   jobTitlesOf,
 } from "@shared/vault/job-titles";
-import { sectionsSelector, vaultSelector } from "@store/vault/vault-slice";
+import { vaultSelector } from "@store/vault/vault-slice";
 import { AiButton } from "@components/ai-button";
 
 /**
  * "Score all sections": the same scoring as each section's Score entries button, run for every
- * section the job includes, one after the other. The scores of a section appear as soon as it
+ * section the template places and the job includes, one after the other. The scores of a section appear as soon as it
  * is done, so the results still show per section; the bar shows how many sections are done.
  * It can be stopped between sections. Only scores are stored; nothing is hidden or moved.
  */
@@ -49,8 +49,7 @@ export function TailorAll({
 }): JSX.Element {
   const dispatch = useAppDispatch();
   const job = useAppSelector(activeJobSelector);
-  const removed = useAppSelector(activeVariantSelector).hiddenSections ?? [];
-  const sections = useAppSelector(sectionsSelector);
+  const sections = useJobSections();
   const api = useMemo(() => createApiClient(), []);
   const [ownStatus, setOwnStatus] = useState<AiStatus | null>(null);
   const status = givenStatus === undefined ? ownStatus : givenStatus;
@@ -74,9 +73,7 @@ export function TailorAll({
   const targets = [
     ...titleTarget,
     ...sections
-      .filter(
-        (section) => !removed.includes(section.id) && section.items.length > 0
-      )
+      .filter((section) => section.items.length > 0)
       .map((section) => ({ id: section.id, title: section.title })),
   ];
   const isRunning = current !== null;

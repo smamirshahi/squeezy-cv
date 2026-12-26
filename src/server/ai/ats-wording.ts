@@ -30,8 +30,9 @@ interface Candidate {
   context: Record<string, string>;
 }
 
-function candidatesOf(vault: Vault): Candidate[] {
+function candidatesOf(vault: Vault, sectionIds?: string[]): Candidate[] {
   return vault.sections
+    .filter((section) => sectionIds?.includes(section.id) ?? true)
     .flatMap((section) => section.items.map((item) => ({ section, item })))
     .flatMap(({ section, item }) => {
       const field = TEXT_FIELD[section.type];
@@ -75,7 +76,7 @@ export async function suggestAtsWording(
   if (terms.length === 0) {
     throw new NothingToWorkFromError("There are no keywords to work in.");
   }
-  const candidates = candidatesOf(vault);
+  const candidates = candidatesOf(vault, request.sectionIds);
   if (candidates.length === 0) {
     throw new NothingToWorkFromError(
       "There is no saved summary or description to reword. Write one in the vault and save first."

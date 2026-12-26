@@ -303,6 +303,7 @@ describe("Suggest natural wording (AI)", () => {
       expect.arrayContaining(["GraphQL", "Jest", "React.js"])
     );
     expect(body.reworded).toEqual(["React.js"]);
+    expect(body.sectionIds.length).toBeGreaterThan(0);
     expect(await screen.findByText(/nothing it could reword/)).toBeTruthy();
   });
 

@@ -28,6 +28,7 @@ import {
   computeBulletOrders,
   computeItemOrders,
 } from "@shared/variant/variant-utils";
+import { sectionsInPageOrder } from "@shared/vault/page-structure";
 import { WORKSPACE_COLORS } from "@pages/workspace/workspace-tokens";
 import { setSelectedBlock } from "@store/app/app-slice";
 import { useAppDispatch, useAppSelector } from "@store/store-helper";
@@ -163,15 +164,12 @@ export function Outline({ onClose }: Props): JSX.Element {
   const selected = useAppSelector((s) => s.app.selectedBlock);
   const [announcement, setAnnouncement] = useState<string>("");
 
-  const order = [...structure.fullWidth, ...structure.left, ...structure.right];
-  const removed = variant.hiddenSections ?? [];
-  // only what the template places and the job includes, like the page
-  const ordered = order
-    .map((id) => sections.find((section) => section.id === id))
-    .filter((section): section is Section => section !== undefined)
-    .filter(
-      (section) => !removed.includes(section.id) && section.items.length > 0
-    );
+  // only what the template places and the job includes, in the page's order
+  const ordered = sectionsInPageOrder(
+    sections,
+    structure,
+    variant.hiddenSections
+  ).filter((section) => section.items.length > 0);
 
   const sensors = useReorderSensors();
 
