@@ -2,6 +2,7 @@ import { Box, IconButton, Tooltip, Typography } from "@components/ui";
 import {
   ArrowForwardOutlined as ArrowForwardIcon,
   FeedbackOutlined as FeedbackOutlinedIcon,
+  GitHub as GitHubIcon,
   HistoryOutlined as HistoryOutlinedIcon,
   HelpOutlineOutlined as HelpOutlineIcon,
   InfoOutlined as InfoOutlinedIcon,
@@ -32,6 +33,7 @@ import { formatRoute, type Route } from "@shared/routing/routes";
 import { useAppDispatch, useAppSelector } from "@store/store-helper";
 import { WORKSPACE_COLORS } from "@pages/workspace/workspace-tokens";
 import { MoreMenu } from "@pages/workspace/more-menu";
+import { ABOUT } from "@pages/workspace/about-dialog";
 import { useViewport } from "@hooks/use-viewport";
 
 /** Label of a history step for a tooltip: the action name without its slice prefix */
@@ -358,13 +360,32 @@ export function TopBar(): JSX.Element {
       >
         Squeezy CV
       </Typography>
+      {/* On a phone the bar has no room for it: the More menu has the link */}
+      {!isPhone && (
+        <Tooltip title="GitHub">
+          <IconButton
+            size="small"
+            href={ABOUT.repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Squeezy CV on GitHub (opens in a new tab)"
+            sx={{
+              color: WORKSPACE_COLORS.barText,
+              ml: -0.5,
+              p: { xs: 1, lg: "5px" },
+            }}
+          >
+            <GitHubIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+      )}
       <IconButton
         size="small"
         aria-label="Tutorials"
         onClick={() => openHelp(0)}
         sx={{
           color: WORKSPACE_COLORS.barText,
-          ml: -0.5,
+          ml: isPhone ? -0.5 : -1,
           p: { xs: 1, lg: "5px" },
         }}
       >
