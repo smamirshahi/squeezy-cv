@@ -8,11 +8,7 @@ import {
   TextField,
   Typography,
 } from "@components/ui";
-import {
-  ExpandMoreOutlined as ExpandMoreIcon,
-  StarBorderOutlined as StarBorderOutlinedIcon,
-  StarOutlined as StarIcon,
-} from "@components/ui/icons";
+import { ExpandMoreOutlined as ExpandMoreIcon } from "@components/ui/icons";
 import { DndContext, closestCenter, DragEndEvent } from "@dnd-kit/core";
 import {
   SortableContext,
@@ -21,6 +17,7 @@ import {
 import { EyeToggle } from "@pages/workspace/eye-toggle";
 import { ItemParts, itemPartsOf } from "@pages/workspace/item-parts";
 import { RelevanceBadge } from "@pages/workspace/relevance-badge";
+import { wideFrom } from "@pages/workspace/narrow-tables";
 import { Variant, Wording } from "@custom-types/variant-types";
 import { Item, Section } from "@custom-types/vault-types";
 import {
@@ -37,7 +34,6 @@ import {
   computeBulletOrders,
   computeItemOrders,
 } from "@shared/variant/variant-utils";
-import { SortingIcons } from "@pages/editor-page/accordion/sorting-icons";
 import {
   SortableRow,
   WORDING_LABELS,
@@ -59,11 +55,37 @@ import {
 import { styleSelector } from "@store/cv-data/cv-data-slice";
 import { sectionsSelector } from "@store/vault/vault-slice";
 
-/** Columns of the table: drag handle, tick, entry, wording, highlight, order buttons, relevancy (far right, so the badges line up) */
-/** The Wording column only exists while some entry has bullets (otherwise it would only take room) */
-function columnsFor(hasWording: boolean): string {
-  return `32px 32px minmax(0, 1fr) ${hasWording ? "120px" : "0px"} 40px 64px 112px`;
+/** From this width of the card an entry is one table line: title, organisation, dates, relevancy */
+const WIDE = wideFrom(860);
+
+/** From this width of the card the dates sit to the right of the title; below it they go under it */
+const ROOMY = wideFrom(480);
+
+/** One of the small buttons at the start of a row: drag handle, eye, expand arrow */
+const LEAD_SLOT_PX = 32;
+
+/** The width of the relevancy badge's column, so the badges line up */
+const SCORE_COLUMN = "112px";
+
+/** The narrow group at the start of a row: one slot per button */
+function leadColumns(slots: number): string {
+  return `repeat(${slots}, ${LEAD_SLOT_PX}px)`;
 }
+
+/** The buttons at the start of a row, then everything else across the rest of the width */
+function rowGrid(slots: number): Record<string, unknown> {
+  return {
+    display: "grid",
+    gridTemplateColumns: `${slots * LEAD_SLOT_PX}px minmax(0, 1fr)`,
+    alignItems: "center",
+    columnGap: 1,
+    pl: 1,
+    pr: 2,
+  } as const;
+}
+
+/** An entry's title, organisation and dates: always shown in full */
+const WRAP = { overflowWrap: "anywhere" } as const;
 
 /** Inside the Entry cell: title, organisation, dates */
 interface ShownColumns {
@@ -71,9 +93,50 @@ interface ShownColumns {
   hasDates: boolean;
 }
 
-/** The columns inside the Entry cell; organisation and dates only exist when an entry of the section has them */
-function entryGrid({ hasOrganisation, hasDates }: ShownColumns): string {
-  return `minmax(0, 1.4fr)${hasOrganisation ? " minmax(0, 1fr)" : ""}${hasDates ? " minmax(0, 0.9fr)" : ""}`;
+/** The text columns of the wide table; organisation and dates only exist when an entry of the section has them */
+function wideColumns(
+  { hasOrganisation, hasDates }: ShownColumns,
+  hasRelevance: boolean
+): string {
+  return [
+    "minmax(0, 1.4fr)",
+    ...(hasOrganisation ? ["minmax(0, 1fr)"] : []),
+    ...(hasDates ? ["minmax(0, 0.9fr)"] : []),
+    ...(hasRelevance ? [SCORE_COLUMN] : []),
+  ].join(" ");
+}
+
+/**
+ * The text of an entry. Narrow: title, organisation, dates and score under each other. With some
+ * room: dates and score to the right of the title and organisation. Wide: one table line.
+ */
+function entryLayout(
+  shown: ShownColumns,
+  hasRelevance: boolean
+): Record<string, unknown> {
+  const wideAreas = [
+    "title",
+    ...(shown.hasOrganisation ? ["organisation"] : []),
+    ...(shown.hasDates ? ["dates"] : []),
+    ...(hasRelevance ? ["score"] : []),
+  ].join(" ");
+  return {
+    display: "grid",
+    gridTemplateColumns: "minmax(0, 1fr)",
+    gridTemplateAreas: '"title" "organisation" "dates" "score"',
+    columnGap: 1.5,
+    alignItems: "center",
+    minWidth: 0,
+    py: 0.75,
+    [ROOMY]: {
+      gridTemplateColumns: "minmax(0, 1fr) auto",
+      gridTemplateAreas: '"title dates" "organisation score"',
+    },
+    [WIDE]: {
+      gridTemplateColumns: wideColumns(shown, hasRelevance),
+      gridTemplateAreas: `"${wideAreas}"`,
+    },
+  } as const;
 }
 
 /** Which of the optional columns a section needs (a summary or a skills group has neither) */
@@ -85,16 +148,15 @@ function shownColumnsOf(section: Section): ShownColumns {
   };
 }
 
-/** True when some bullet has a Short, Long or Formal wording to choose from (otherwise the column would be empty) */
-function useHasWording(): boolean {
-  const sections = useAppSelector(sectionsSelector);
-  const variant = useAppSelector(activeVariantSelector);
-  return sections.some((section) =>
-    section.items.some((item) =>
-      jobBullets(item, variant.selection).some(
-        (bullet) => availableWordings(item, bullet.id).length > 1
+/** True when some entry or bullet has a relevancy score */
+function useHasRelevance(): boolean {
+  const { selection } = useAppSelector(activeVariantSelector);
+  return Object.values(selection).some(
+    (choice) =>
+      choice.relevance !== undefined ||
+      Object.values(choice.bullets ?? {}).some(
+        (bullet) => bullet.relevance !== undefined
       )
-    )
   );
 }
 
@@ -136,29 +198,30 @@ interface BulletRowsProps {
   isDimmed: boolean;
 }
 
-/** The bullets of one item, indented under it: tick, wording, order */
+/** The bullets of one item, indented under it: drag handle, tick, text, wording */
 function BulletRows({ item, isDimmed }: BulletRowsProps): JSX.Element {
-  const hasWording = useHasWording();
+  const hasRelevance = useHasRelevance();
   const dispatch = useAppDispatch();
   const variant = useAppSelector(activeVariantSelector);
   const sensors = useReorderSensors();
   const bullets = sortBulletsByVariant(item, variant.selection);
   const ids = bullets.map((b) => b.id);
 
-  function moveBullet(bulletId: string, toIndex: number): void {
-    dispatch(
-      setBulletOrders({
-        jobId: variant.id,
-        itemId: item.id,
-        orders: computeBulletOrders(item, variant, bulletId, toIndex),
-      })
-    );
-  }
-
   function handleDragEnd(event: DragEndEvent): void {
     const index = getDropIndex(ids, event);
     if (index !== null) {
-      moveBullet(String(event.active.id), index);
+      dispatch(
+        setBulletOrders({
+          jobId: variant.id,
+          itemId: item.id,
+          orders: computeBulletOrders(
+            item,
+            variant,
+            String(event.active.id),
+            index
+          ),
+        })
+      );
     }
   }
 
@@ -169,56 +232,67 @@ function BulletRows({ item, isDimmed }: BulletRowsProps): JSX.Element {
       onDragEnd={handleDragEnd}
     >
       <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-        {bullets.map((bullet, index) => {
+        {bullets.map((bullet) => {
           const choice = variant.selection[item.id]?.bullets?.[bullet.id];
           const isShown = choice?.isVisible !== false;
           const wordings: Wording[] = availableWordings(item, bullet.id);
+          const isGenerated = variant.selection[item.id]?.generated?.some(
+            (made) => made.id === bullet.id
+          );
           return (
             <SortableRow key={bullet.id} id={bullet.id}>
               {(handle) => (
                 <Box
                   sx={{
-                    display: "grid",
-                    gridTemplateColumns: columnsFor(hasWording),
-                    alignItems: "center",
-                    columnGap: 1,
+                    // The first slot is the indent: the text lines up with the entry's title
+                    ...rowGrid(3),
                     minHeight: 44,
-                    pl: 4.5,
-                    pr: 2.5,
                     borderTop: `1px solid ${WORKSPACE_COLORS.border}`,
                     bgcolor: WORKSPACE_COLORS.panelAlt,
                   }}
                 >
-                  {handle}
-                  <EyeToggle
-                    isShown={isShown}
-                    label={`bullet: ${shorten(bullet.text)}`}
-                    onChange={(next) =>
-                      dispatch(
-                        setBulletSelection({
-                          jobId: variant.id,
-                          itemId: item.id,
-                          bulletId: bullet.id,
-                          change: { isVisible: next },
-                        })
-                      )
-                    }
-                  />
+                  <Box
+                    sx={{
+                      display: "grid",
+                      gridTemplateColumns: leadColumns(3),
+                      alignItems: "center",
+                      justifyItems: "center",
+                    }}
+                  >
+                    <span />
+                    {handle}
+                    <EyeToggle
+                      isShown={isShown}
+                      label={`bullet: ${shorten(bullet.text)}`}
+                      onChange={(next) =>
+                        dispatch(
+                          setBulletSelection({
+                            jobId: variant.id,
+                            itemId: item.id,
+                            bulletId: bullet.id,
+                            change: { isVisible: next },
+                          })
+                        )
+                      }
+                    />
+                  </Box>
                   <Box
                     sx={{
                       display: "flex",
+                      flexWrap: "wrap",
                       alignItems: "center",
-                      gap: 1,
+                      columnGap: 1.5,
+                      rowGap: 0.5,
                       minWidth: 0,
+                      py: 0.5,
                     }}
                   >
                     <Typography
                       sx={{
+                        ...WRAP,
+                        flex: "1 1 240px",
                         fontSize: 13.5,
                         minWidth: 0,
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
                         color:
                           isShown && !isDimmed
                             ? WORKSPACE_COLORS.text
@@ -227,8 +301,6 @@ function BulletRows({ item, isDimmed }: BulletRowsProps): JSX.Element {
                     >
                       {bullet.text}
                     </Typography>
-                  </Box>
-                  <Box>
                     {wordings.length > 1 && (
                       <TextField
                         select
@@ -260,25 +332,23 @@ function BulletRows({ item, isDimmed }: BulletRowsProps): JSX.Element {
                         ))}
                       </TextField>
                     )}
-                  </Box>
-                  <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-                    {variant.selection[item.id]?.generated?.some(
-                      (made) => made.id === bullet.id
-                    ) && <AiBadge />}
-                  </Box>
-                  <SortingIcons
-                    index={index}
-                    swapFunction={(_from, toIndex) =>
-                      moveBullet(bullet.id, toIndex)
-                    }
-                    isLastEntity={index === bullets.length - 1}
-                  />
-                  <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-                    {choice?.relevance !== undefined && (
-                      <RelevanceBadge
-                        relevance={choice.relevance}
-                        reason={choice.relevanceReason}
-                      />
+                    {isGenerated && <AiBadge />}
+                    {hasRelevance && (
+                      <Box
+                        sx={{
+                          display: "flex",
+                          justifyContent: "flex-end",
+                          width: SCORE_COLUMN,
+                          ml: "auto",
+                        }}
+                      >
+                        {choice?.relevance !== undefined && (
+                          <RelevanceBadge
+                            relevance={choice.relevance}
+                            reason={choice.relevanceReason}
+                          />
+                        )}
+                      </Box>
                     )}
                   </Box>
                 </Box>
@@ -294,18 +364,21 @@ function BulletRows({ item, isDimmed }: BulletRowsProps): JSX.Element {
 /** The column titles above the entries of one section (skills have no organisation or dates) */
 function ColumnHeader({
   columns,
-  hasWording,
+  hasRelevance,
+  slots,
 }: {
   columns: ShownColumns;
-  hasWording: boolean;
+  hasRelevance: boolean;
+  slots: number;
 }): JSX.Element {
   return (
     <Box
+      data-testid="job-content-header"
       sx={{
-        display: "grid",
-        gridTemplateColumns: columnsFor(hasWording),
-        columnGap: 1,
-        px: 2.5,
+        ...rowGrid(slots),
+        // Stacked rows have no columns to name
+        display: "none",
+        [WIDE]: { display: "grid" },
         py: 1,
         borderTop: `1px solid ${WORKSPACE_COLORS.border}`,
         fontSize: 11,
@@ -316,26 +389,25 @@ function ColumnHeader({
       }}
     >
       <span />
-      <span />
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: entryGrid(columns),
-          columnGap: 1,
+          gridTemplateColumns: wideColumns(columns, hasRelevance),
+          columnGap: 1.5,
         }}
       >
         <span>Entry</span>
         {columns.hasOrganisation && <span>Organisation</span>}
-        {columns.hasDates && <span>Dates</span>}
-      </Box>
-      <span>{hasWording ? "Wording" : ""}</span>
-      <StarBorderOutlinedIcon
-        titleAccess="Highlight"
-        sx={{ fontSize: 16, justifySelf: "center" }}
-      />
-      <span />
-      <Box component="span" sx={{ justifySelf: "end" }}>
-        Relevancy
+        {columns.hasDates && (
+          <Box component="span" sx={{ textAlign: "right" }}>
+            Dates
+          </Box>
+        )}
+        {hasRelevance && (
+          <Box component="span" sx={{ textAlign: "right" }}>
+            Relevancy
+          </Box>
+        )}
       </Box>
     </Box>
   );
@@ -348,7 +420,7 @@ interface SectionRowsProps {
 
 /** The section row (with its switch) and, when it is shown, the entries of the section */
 function SectionRows({ section, isOn }: SectionRowsProps): JSX.Element {
-  const hasWording = useHasWording();
+  const hasRelevance = useHasRelevance();
   const dispatch = useAppDispatch();
   const variant = useAppSelector(activeVariantSelector);
   const { dateFormat } = useAppSelector(styleSelector);
@@ -369,6 +441,14 @@ function SectionRows({ section, isOn }: SectionRowsProps): JSX.Element {
       })
     );
   }
+
+  // The expand arrow's slot is kept for every entry once one of them has it, so titles line up
+  const canExpand = items.map(
+    (item) =>
+      jobBullets(item, variant.selection).length > 0 ||
+      (section.type !== "skills" && itemPartsOf(section, item).length > 0)
+  );
+  const slots = canExpand.includes(true) ? 3 : 2;
 
   function toggleOpen(id: string): void {
     setOpenIds((current) =>
@@ -399,7 +479,11 @@ function SectionRows({ section, isOn }: SectionRowsProps): JSX.Element {
         </Typography>
       </Box>
       {isOn && items.length > 0 && (
-        <ColumnHeader columns={shown} hasWording={hasWording} />
+        <ColumnHeader
+          columns={shown}
+          hasRelevance={hasRelevance}
+          slots={slots}
+        />
       )}
       {isOn && items.length > 0 && (
         <DndContext
@@ -416,7 +500,6 @@ function SectionRows({ section, isOn }: SectionRowsProps): JSX.Element {
             {items.map((item, index) => {
               const selection = variant.selection[item.id];
               const isShown = selection?.isVisible !== false;
-              const isHighlighted = selection?.emphasis === "high";
               const isOpen = openIds.includes(item.id);
               const label = getItemLabel(item);
               const columns = entryColumns(item, (day) =>
@@ -429,92 +512,90 @@ function SectionRows({ section, isOn }: SectionRowsProps): JSX.Element {
               const bulletsShown = itemBullets.filter(
                 (b) => selection?.bullets?.[b.id]?.isVisible !== false
               ).length;
+              const textColor = isShown
+                ? WORKSPACE_COLORS.text
+                : WORKSPACE_COLORS.muted;
               return (
                 <SortableRow key={item.id} id={item.id}>
                   {(handle) => (
                     <Box data-testid="job-content-item">
                       <Box
                         sx={{
-                          display: "grid",
-                          gridTemplateColumns: columnsFor(hasWording),
-                          alignItems: "center",
-                          columnGap: 1,
+                          ...rowGrid(slots),
                           minHeight: 52,
-                          px: 2.5,
                           borderTop: `1px solid ${WORKSPACE_COLORS.border}`,
                           bgcolor: isShown
                             ? WORKSPACE_COLORS.panel
                             : WORKSPACE_COLORS.panelAlt,
                         }}
                       >
-                        {handle}
-                        <EyeToggle
-                          isShown={isShown}
-                          label={label}
-                          onChange={(next) =>
-                            dispatch(
-                              setItemSelection({
-                                jobId: variant.id,
-                                itemId: item.id,
-                                change: { isVisible: next },
-                              })
-                            )
-                          }
-                        />
                         <Box
                           sx={{
                             display: "grid",
-                            gridTemplateColumns: entryGrid(shown),
-                            columnGap: 1,
+                            gridTemplateColumns: leadColumns(slots),
                             alignItems: "center",
-                            minWidth: 0,
+                            justifyItems: "center",
                           }}
+                        >
+                          {handle}
+                          <EyeToggle
+                            isShown={isShown}
+                            label={label}
+                            onChange={(next) =>
+                              dispatch(
+                                setItemSelection({
+                                  jobId: variant.id,
+                                  itemId: item.id,
+                                  change: { isVisible: next },
+                                })
+                              )
+                            }
+                          />
+                          {canExpand[index] && (
+                            <IconButton
+                              size="small"
+                              aria-expanded={isOpen}
+                              aria-label={`${isOpen ? "Collapse" : "Expand"} ${label}`}
+                              onClick={() => toggleOpen(item.id)}
+                            >
+                              <ExpandMoreIcon
+                                fontSize="small"
+                                sx={{
+                                  transform: isOpen ? "none" : "rotate(-90deg)",
+                                }}
+                              />
+                            </IconButton>
+                          )}
+                        </Box>
+                        <Box
+                          data-testid="job-content-entry"
+                          sx={entryLayout(shown, hasRelevance)}
                         >
                           <Box
                             sx={{
+                              gridArea: "title",
                               display: "flex",
-                              alignItems: "center",
-                              gap: 0.5,
+                              flexWrap: "wrap",
+                              alignItems: "baseline",
+                              columnGap: 1,
                               minWidth: 0,
+                              color: textColor,
                             }}
                           >
-                            {(itemBullets.length > 0 || hasParts) && (
-                              <IconButton
-                                size="small"
-                                aria-expanded={isOpen}
-                                aria-label={`${isOpen ? "Collapse" : "Expand"} ${label}`}
-                                onClick={() => toggleOpen(item.id)}
-                              >
-                                <ExpandMoreIcon
-                                  fontSize="small"
-                                  sx={{
-                                    transform: isOpen
-                                      ? "none"
-                                      : "rotate(-90deg)",
-                                  }}
-                                />
-                              </IconButton>
-                            )}
-                            <Box
+                            <Typography
                               sx={{
+                                ...WRAP,
+                                fontSize: 14,
+                                fontWeight: 600,
                                 minWidth: 0,
-                                color: isShown
-                                  ? WORKSPACE_COLORS.text
-                                  : WORKSPACE_COLORS.muted,
                               }}
                             >
-                              <Typography
-                                noWrap
-                                sx={{ fontSize: 14, fontWeight: 600 }}
-                              >
-                                {label}
-                              </Typography>
-                            </Box>
+                              {label}
+                            </Typography>
                             {itemBullets.length > 0 && (
                               <Typography
                                 sx={{
                                   flex: "none",
-                                  ml: 1,
                                   fontSize: 12,
                                   color: WORKSPACE_COLORS.muted,
                                 }}
@@ -526,19 +607,18 @@ function SectionRows({ section, isOn }: SectionRowsProps): JSX.Element {
                           {shown.hasOrganisation && (
                             <Box
                               sx={{
+                                gridArea: "organisation",
                                 minWidth: 0,
-                                color: isShown
-                                  ? WORKSPACE_COLORS.text
-                                  : WORKSPACE_COLORS.muted,
+                                color: textColor,
                               }}
                             >
-                              <Typography noWrap sx={{ fontSize: 13 }}>
+                              <Typography sx={{ ...WRAP, fontSize: 13 }}>
                                 {columns.organisation}
                               </Typography>
                               {columns.location && (
                                 <Typography
-                                  noWrap
                                   sx={{
+                                    ...WRAP,
                                     fontSize: 11.5,
                                     color: WORKSPACE_COLORS.muted,
                                   }}
@@ -550,62 +630,32 @@ function SectionRows({ section, isOn }: SectionRowsProps): JSX.Element {
                           )}
                           {shown.hasDates && (
                             <Typography
-                              noWrap
                               sx={{
+                                ...WRAP,
+                                gridArea: "dates",
                                 fontSize: 12.5,
-                                color: isShown
-                                  ? WORKSPACE_COLORS.text
-                                  : WORKSPACE_COLORS.muted,
+                                color: textColor,
+                                [ROOMY]: { textAlign: "right" },
                               }}
                             >
                               {columns.dates}
                             </Typography>
                           )}
-                        </Box>
-                        <span />
-                        <IconButton
-                          size="small"
-                          aria-label={`Highlight ${label}`}
-                          aria-pressed={isHighlighted}
-                          title={
-                            isHighlighted
-                              ? "Highlighted. Click to remove."
-                              : "Highlight this entry on the CV"
-                          }
-                          color={isHighlighted ? "primary" : "default"}
-                          onClick={() =>
-                            dispatch(
-                              setItemSelection({
-                                jobId: variant.id,
-                                itemId: item.id,
-                                change: {
-                                  emphasis: isHighlighted ? "normal" : "high",
-                                },
-                              })
-                            )
-                          }
-                        >
-                          {isHighlighted ? (
-                            <StarIcon fontSize="small" />
-                          ) : (
-                            <StarBorderOutlinedIcon fontSize="small" />
-                          )}
-                        </IconButton>
-                        <SortingIcons
-                          index={index}
-                          swapFunction={(_from, toIndex) =>
-                            moveItem(item.id, toIndex)
-                          }
-                          isLastEntity={index === items.length - 1}
-                        />
-                        <Box
-                          sx={{ display: "flex", justifyContent: "flex-end" }}
-                        >
-                          {selection?.relevance !== undefined && (
-                            <RelevanceBadge
-                              relevance={selection.relevance}
-                              reason={selection.relevanceReason}
-                            />
+                          {hasRelevance && (
+                            <Box
+                              sx={{
+                                gridArea: "score",
+                                display: "flex",
+                                [ROOMY]: { justifyContent: "flex-end" },
+                              }}
+                            >
+                              {selection?.relevance !== undefined && (
+                                <RelevanceBadge
+                                  relevance={selection.relevance}
+                                  reason={selection.relevanceReason}
+                                />
+                              )}
+                            </Box>
                           )}
                         </Box>
                       </Box>
@@ -631,7 +681,7 @@ function SectionRows({ section, isOn }: SectionRowsProps): JSX.Element {
 
 /**
  * The Content tab: which sections and entries this job shows, in what order, with which
- * wording and highlight. Changes apply at once and only change the job.
+ * wording. Changes apply at once and only change the job.
  */
 export function JobContent({
   only,
@@ -652,6 +702,8 @@ export function JobContent({
         borderRadius: 1.5,
         bgcolor: WORKSPACE_COLORS.panel,
         overflow: "hidden",
+        // The rows are laid out by the width of this card, see `narrow-tables.ts`
+        containerType: "inline-size",
       }}
     >
       <Box

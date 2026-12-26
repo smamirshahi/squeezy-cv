@@ -81,6 +81,46 @@ describe("phone shell", () => {
   });
 });
 
+describe("the GitHub link", () => {
+  const NAME = "Squeezy CV on GitHub (opens in a new tab)";
+
+  it.each([
+    ["tablet", 768],
+    ["desktop", 1440],
+  ])(
+    "is in the left part of the top bar, not in the rail, on a %s",
+    (_name, width) => {
+      useWidth(width);
+      showBoth();
+      const links = screen.getAllByRole("link", { name: NAME });
+      expect(links).toHaveLength(1);
+      const link = links[0];
+      expect(screen.getByRole("banner").contains(link)).toBe(true);
+      expect(link.getAttribute("href")).toBe(
+        "https://github.com/smamirshahi/squeezy-cv"
+      );
+      expect(link.getAttribute("target")).toBe("_blank");
+      expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+      // Before the Tutorials button, the first of the other controls of the bar
+      expect(
+        link.compareDocumentPosition(
+          screen.getByRole("button", { name: "Tutorials" })
+        )
+      ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    }
+  );
+
+  it("is only in the More menu on a phone", () => {
+    useWidth(390);
+    showBoth();
+    expect(screen.queryByRole("link", { name: NAME })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "More" }));
+    const items = screen.getAllByRole("menuitem", { name: NAME });
+    expect(items).toHaveLength(1);
+    expect(items[0].getAttribute("target")).toBe("_blank");
+  });
+});
+
 describe("companies in the rail", () => {
   it.each([
     ["phone", 390, "vertical"],

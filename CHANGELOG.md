@@ -9,10 +9,30 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 ## [Unreleased]
 
+## [0.34.1] - 2026-12-26
+
 ### Fixed
 
 - A section the selected template does not include is no longer a step in Apply or General CV, and its text is no longer sent to AI (score all sections, ATS wording suggestions, chat) (#646).
 - The section steps in Apply and General CV, and the order "Score all sections" goes through them, now follow the template and the CV page instead of the Vault; with columns, full width comes first, then left, then right, as in the Outline (#646).
+
+## [0.34.0] - 2026-12-26
+
+### Fixed
+
+- Narrow spaces (#645): the entry table in Apply no longer has overlapping headings or text cut to a few letters. Where there is little room, title, organisation and dates are stacked, and the Relevancy column only appears once something is scored. The rows use the whole width: drag handle, eye and expand arrow sit together on the left, and dates are on the right when there is room. The star and the up and down arrows are gone from these rows; drag the handle (mouse, touch or keyboard) to reorder. The vault entry lists, the Applications table (also beside its side panel), the jobs listed under a template and the job title table fit their space the same way.
+
+## [0.33.0] - 2026-12-26
+
+### Changed
+
+- Companies (#644): on a company's page, "Checked today" and the career page and website links (now icons, with tooltips) are at the right end of the row with the company name. When you last checked the career page is shown under it.
+
+## [0.32.0] - 2026-12-26
+
+### Changed
+
+- The GitHub link moved from the sidebar to the top left of the top bar (#643). On a phone it stays in the More menu.
 
 ## [0.31.0] - 2026-12-25
 
@@ -853,7 +873,11 @@ refer to GitHub issues.
 - Chat: streaming replies (#136) and compound requests (#135) are open.
 - Gemini and Groq have not been tried against the real services (#134).
 
-[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.31.0...HEAD
+[Unreleased]: https://github.com/smamirshahi/squeezy-cv/compare/v0.34.1...HEAD
+[0.34.1]: https://github.com/smamirshahi/squeezy-cv/compare/v0.34.0...v0.34.1
+[0.34.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.33.0...v0.34.0
+[0.33.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.32.0...v0.33.0
+[0.32.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/smamirshahi/squeezy-cv/compare/v0.28.4...v0.29.0

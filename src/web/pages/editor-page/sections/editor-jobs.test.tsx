@@ -20,7 +20,6 @@ import { createDefaultVariant } from "@shared/variant/variant-utils";
 import { migrateCvFile } from "@shared/vault/migrate-vault";
 import { EditorPageStructure } from "@pages/editor-page/sections/editor-page-structure/editor-page-structure";
 import { DragEndEvent } from "@dnd-kit/core";
-import { getItemLabel, shorten } from "@shared/variant/item-label";
 import { getDropIndex } from "@pages/editor-page/sections/job-section-items";
 import { EditorJobs } from "@pages/editor-page/sections/editor-jobs";
 import { useSyncActiveJob } from "@hooks/use-sync-active-job";
@@ -290,42 +289,23 @@ describe("layout templates", () => {
 });
 
 describe("reordering", () => {
-  it("moves a bullet down with the arrow buttons, in the active variant only", () => {
-    const store = makeStore();
-    show(store);
-
-    const item = store
-      .getState()
-      .vault.sections.flatMap((s) => s.items)
-      .find((i) => i.bullets.length >= 2);
-    if (!item) {
-      throw new Error("fixture needs an item with two bullets");
+  it("reorders entries and bullets by their drag handle only: no arrows, no star", () => {
+    show(makeStore());
+    for (const expand of screen.getAllByRole("button", { name: /^Expand / })) {
+      fireEvent.click(expand);
     }
-    // bullets are listed once their item is expanded
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: new RegExp(`^Expand ${getItemLabel(item).slice(0, 20)}`),
-      })
-    );
-    // the first bullet's "down" arrow: bullets come after their item's own arrows
-    const label = shorten(item.bullets[0].text);
-    // go up from the bullet's text to the row that holds its arrows
-    let row: HTMLElement | null = screen.getByText(label);
-    while (
-      row &&
-      !row.querySelector('[data-testid="ArrowDownwardOutlinedIcon"]')
-    ) {
-      row = row.parentElement;
-    }
-    const down = row?.querySelector(
-      '[data-testid="ArrowDownwardOutlinedIcon"]'
-    );
-    fireEvent.click(down!.closest("button")!);
 
-    const orders = variantsSelector(store.getState())[0].selection[item.id]
-      .bullets;
-    expect(orders?.[item.bullets[0].id].order).toBe(1);
-    expect(orders?.[item.bullets[1].id].order).toBe(0);
+    for (const row of screen.getAllByTestId("job-content-item")) {
+      expect(
+        within(row).getAllByRole("button", { name: "Drag to reorder" }).length
+      ).toBeGreaterThan(0);
+      expect(
+        within(row).queryByTestId(/^(ArrowUpward|ArrowDownward|Star)/)
+      ).toBeNull();
+      expect(
+        within(row).queryByRole("button", { name: /^Highlight / })
+      ).toBeNull();
+    }
   });
 
   it("works out the drop index of a drag", () => {

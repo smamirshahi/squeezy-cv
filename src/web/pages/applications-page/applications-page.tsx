@@ -1288,32 +1288,38 @@ function CategoriesSidebar({
 }
 
 /**
- * On a phone the table is a list of cards, drawn by the same cells: each row becomes a grid
- * (company and status, role and template, date and the open button), the header goes away.
+ * Below this width of the table box (a phone, or a laptop with the side panel open) each row is
+ * stacked, see `narrow-tables.ts`
  */
-const PHONE_TABLE_SX = {
-  display: { xs: "block", sm: "table" },
-  "& tbody": { display: { xs: "block", sm: "table-row-group" } },
-  "& tbody tr": {
-    display: { xs: "grid", sm: "table-row" },
-    gridTemplateColumns: "1fr auto",
-    columnGap: 1,
-    alignItems: "center",
-    padding: { xs: "10px 14px", sm: 0 },
-    borderBottom: { xs: `1px solid ${WORKSPACE_COLORS.border}`, sm: 0 },
+const NARROW = "@container (max-width: 559.98px)";
+
+const STACKED_TABLE_SX = {
+  [NARROW]: {
+    display: "block",
+    "& thead": { display: "none" },
+    "& tbody": { display: "block" },
+    "& tbody tr": {
+      display: "grid",
+      gridTemplateColumns: "1fr auto",
+      columnGap: 1,
+      alignItems: "center",
+      padding: "10px 14px",
+      borderBottom: `1px solid ${WORKSPACE_COLORS.border}`,
+    },
+    "& tbody tr > td": {
+      display: "block",
+      border: 0,
+      minWidth: 0,
+      padding: "4px 0",
+      overflowWrap: "anywhere",
+    },
+    "& tbody tr > td:nth-of-type(1)": { gridColumn: 1, gridRow: 1 },
+    "& tbody tr > td:nth-of-type(2)": { gridColumn: "1 / -1", gridRow: 2 },
+    "& tbody tr > td:nth-of-type(3)": { gridColumn: 2, gridRow: 1 },
+    "& tbody tr > td:nth-of-type(4)": { gridColumn: 1, gridRow: 3 },
+    "& tbody tr > td:nth-of-type(5)": { gridColumn: 2, gridRow: 3 },
+    "& tbody tr > td[colspan]": { gridColumn: "1 / -1", gridRow: "auto" },
   },
-  "& tbody tr > td": {
-    display: { xs: "block", sm: "table-cell" },
-    border: { xs: 0, sm: undefined },
-    minWidth: 0,
-  },
-  // Grid placement only matters when the row is a grid; a table cell ignores it
-  "& tbody tr > td:nth-of-type(1)": { gridColumn: 1, gridRow: 1 },
-  "& tbody tr > td:nth-of-type(2)": { gridColumn: "1 / -1", gridRow: 2 },
-  "& tbody tr > td:nth-of-type(3)": { gridColumn: 2, gridRow: 1 },
-  "& tbody tr > td:nth-of-type(4)": { gridColumn: 1, gridRow: 3 },
-  "& tbody tr > td:nth-of-type(5)": { gridColumn: 2, gridRow: 3 },
-  "& tbody tr > td[colspan]": { gridColumn: "1 / -1", gridRow: "auto" },
 } as const;
 
 type Row =
@@ -1474,7 +1480,7 @@ function ApplicationsTable({
         sx={{
           display: "flex",
           gap: 1.5,
-          flexWrap: { xs: "wrap", lg: "nowrap" },
+          flexWrap: "wrap",
           alignItems: "flex-start",
         }}
       >
@@ -1485,7 +1491,7 @@ function ApplicationsTable({
           onChange={(event) =>
             onViewChange({ ...view, query: event.target.value })
           }
-          sx={{ flex: { xs: "1 1 100%", sm: "1 1 220px", lg: 1 }, minWidth: 0 }}
+          sx={{ flex: { xs: "1 1 100%", sm: "1 1 220px" }, minWidth: 0 }}
           slotProps={{
             htmlInput: { "aria-label": "Search company, role or template" },
             input: {
@@ -1526,10 +1532,10 @@ function ApplicationsTable({
 
       <Paper
         variant="outlined"
-        sx={{ overflow: { xs: "visible", sm: "auto" } }}
+        sx={{ overflow: "auto", containerType: "inline-size" }}
       >
-        <Table sx={PHONE_TABLE_SX}>
-          <TableHead sx={{ display: { xs: "none", sm: "table-header-group" } }}>
+        <Table sx={STACKED_TABLE_SX}>
+          <TableHead>
             <TableRow>
               {["Company", "Role · Template", "Status", "Applied"].map(
                 (title) => (
