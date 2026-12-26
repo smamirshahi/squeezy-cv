@@ -48,7 +48,7 @@ describe("companies", () => {
     await page.getByRole("link", { name: "Job: Acme Ltd" }).waitFor();
   });
 
-  it("keeps the links beside the name, and wraps them under a long one", async () => {
+  it("keeps the links at the right end of the name row, also with a long name", async () => {
     await page.goto(`${app.webUrl}/companies`);
     await page.getByRole("link", { name: "Acme Ltd", exact: true }).click();
     const heading = page.getByRole("heading", { level: 1 });
@@ -58,11 +58,21 @@ describe("companies", () => {
       const box = await target.boundingBox();
       return box!.y + box!.height / 2;
     };
+    const website = page.getByRole("link", { name: /^Open website/ });
+    const last = (await website.count()) > 0 ? website : career;
     for (const action of [career, checked]) {
       expect(
         Math.abs((await middle(action)) - (await middle(heading)))
       ).toBeLessThan(4);
     }
+    // The right end of the row lines up with the fields below
+    const rightEdge = async (target: typeof heading): Promise<number> => {
+      const box = await target.boundingBox();
+      return box!.x + box!.width;
+    };
+    const field = page.getByRole("textbox", { name: /Company name/ });
+    const fieldRight = await rightEdge(field.locator(".."));
+    expect(Math.abs((await rightEdge(last)) - fieldRight)).toBeLessThan(4);
 
     const name = `Acme ${"Extraordinarily".repeat(6)} Holdings`;
     await page.setViewportSize({ width: 375, height: 700 });
@@ -70,7 +80,12 @@ describe("companies", () => {
     await page.getByRole("heading", { name }).waitFor();
     const headingBox = await heading.boundingBox();
     const careerBox = await career.boundingBox();
-    expect(careerBox!.y).toBeGreaterThanOrEqual(
+    // Still at the top right, with the name wrapping beside it
+    expect(careerBox!.x).toBeGreaterThanOrEqual(
+      headingBox!.x + headingBox!.width
+    );
+    expect(Math.abs(careerBox!.y - headingBox!.y)).toBeLessThan(8);
+    expect((await checked.boundingBox())!.y).toBeGreaterThanOrEqual(
       headingBox!.y + headingBox!.height
     );
     const overflow = await page.evaluate(

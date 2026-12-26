@@ -175,7 +175,7 @@ export function CompanyView({ company, onSaved }: Props): JSX.Element {
   );
 }
 
-/** The name with the links and "Checked today" beside it, and when the page was last checked */
+/** The name with "Checked today" beside it, the links at the right end, and when the page was last checked */
 function CompanyHeader({
   company,
   isCheckedToday,
@@ -187,23 +187,39 @@ function CompanyHeader({
 }): JSX.Element {
   return (
     <Box sx={{ mt: 1, mb: 2 }}>
-      <Box
-        sx={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          columnGap: 2,
-          rowGap: 1,
-        }}
-      >
-        <Typography
-          variant="h5"
-          component="h1"
-          sx={{ minWidth: 0, overflowWrap: "anywhere" }}
+      <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1 }}>
+        {/* As tall as an icon button, so a one-line name is level with the links */}
+        <Box
+          sx={{
+            flex: 1,
+            minWidth: 0,
+            minHeight: 40,
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            alignContent: "center",
+            columnGap: 2,
+            rowGap: 1,
+          }}
         >
-          {company.name}
-        </Typography>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+          <Typography
+            variant="h5"
+            component="h1"
+            sx={{ minWidth: 0, overflowWrap: "anywhere" }}
+          >
+            {company.name}
+          </Typography>
+          <Button
+            variant="outlined"
+            size="small"
+            startIcon={<CheckIcon />}
+            disabled={isCheckedToday}
+            onClick={onChecked}
+          >
+            Checked today
+          </Button>
+        </Box>
+        <Box sx={{ display: "flex", gap: 0.5 }}>
           {isWebUrl(company.careerUrl) && (
             <CompanyLink href={company.careerUrl} label="Open career page">
               <CareerPageIcon />
@@ -214,15 +230,6 @@ function CompanyHeader({
               <WebsiteIcon />
             </CompanyLink>
           )}
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<CheckIcon />}
-            disabled={isCheckedToday}
-            onClick={onChecked}
-          >
-            Checked today
-          </Button>
         </Box>
       </Box>
       <Typography
