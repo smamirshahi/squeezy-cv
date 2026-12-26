@@ -164,4 +164,27 @@ describe("TailorAll with a template that leaves out a section", () => {
     expect(asked.length).toBeGreaterThan(0);
     expect(asked).not.toContain(left.id);
   });
+
+  it("scores the sections in the template's order, not the Vault's", async () => {
+    const { store, asked } = setup(false);
+    const reversed = vaultSelector(store.getState())
+      .sections.filter((section) => section.items.length > 0)
+      .map((section) => section.id)
+      .reverse();
+    act(() => {
+      store.dispatch(
+        setTemplateLook({
+          templateId: activeJobSelector(store.getState()).templateId,
+          layout: { fullWidth: reversed, left: [], right: [] },
+          style: activeVariantSelector(store.getState()).style,
+        })
+      );
+    });
+    const button = screen.getByRole("button", { name: "Score all sections" });
+    await waitFor(() =>
+      expect((button as HTMLButtonElement).disabled).toBe(false)
+    );
+    fireEvent.click(button);
+    await waitFor(() => expect(asked).toEqual(reversed));
+  });
 });

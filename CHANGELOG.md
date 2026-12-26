@@ -12,6 +12,7 @@ How to release: see "Versioning" in `CLAUDE.md`.
 ### Fixed
 
 - A section the selected template does not include is no longer a step in Apply or General CV, and its text is no longer sent to AI (score all sections, ATS wording suggestions, chat) (#646).
+- The section steps in Apply and General CV, and the order "Score all sections" goes through them, now follow the template and the CV page instead of the Vault; with columns, full width comes first, then left, then right, as in the Outline (#646).
 
 ## [0.31.0] - 2026-12-25
 

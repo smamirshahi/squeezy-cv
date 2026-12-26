@@ -195,3 +195,48 @@ describe("ContentPanel with a template that leaves out a section", () => {
     ).toBe(false);
   });
 });
+
+describe("ContentPanel with a template ordered differently from the Vault", () => {
+  it("lists the steps in the template's order, and Next follows it", () => {
+    const store = setup();
+    const sections = sectionsSelector(store.getState());
+    const reversed = [...sections].reverse();
+    act(() => {
+      store.dispatch(
+        addTemplate({
+          name: "Reversed",
+          layout: {
+            fullWidth: reversed.map((section) => section.id),
+            left: [],
+            right: [],
+          },
+        })
+      );
+    });
+    act(() => {
+      store.dispatch(
+        setJobTemplate({
+          jobId: activeJobSelector(store.getState()).id,
+          templateId: store.getState().jobs.templates.at(-1)!.id,
+        })
+      );
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Next: Header and links" })
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: `Next: ${reversed[0].title}` })
+    );
+    expect(currentStep()).toBe(reversed[0].title);
+
+    fireEvent.click(screen.getByRole("button", { name: "Go to section" }));
+    const labels = screen
+      .getAllByRole("menuitem")
+      .map((entry) => entry.textContent ?? "");
+    expect(labels).toHaveLength(2 + reversed.length);
+    reversed.forEach((section, position) => {
+      expect(labels[2 + position]).toContain(section.title);
+    });
+  });
+});

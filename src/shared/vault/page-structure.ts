@@ -121,3 +121,18 @@ export function sectionsOnPage<T extends { id: string }>(
     (section) => placed.has(section.id) && !hiddenSections.includes(section.id)
   );
 }
+
+/**
+ * `sectionsOnPage` in the order the page draws them: full width, then the left column, then
+ * the right. The order the Outline, the Apply steps and "Score all sections" share.
+ */
+export function sectionsInPageOrder<T extends { id: string }>(
+  sections: T[],
+  layout: SectionColumns,
+  hiddenSections: string[] = []
+): T[] {
+  const order = SIDES.flatMap((side) => layout[side]);
+  return sectionsOnPage(sections, layout, hiddenSections).sort(
+    (a, b) => order.indexOf(a.id) - order.indexOf(b.id)
+  );
+}
