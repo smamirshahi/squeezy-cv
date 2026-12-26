@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SectionType } from "@custom-types/vault-types";
-import { developerLayout } from "@shared/vault/page-structure";
+import { developerLayout, sectionsOnPage } from "@shared/vault/page-structure";
 import { PREMADE_TEMPLATES } from "@shared/vault/premade-templates";
 
 function sections(types: SectionType[]): { id: string; type: SectionType }[] {
@@ -89,5 +89,28 @@ describe("PREMADE_TEMPLATES", () => {
     expect(new Set(PREMADE_TEMPLATES.map((p) => p.name)).size).toBe(
       PREMADE_TEMPLATES.length
     );
+  });
+});
+
+describe("sectionsOnPage", () => {
+  const sections = [{ id: "a" }, { id: "b" }, { id: "c" }, { id: "d" }];
+  const layout = { fullWidth: ["c"], left: ["a"], right: ["d"] };
+
+  it("keeps what any column places, in the order given", () => {
+    expect(sectionsOnPage(sections, layout).map((s) => s.id)).toEqual([
+      "a",
+      "c",
+      "d",
+    ]);
+  });
+
+  it("leaves out what the job removed, and everything for an empty layout", () => {
+    expect(sectionsOnPage(sections, layout, ["c"]).map((s) => s.id)).toEqual([
+      "a",
+      "d",
+    ]);
+    expect(
+      sectionsOnPage(sections, { fullWidth: [], left: [], right: [] })
+    ).toEqual([]);
   });
 });

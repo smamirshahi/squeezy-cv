@@ -15,6 +15,7 @@ import {
 import { AtsWordingResult } from "@custom-types/ats-wording-types";
 import { AiBadge, AiButton, AiIcon } from "@components/ai-button";
 import { useViewport } from "@hooks/use-viewport";
+import { useJobSections } from "@hooks/use-job-sections";
 import { WORKSPACE_COLORS } from "@pages/workspace/workspace-tokens";
 import { batch } from "@store/history/history";
 import {
@@ -51,6 +52,7 @@ export function AtsWording({
   const language = useAppSelector(writingLanguageSelector);
   const dispatch = useAppDispatch();
   const variant = useAppSelector(activeVariantSelector);
+  const sections = useJobSections();
   const isPhone = useViewport() === "phone";
   const [isBusy, setIsBusy] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
@@ -61,7 +63,12 @@ export function AtsWording({
     setIsBusy(true);
     setError("");
     try {
-      const result = await api.suggestAtsWording(terms, reworded, language);
+      const result = await api.suggestAtsWording(
+        terms,
+        reworded,
+        sections.map((section) => section.id),
+        language
+      );
       setProposal(result);
       // a suggestion that adds something the CV does not say starts unticked
       setTicked(result.suggestions.map((entry) => entry.flags.length === 0));

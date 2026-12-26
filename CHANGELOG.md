@@ -9,6 +9,10 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 ## [Unreleased]
 
+### Fixed
+
+- A section the selected template does not include is no longer a step in Apply or General CV, and its text is no longer sent to AI (score all sections, ATS wording suggestions, chat) (#646).
+
 ## [0.31.0] - 2026-12-25
 
 ### Added

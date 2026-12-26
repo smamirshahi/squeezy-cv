@@ -265,6 +265,7 @@ export interface ApiClient {
   suggestAtsWording: (
     terms: string[],
     reworded: string[],
+    sectionIds: string[],
     language?: WritingLanguage
   ) => Promise<AtsWordingResult>;
 
@@ -509,11 +510,12 @@ export function createApiClient(
         await request(fetchImpl, "POST", "/api/ai/reword", body)
       );
     },
-    async suggestAtsWording(terms, reworded, language) {
+    async suggestAtsWording(terms, reworded, sectionIds, language) {
       return AtsWordingResultSchema.check(
         await request(fetchImpl, "POST", "/api/ai/ats-wording", {
           terms,
           reworded,
+          sectionIds,
           language,
         })
       );

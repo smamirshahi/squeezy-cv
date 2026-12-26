@@ -58,6 +58,21 @@ describe("suggestAtsWording", () => {
     expect(ai.sent).not.toContain(vault.profile.email);
   });
 
+  it("sends only the texts of the sections the CV shows", async () => {
+    const summary = vault.sections.find((s) => s.type === "summary")!;
+    const ai = new FakeAi(good);
+    const result = await suggestAtsWording(ai, vault, {
+      terms: ["React.js"],
+      sectionIds: [summary.id],
+    });
+    const sent = JSON.parse(ai.sent);
+    expect(sent.texts.map((text: { itemId: string }) => text.itemId)).toEqual(
+      summary.items.map((entry) => entry.id)
+    );
+    // a suggestion for a text that was not sent is dropped
+    expect(result.suggestions).toEqual([]);
+  });
+
   it("returns the suggestion with its original and the terms it left out", async () => {
     const result = await suggestAtsWording(new FakeAi(good), vault, {
       terms: ["React.js", "GraphQL"],

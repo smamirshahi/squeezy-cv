@@ -16,6 +16,9 @@ export const AtsWordingRequestSchema = Object({
    */
   reworded: Array(String).optional(),
 
+  /** The sections the CV shows (its template places them): no other text goes to the model */
+  sectionIds: Array(String).optional(),
+
   /** The writing language of the template, so the answer is spelled that way */
   language: WritingLanguageSchema.optional(),
 });
