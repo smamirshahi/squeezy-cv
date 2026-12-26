@@ -197,6 +197,115 @@ describe("the Apply entry table", () => {
   });
 });
 
+/** The titles of the entries of the section, in the order they are shown */
+async function entryTitles(panel: Locator): Promise<string[]> {
+  return panel
+    .getByTestId("job-content-entry")
+    .evaluateAll((entries) =>
+      entries.map((entry) => entry.querySelector("p")?.textContent ?? "")
+    );
+}
+
+describe("reordering the Apply entries", () => {
+  it("uses the whole width, with no star or arrow buttons", async () => {
+    await page.setViewportSize({ width: 1400, height: 900 });
+    const panel = await openExperienceStep();
+    const row = panel.getByTestId("job-content-item").first();
+    const entry = panel.getByTestId("job-content-entry").first();
+    await entry.scrollIntoViewIfNeeded();
+
+    expect(await row.getByRole("button", { name: /^Highlight / }).count()).toBe(
+      0
+    );
+    expect(
+      await row.locator('[data-testid^="Arrow"], [data-testid^="Star"]').count()
+    ).toBe(0);
+    const rowBox = (await row.boundingBox())!;
+    const entryBox = (await entry.boundingBox())!;
+    // only the three small buttons and the padding are left of the text
+    expect(entryBox.x - rowBox.x).toBeLessThan(130);
+    expect(entryBox.width).toBeGreaterThan(rowBox.width - 150);
+  });
+
+  it("moves an entry with the keyboard on its drag handle", async () => {
+    await page.setViewportSize({ width: 1400, height: 900 });
+    const panel = await openExperienceStep();
+    const before = await entryTitles(panel);
+    const handle = panel
+      .getByTestId("job-content-item")
+      .first()
+      .getByRole("button", { name: "Drag to reorder" })
+      .first();
+
+    await handle.focus();
+    await page.keyboard.press("Space");
+    await page.waitForTimeout(200);
+    await page.keyboard.press("ArrowDown");
+    await page.waitForTimeout(200);
+    await page.keyboard.press("Space");
+
+    await expect
+      .poll(() => entryTitles(panel))
+      .toEqual([before[1], before[0], ...before.slice(2)]);
+  });
+
+  it("moves an entry by touch on its drag handle", async () => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const phone = await context.newPage();
+    await skipTutorials(phone);
+    await phone.goto(`${app.webUrl}/jobs/main?view=page`);
+    await phone.waitForLoadState("networkidle");
+    await phone.getByRole("button", { name: "Go to section" }).click();
+    await phone.getByRole("menuitem", { name: /Work Experience/ }).click();
+    await phone.getByRole("menu").waitFor({ state: "hidden" });
+    const panel = phone.getByRole("complementary", { name: "Content" });
+    const rows = panel.getByTestId("job-content-item");
+    const before = await entryTitles(panel);
+    // near the top: the panel has a fixed footer that would cover a row at the bottom
+    await rows
+      .first()
+      .evaluate((row) => row.scrollIntoView({ block: "start" }));
+    // let the section menu finish closing: it covers the rows while it fades out
+    await phone.waitForTimeout(500);
+    const from = (await rows
+      .first()
+      .getByRole("button", { name: "Drag to reorder" })
+      .first()
+      .boundingBox())!;
+    const target = (await rows.nth(1).boundingBox())!;
+    const x = from.x + from.width / 2;
+    const startY = from.y + from.height / 2;
+    const endY = target.y + target.height / 2;
+
+    const session = await context.newCDPSession(phone);
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x, y: startY }],
+    });
+    for (let step = 1; step <= 10; step += 1) {
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x, y: startY + ((endY - startY) * step) / 10 }],
+      });
+      await phone.waitForTimeout(30);
+    }
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+
+    // The panel scrolls itself near its edges, so only that the dragged entry moved down is sure
+    await expect
+      .poll(async () => (await entryTitles(panel)).indexOf(before[0]))
+      .toBeGreaterThan(0);
+    await context.close();
+  });
+});
+
 describe("the other tables", () => {
   for (const size of SIZES) {
     it(`show the job titles and the requirements at ${size.width}px`, async () => {

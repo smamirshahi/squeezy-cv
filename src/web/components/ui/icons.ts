@@ -69,7 +69,6 @@ export { default as SentimentSatisfiedAltOutlined } from "@mui/icons-material/Se
 export { default as SettingsOutlined } from "@mui/icons-material/SettingsOutlined";
 export { default as SmartphoneOutlined } from "@mui/icons-material/SmartphoneOutlined";
 export { default as StarBorderOutlined } from "@mui/icons-material/StarBorderOutlined";
-export { default as StarOutlined } from "@mui/icons-material/StarOutlined";
 export { default as SyncOutlined } from "@mui/icons-material/SyncOutlined";
 export { default as RestoreFromTrashOutlined } from "@mui/icons-material/RestoreFromTrashOutlined";
 export { default as UndoOutlined } from "@mui/icons-material/UndoOutlined";
