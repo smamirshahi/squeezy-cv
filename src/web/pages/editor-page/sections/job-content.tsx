@@ -21,6 +21,7 @@ import {
 import { EyeToggle } from "@pages/workspace/eye-toggle";
 import { ItemParts, itemPartsOf } from "@pages/workspace/item-parts";
 import { RelevanceBadge } from "@pages/workspace/relevance-badge";
+import { wideFrom } from "@pages/workspace/narrow-tables";
 import { Variant, Wording } from "@custom-types/variant-types";
 import { Item, Section } from "@custom-types/vault-types";
 import {
@@ -59,11 +60,60 @@ import {
 import { styleSelector } from "@store/cv-data/cv-data-slice";
 import { sectionsSelector } from "@store/vault/vault-slice";
 
+/** From this width of the card the rows are one table line; below it they are stacked */
+const WIDE = wideFrom(860);
+
 /** Columns of the table: drag handle, tick, entry, wording, highlight, order buttons, relevancy (far right, so the badges line up) */
-/** The Wording column only exists while some entry has bullets (otherwise it would only take room) */
-function columnsFor(hasWording: boolean): string {
-  return `32px 32px minmax(0, 1fr) ${hasWording ? "120px" : "0px"} 40px 64px 112px`;
+/**
+ * The Wording column only exists while some entry has bullets, the Relevancy column only once
+ * something is scored (otherwise they would only take room)
+ */
+function columnsFor({ hasWording, hasRelevance }: ShownExtras): string {
+  return `32px 32px minmax(0, 1fr) ${hasWording ? "120px" : "0px"} 40px 64px ${hasRelevance ? "112px" : "0px"}`;
 }
+
+/** The optional columns of the whole table */
+interface ShownExtras {
+  hasWording: boolean;
+  hasRelevance: boolean;
+}
+
+/**
+ * The grid of an entry or bullet row. Stacked: the handle, tick and text on the first line, the
+ * other controls under the text.
+ */
+function rowGrid(extras: ShownExtras): Record<string, unknown> {
+  return {
+    display: "grid",
+    gridTemplateColumns: "32px 32px auto auto auto minmax(0, 1fr)",
+    alignItems: "center",
+    columnGap: 1,
+    [WIDE]: { gridTemplateColumns: columnsFor(extras) },
+  } as const;
+}
+
+/** The entry or bullet text: the rest of the first line when stacked, its own column when wide */
+const MAIN_CELL = {
+  gridColumn: "3 / -1",
+  minWidth: 0,
+  [WIDE]: { gridColumn: "auto" },
+} as const;
+
+/** A bullet: one line with an ellipsis when wide; wraps when stacked, so nothing is cut */
+const WRAP_UNLESS_WIDE = {
+  overflowWrap: "anywhere",
+  [WIDE]: {
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+  },
+} as const;
+
+/** An entry's title, organisation and dates: always shown in full */
+const WRAP = { overflowWrap: "anywhere" } as const;
+
+/** A cell that only keeps its column in the wide table */
+const WIDE_ONLY = { display: "none", [WIDE]: { display: "block" } } as const;
 
 /** Inside the Entry cell: title, organisation, dates */
 interface ShownColumns {
@@ -95,6 +145,18 @@ function useHasWording(): boolean {
         (bullet) => availableWordings(item, bullet.id).length > 1
       )
     )
+  );
+}
+
+/** True when some entry or bullet has a relevancy score */
+function useHasRelevance(): boolean {
+  const { selection } = useAppSelector(activeVariantSelector);
+  return Object.values(selection).some(
+    (choice) =>
+      choice.relevance !== undefined ||
+      Object.values(choice.bullets ?? {}).some(
+        (bullet) => bullet.relevance !== undefined
+      )
   );
 }
 
@@ -139,6 +201,7 @@ interface BulletRowsProps {
 /** The bullets of one item, indented under it: tick, wording, order */
 function BulletRows({ item, isDimmed }: BulletRowsProps): JSX.Element {
   const hasWording = useHasWording();
+  const hasRelevance = useHasRelevance();
   const dispatch = useAppDispatch();
   const variant = useAppSelector(activeVariantSelector);
   const sensors = useReorderSensors();
@@ -178,13 +241,18 @@ function BulletRows({ item, isDimmed }: BulletRowsProps): JSX.Element {
               {(handle) => (
                 <Box
                   sx={{
-                    display: "grid",
-                    gridTemplateColumns: columnsFor(hasWording),
-                    alignItems: "center",
-                    columnGap: 1,
+                    ...rowGrid({ hasWording, hasRelevance }),
                     minHeight: 44,
-                    pl: 4.5,
-                    pr: 2.5,
+                    pl: 1.5,
+                    pr: 1.5,
+                    [WIDE]: {
+                      gridTemplateColumns: columnsFor({
+                        hasWording,
+                        hasRelevance,
+                      }),
+                      paddingLeft: "36px",
+                      paddingRight: "20px",
+                    },
                     borderTop: `1px solid ${WORKSPACE_COLORS.border}`,
                     bgcolor: WORKSPACE_COLORS.panelAlt,
                   }}
@@ -206,19 +274,17 @@ function BulletRows({ item, isDimmed }: BulletRowsProps): JSX.Element {
                   />
                   <Box
                     sx={{
+                      ...MAIN_CELL,
                       display: "flex",
                       alignItems: "center",
                       gap: 1,
-                      minWidth: 0,
                     }}
                   >
                     <Typography
                       sx={{
+                        ...WRAP_UNLESS_WIDE,
                         fontSize: 13.5,
                         minWidth: 0,
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
                         color:
                           isShown && !isDimmed
                             ? WORKSPACE_COLORS.text
@@ -228,7 +294,7 @@ function BulletRows({ item, isDimmed }: BulletRowsProps): JSX.Element {
                       {bullet.text}
                     </Typography>
                   </Box>
-                  <Box>
+                  <Box sx={{ gridColumn: 3, [WIDE]: { gridColumn: "auto" } }}>
                     {wordings.length > 1 && (
                       <TextField
                         select
@@ -295,15 +361,16 @@ function BulletRows({ item, isDimmed }: BulletRowsProps): JSX.Element {
 function ColumnHeader({
   columns,
   hasWording,
-}: {
-  columns: ShownColumns;
-  hasWording: boolean;
-}): JSX.Element {
+  hasRelevance,
+}: ShownExtras & { columns: ShownColumns }): JSX.Element {
   return (
     <Box
+      data-testid="job-content-header"
       sx={{
-        display: "grid",
-        gridTemplateColumns: columnsFor(hasWording),
+        // Stacked rows have no columns to name
+        display: "none",
+        [WIDE]: { display: "grid" },
+        gridTemplateColumns: columnsFor({ hasWording, hasRelevance }),
         columnGap: 1,
         px: 2.5,
         py: 1,
@@ -335,7 +402,7 @@ function ColumnHeader({
       />
       <span />
       <Box component="span" sx={{ justifySelf: "end" }}>
-        Relevancy
+        {hasRelevance ? "Relevancy" : ""}
       </Box>
     </Box>
   );
@@ -349,6 +416,7 @@ interface SectionRowsProps {
 /** The section row (with its switch) and, when it is shown, the entries of the section */
 function SectionRows({ section, isOn }: SectionRowsProps): JSX.Element {
   const hasWording = useHasWording();
+  const hasRelevance = useHasRelevance();
   const dispatch = useAppDispatch();
   const variant = useAppSelector(activeVariantSelector);
   const { dateFormat } = useAppSelector(styleSelector);
@@ -399,7 +467,11 @@ function SectionRows({ section, isOn }: SectionRowsProps): JSX.Element {
         </Typography>
       </Box>
       {isOn && items.length > 0 && (
-        <ColumnHeader columns={shown} hasWording={hasWording} />
+        <ColumnHeader
+          columns={shown}
+          hasWording={hasWording}
+          hasRelevance={hasRelevance}
+        />
       )}
       {isOn && items.length > 0 && (
         <DndContext
@@ -426,6 +498,11 @@ function SectionRows({ section, isOn }: SectionRowsProps): JSX.Element {
               const hasParts =
                 section.type !== "skills" &&
                 itemPartsOf(section, item).length > 0;
+              // Stacked, organisation and dates line up with the title, past the expand arrow
+              const underTitle =
+                itemBullets.length > 0 || hasParts
+                  ? { pl: "34px", [WIDE]: { paddingLeft: 0 } }
+                  : {};
               const bulletsShown = itemBullets.filter(
                 (b) => selection?.bullets?.[b.id]?.isVisible !== false
               ).length;
@@ -435,12 +512,17 @@ function SectionRows({ section, isOn }: SectionRowsProps): JSX.Element {
                     <Box data-testid="job-content-item">
                       <Box
                         sx={{
-                          display: "grid",
-                          gridTemplateColumns: columnsFor(hasWording),
-                          alignItems: "center",
-                          columnGap: 1,
+                          ...rowGrid({ hasWording, hasRelevance }),
                           minHeight: 52,
-                          px: 2.5,
+                          px: 1.5,
+                          [WIDE]: {
+                            gridTemplateColumns: columnsFor({
+                              hasWording,
+                              hasRelevance,
+                            }),
+                            paddingLeft: "20px",
+                            paddingRight: "20px",
+                          },
                           borderTop: `1px solid ${WORKSPACE_COLORS.border}`,
                           bgcolor: isShown
                             ? WORKSPACE_COLORS.panel
@@ -462,12 +544,20 @@ function SectionRows({ section, isOn }: SectionRowsProps): JSX.Element {
                           }
                         />
                         <Box
+                          data-testid="job-content-entry"
                           sx={{
+                            ...MAIN_CELL,
                             display: "grid",
-                            gridTemplateColumns: entryGrid(shown),
+                            gridTemplateColumns: "minmax(0, 1fr)",
                             columnGap: 1,
                             alignItems: "center",
-                            minWidth: 0,
+                            py: 0.75,
+                            [WIDE]: {
+                              gridColumn: "auto",
+                              gridTemplateColumns: entryGrid(shown),
+                              paddingTop: 0,
+                              paddingBottom: 0,
+                            },
                           }}
                         >
                           <Box
@@ -504,8 +594,11 @@ function SectionRows({ section, isOn }: SectionRowsProps): JSX.Element {
                               }}
                             >
                               <Typography
-                                noWrap
-                                sx={{ fontSize: 14, fontWeight: 600 }}
+                                sx={{
+                                  ...WRAP,
+                                  fontSize: 14,
+                                  fontWeight: 600,
+                                }}
                               >
                                 {label}
                               </Typography>
@@ -526,19 +619,20 @@ function SectionRows({ section, isOn }: SectionRowsProps): JSX.Element {
                           {shown.hasOrganisation && (
                             <Box
                               sx={{
+                                ...underTitle,
                                 minWidth: 0,
                                 color: isShown
                                   ? WORKSPACE_COLORS.text
                                   : WORKSPACE_COLORS.muted,
                               }}
                             >
-                              <Typography noWrap sx={{ fontSize: 13 }}>
+                              <Typography sx={{ ...WRAP, fontSize: 13 }}>
                                 {columns.organisation}
                               </Typography>
                               {columns.location && (
                                 <Typography
-                                  noWrap
                                   sx={{
+                                    ...WRAP,
                                     fontSize: 11.5,
                                     color: WORKSPACE_COLORS.muted,
                                   }}
@@ -550,8 +644,9 @@ function SectionRows({ section, isOn }: SectionRowsProps): JSX.Element {
                           )}
                           {shown.hasDates && (
                             <Typography
-                              noWrap
                               sx={{
+                                ...WRAP,
+                                ...underTitle,
                                 fontSize: 12.5,
                                 color: isShown
                                   ? WORKSPACE_COLORS.text
@@ -562,7 +657,7 @@ function SectionRows({ section, isOn }: SectionRowsProps): JSX.Element {
                             </Typography>
                           )}
                         </Box>
-                        <span />
+                        <Box component="span" sx={WIDE_ONLY} />
                         <IconButton
                           size="small"
                           aria-label={`Highlight ${label}`}
@@ -652,6 +747,8 @@ export function JobContent({
         borderRadius: 1.5,
         bgcolor: WORKSPACE_COLORS.panel,
         overflow: "hidden",
+        // The rows are laid out by the width of this card, see `narrow-tables.ts`
+        containerType: "inline-size",
       }}
     >
       <Box

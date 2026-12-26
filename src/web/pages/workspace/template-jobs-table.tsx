@@ -26,6 +26,36 @@ import {
   createApiClient,
 } from "@store/persistence/api-client";
 
+/** Below this width of its box the table is stacked: one block per job */
+const NARROW = "@container (max-width: 519.98px)";
+
+/** The stacked table: the column titles that sort stay, on one line; each job is a small grid */
+const STACKED_SX = {
+  [NARROW]: {
+    display: "block",
+    "& thead, & tbody": { display: "block" },
+    "& thead tr": { display: "flex", flexWrap: "wrap" },
+    "& thead th:nth-of-type(2), & thead th:nth-of-type(5)": { display: "none" },
+    "& tbody tr": {
+      display: "grid",
+      gridTemplateColumns: "minmax(0, 1fr) auto",
+      alignItems: "center",
+      borderBottom: `1px solid ${WORKSPACE_COLORS.border}`,
+    },
+    "& th, & td": {
+      display: "block",
+      border: 0,
+      minWidth: 0,
+      overflowWrap: "anywhere",
+    },
+    "& tbody td:nth-of-type(1)": { gridColumn: 1, gridRow: 1 },
+    "& tbody td:nth-of-type(2)": { gridColumn: "1 / -1", gridRow: 2 },
+    "& tbody td:nth-of-type(3)": { gridColumn: 1, gridRow: 3 },
+    "& tbody td:nth-of-type(4)": { gridColumn: 2, gridRow: 3 },
+    "& tbody td:nth-of-type(5)": { gridColumn: 2, gridRow: 1 },
+  },
+} as const;
+
 type SortKey = "name" | "createdAt" | "status";
 
 interface Props {
@@ -130,8 +160,12 @@ export function TemplateJobsTable({ jobs, applications }: Props): JSX.Element {
   );
 
   return (
-    <Box>
-      <Table size="small" aria-label="Jobs prepared with this template">
+    <Box sx={{ containerType: "inline-size" }}>
+      <Table
+        size="small"
+        aria-label="Jobs prepared with this template"
+        sx={STACKED_SX}
+      >
         <TableHead>
           <TableRow>
             {head("name", "Job")}

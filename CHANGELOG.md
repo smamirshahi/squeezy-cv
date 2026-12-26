@@ -9,6 +9,10 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 ## [Unreleased]
 
+### Fixed
+
+- Narrow spaces (#645): the entry table in Apply no longer has overlapping headings or text cut to a few letters. Where there is little room, title, organisation and dates are stacked, and the Relevancy column only appears once something is scored. The vault entry lists, the Applications table (also beside its side panel), the jobs listed under a template and the job title table fit their space the same way.
+
 ## [0.31.0] - 2026-12-25
 
 ### Added
