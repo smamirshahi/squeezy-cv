@@ -9,13 +9,16 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
+  IconButton,
   Link,
+  Tooltip,
   Typography,
 } from "@components/ui";
 import {
   CheckOutlined as CheckIcon,
   DeleteOutlined as DeleteIcon,
-  OpenInNewOutlined as OpenInNewIcon,
+  PublicOutlined as WebsiteIcon,
+  WorkOutlineOutlined as CareerPageIcon,
 } from "@components/ui/icons";
 import { ApplicationSummary } from "@custom-types/application-types";
 import { Company, CompanyPatch } from "@custom-types/company-types";
@@ -115,58 +118,11 @@ export function CompanyView({ company, onSaved }: Props): JSX.Element {
       >
         ← All companies
       </Link>
-      <Typography
-        variant="h5"
-        component="h1"
-        sx={{ mt: 1, mb: 1, overflowWrap: "anywhere" }}
-      >
-        {company.name}
-      </Typography>
-      <Box
-        sx={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          gap: 1,
-          mb: 2,
-        }}
-      >
-        {isWebUrl(company.careerUrl) && (
-          <Button
-            variant="outlined"
-            endIcon={<OpenInNewIcon />}
-            href={company.careerUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Open career page
-          </Button>
-        )}
-        {isWebUrl(company.website) && (
-          <Button
-            variant="text"
-            endIcon={<OpenInNewIcon />}
-            href={company.website}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Website
-          </Button>
-        )}
-        <Button
-          variant="outlined"
-          startIcon={<CheckIcon />}
-          disabled={company.lastChecked === today}
-          onClick={() => void run(() => change({ lastChecked: today }))}
-        >
-          Checked today
-        </Button>
-        <Typography variant="body2" sx={{ color: WORKSPACE_COLORS.muted }}>
-          {company.lastChecked
-            ? `Career page last checked ${formatDay(company.lastChecked)}`
-            : "Career page not checked yet"}
-        </Typography>
-      </Box>
+      <CompanyHeader
+        company={company}
+        onChecked={() => void run(() => change({ lastChecked: today }))}
+        isCheckedToday={company.lastChecked === today}
+      />
       {error && (
         <Alert severity="error" sx={{ mb: 2 }}>
           {error}
@@ -216,6 +172,93 @@ export function CompanyView({ company, onSaved }: Props): JSX.Element {
         </DialogActions>
       </Dialog>
     </>
+  );
+}
+
+/** The name with the links and "Checked today" beside it, and when the page was last checked */
+function CompanyHeader({
+  company,
+  isCheckedToday,
+  onChecked,
+}: {
+  company: Company;
+  isCheckedToday: boolean;
+  onChecked: () => void;
+}): JSX.Element {
+  return (
+    <Box sx={{ mt: 1, mb: 2 }}>
+      <Box
+        sx={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          columnGap: 2,
+          rowGap: 1,
+        }}
+      >
+        <Typography
+          variant="h5"
+          component="h1"
+          sx={{ minWidth: 0, overflowWrap: "anywhere" }}
+        >
+          {company.name}
+        </Typography>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+          {isWebUrl(company.careerUrl) && (
+            <CompanyLink href={company.careerUrl} label="Open career page">
+              <CareerPageIcon />
+            </CompanyLink>
+          )}
+          {isWebUrl(company.website) && (
+            <CompanyLink href={company.website} label="Open website">
+              <WebsiteIcon />
+            </CompanyLink>
+          )}
+          <Button
+            variant="outlined"
+            size="small"
+            startIcon={<CheckIcon />}
+            disabled={isCheckedToday}
+            onClick={onChecked}
+          >
+            Checked today
+          </Button>
+        </Box>
+      </Box>
+      <Typography
+        variant="body2"
+        sx={{ color: WORKSPACE_COLORS.muted, mt: 0.5 }}
+      >
+        {company.lastChecked
+          ? `Career page last checked ${formatDay(company.lastChecked)}`
+          : "Career page not checked yet"}
+      </Typography>
+    </Box>
+  );
+}
+
+/** An icon-only link to one of the company's pages, in a new tab */
+function CompanyLink({
+  href,
+  label,
+  children,
+}: {
+  href?: string;
+  label: string;
+  children: JSX.Element;
+}): JSX.Element {
+  return (
+    <Tooltip title={label}>
+      <IconButton
+        component="a"
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${label} (opens in a new tab)`}
+      >
+        {children}
+      </IconButton>
+    </Tooltip>
   );
 }
 

@@ -137,12 +137,49 @@ describe("one company", () => {
     expect(companies[0].name).toBe("Acme");
   });
 
+  it("shows icon links beside the name, with names and tooltips", async () => {
+    companies[0] = updateCompany(companies[0], { website: "acme.test" });
+    setup("a");
+    const career = await screen.findByRole("link", {
+      name: "Open career page (opens in a new tab)",
+    });
+    const website = screen.getByRole("link", {
+      name: "Open website (opens in a new tab)",
+    });
+    expect(career.getAttribute("href")).toBe("https://acme.test/jobs");
+    expect(website.getAttribute("href")).toBe("https://acme.test");
+    for (const link of [career, website]) {
+      expect(link.textContent).toBe("");
+      expect(link.getAttribute("target")).toBe("_blank");
+      expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+    }
+    expect(career.innerHTML).not.toBe(website.innerHTML);
+    fireEvent.mouseOver(website);
+    expect((await screen.findByRole("tooltip")).textContent).toBe(
+      "Open website"
+    );
+    screen.getByText("Career page not checked yet");
+  });
+
+  it("leaves out missing and unsafe links", async () => {
+    setup("b");
+    await screen.findByRole("button", { name: "Checked today" });
+    expect(
+      screen.queryByRole("link", { name: /opens in a new tab/ })
+    ).toBeNull();
+  });
+
   it("records that the career page was checked", async () => {
     setup("a");
     fireEvent.click(
       await screen.findByRole("button", { name: "Checked today" })
     );
     await waitFor(() => expect(companies[0].lastChecked).toBeTruthy());
+    await screen.findByText(/^Career page last checked /);
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", { name: "Checked today" })
+        .disabled
+    ).toBe(true);
   });
 
   it("makes a job with the company name", async () => {

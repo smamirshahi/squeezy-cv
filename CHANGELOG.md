@@ -9,6 +9,10 @@ How to release: see "Versioning" in `CLAUDE.md`.
 
 ## [Unreleased]
 
+### Changed
+
+- Companies (#644): on a company's page, the career page and website links (now icons, with tooltips) and "Checked today" are on the same row as the company name. When you last checked the career page is shown under it.
+
 ## [0.31.0] - 2026-12-25
 
 ### Added

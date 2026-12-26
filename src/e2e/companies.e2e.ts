@@ -48,6 +48,41 @@ describe("companies", () => {
     await page.getByRole("link", { name: "Job: Acme Ltd" }).waitFor();
   });
 
+  it("keeps the links beside the name, and wraps them under a long one", async () => {
+    await page.goto(`${app.webUrl}/companies`);
+    await page.getByRole("link", { name: "Acme Ltd", exact: true }).click();
+    const heading = page.getByRole("heading", { level: 1 });
+    const career = page.getByRole("link", { name: /^Open career page/ });
+    const checked = page.getByRole("button", { name: "Checked today" });
+    const middle = async (target: typeof heading): Promise<number> => {
+      const box = await target.boundingBox();
+      return box!.y + box!.height / 2;
+    };
+    for (const action of [career, checked]) {
+      expect(
+        Math.abs((await middle(action)) - (await middle(heading)))
+      ).toBeLessThan(4);
+    }
+
+    const name = `Acme ${"Extraordinarily".repeat(6)} Holdings`;
+    await page.setViewportSize({ width: 375, height: 700 });
+    await page.getByRole("textbox", { name: /Company name/ }).fill(name);
+    await page.getByRole("heading", { name }).waitFor();
+    const headingBox = await heading.boundingBox();
+    const careerBox = await career.boundingBox();
+    expect(careerBox!.y).toBeGreaterThanOrEqual(
+      headingBox!.y + headingBox!.height
+    );
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+
+    await page.getByRole("textbox", { name: /Company name/ }).fill("Acme Ltd");
+    await page.getByRole("heading", { name: "Acme Ltd" }).waitFor();
+    await page.setViewportSize({ width: 1280, height: 720 });
+  });
+
   it("fits a phone, with Companies in the bottom bar", async () => {
     await page.setViewportSize({ width: 375, height: 700 });
     await page.goto(`${app.webUrl}/companies`);
